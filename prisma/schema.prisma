@@ -1,0 +1,84 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model Workflow {
+  workflowId          String         @id @default(auto()) @map("_id") @db.ObjectId
+  workflowName        String
+  apiVersion          String
+  thirdPartyReference String
+  isComplete          Boolean
+  hasError            Boolean
+  errorDetails        String
+  createdAt           DateTime       @default(now())
+  updateAt            DateTime       @updatedAt
+  priority            String
+  dueDate             DateTime
+  initiatedBy         String
+  clientId            String
+  tenantId            String
+  requiredProducts    String[]
+  products            Product[]
+  notifications       Notification[]
+  comments            Comment[]
+  tags                String[]
+  auditTrail          AuditTrail[]
+}
+
+model Product {
+  modelId            String    @id @default(auto()) @map("_id") @db.ObjectId
+  name               String
+  status             String
+  steps              String[]
+  startedAt          DateTime?
+  results            String[]
+  retryCount         Int?
+  progress           Int
+  priority           String
+  type               String?
+  errorType          String?
+  errorCode          String?
+  errorMessage       String?
+  dependsOn          String?
+  checks             String[]
+  completedAt        DateTime?
+  Workflow           Workflow? @relation(fields: [workflowWorkflowId], references: [workflowId])
+  workflowWorkflowId String?   @db.ObjectId
+  auditTrails        AuditTrail[]
+}
+
+model Notification {
+  notificationId     String    @id @default(auto()) @map("_id") @db.ObjectId
+  type               String
+  sentAt             DateTime
+  message            String
+  Workflow           Workflow? @relation(fields: [workflowWorkflowId], references: [workflowId])
+  workflowWorkflowId String?   @db.ObjectId
+}
+
+model Comment {
+  commentsId         String    @id @default(auto()) @map("_id") @db.ObjectId
+  user               String
+  comment            String
+  timestamp          DateTime
+  Workflow           Workflow? @relation(fields: [workflowWorkflowId], references: [workflowId])
+  workflowWorkflowId String?   @db.ObjectId
+}
+
+model AuditTrail {
+  auditTrailId       String    @id @default(auto()) @map("_id") @db.ObjectId
+  action             String
+  by                 String
+  timestamp          DateTime
+  from               String?
+  to                 String?
+  Product            Product?  @relation(fields: [productModelId], references: [modelId])
+  productModelId     String?   @db.ObjectId
+  Workflow           Workflow? @relation(fields: [workflowWorkflowId], references: [workflowId])
+  workflowWorkflowId String?   @db.ObjectId
+}
