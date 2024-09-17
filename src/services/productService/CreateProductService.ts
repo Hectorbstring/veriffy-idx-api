@@ -15,18 +15,14 @@ interface CreateProductProps {
   errorCode?: string;
   errorMessage?: string;
   dependsOn?: string;
-  checks: string[]
+  checks: string[];
   completedAt?: Date
   workflowWorkflowId?: string 
 }
 
 class CreateProductService {
   async execute(data: CreateProductProps) {
-    const newProduct = await prismaClient.product.create({
-      data,
-    });
     
-    return newProduct;
   }
 }
 
