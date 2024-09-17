@@ -31,25 +31,26 @@ model Workflow {
 }
 
 model Product {
-  modelId            String    @id @default(auto()) @map("_id") @db.ObjectId
-  name               String
-  status             String
-  steps              String[]
-  startedAt          DateTime?
-  results            String[]
-  retryCount         Int?
-  progress           Int
-  priority           String
-  type               String?
-  errorType          String?
-  errorCode          String?
-  errorMessage       String?
-  dependsOn          String?
-  checks             String[]
-  completedAt        DateTime?
-  Workflow           Workflow? @relation(fields: [workflowWorkflowId], references: [workflowId])
-  workflowWorkflowId String?   @db.ObjectId
-  auditTrails        AuditTrail[]
+  modelId                                                      String                         @id @default(auto()) @map("_id") @db.ObjectId
+  identity_verification                                        Identity_Verification?         @relation(fields: [identity_VerificationIdentity_verificationId], references: [identity_verificationId])
+  watchlist                                                    Watchlist?                     @relation(fields: [watchlistWatchlistId], references: [watchlistId])
+  government_database                                          Government_Database?           @relation(fields: [government_DatabaseGovernment_database], references: [government_database])
+  digital_signature_certificate                                Digital_Signature_Certificate? @relation(fields: [digital_Signature_CertificateDigital_signatura_certificateId], references: [digital_signatura_certificateId])
+  adress_lookup                                                Adress_Lookup?                 @relation(fields: [adress_LookupAdress_lookupId], references: [adress_lookupId])
+  decesead_api                                                 Decesead_Api?                  @relation(fields: [decesead_ApiDecesead_apiId], references: [decesead_apiId])
+  credit_score                                                 Credit_Score?                  @relation(fields: [credit_ScoreCredit_scoreId], references: [credit_scoreId])
+  ai_recomendation_assistant                                   Ai_Recomendation_Assistant?    @relation(fields: [ai_Recomendation_AssistantAi_recomendation_assistantId], references: [ai_recomendation_assistantId])
+  Workflow                                                     Workflow?                      @relation(fields: [workflowWorkflowId], references: [workflowId])
+  workflowWorkflowId                                           String?                        @db.ObjectId
+  auditTrails                                                  AuditTrail[]
+  identity_VerificationIdentity_verificationId                 String?                        @db.ObjectId
+  watchlistWatchlistId                                         String?                        @db.ObjectId
+  government_DatabaseGovernment_database                       String?                        @db.ObjectId
+  digital_Signature_CertificateDigital_signatura_certificateId String?                        @db.ObjectId
+  adress_LookupAdress_lookupId                                 String?                        @db.ObjectId
+  decesead_ApiDecesead_apiId                                   String?                        @db.ObjectId
+  credit_ScoreCredit_scoreId                                   String?                        @db.ObjectId
+  ai_Recomendation_AssistantAi_recomendation_assistantId       String?                        @db.ObjectId
 }
 
 model Notification {
@@ -81,4 +82,92 @@ model AuditTrail {
   productModelId     String?   @db.ObjectId
   Workflow           Workflow? @relation(fields: [workflowWorkflowId], references: [workflowId])
   workflowWorkflowId String?   @db.ObjectId
+}
+
+enum Priority {
+  Low
+  Medium
+  High
+}
+
+model Identity_Verification {
+  identity_verificationId String    @id @default(auto()) @map("_id") @db.ObjectId
+  status                  String
+  steps                   String[]
+  startedAt               DateTime  @default(now())
+  results                 String[]
+  retryCount              Int
+  progress                Int       @default(0)
+  priority                Priority
+  Product                 Product[]
+}
+
+model Watchlist {
+  watchlistId String    @id @default(auto()) @map("_id") @db.ObjectId
+  status      String
+  type        String
+  dependsOn   String
+  results     String[]
+  progress    Int       @default(0)
+  priority    Priority
+  Product     Product[]
+}
+
+model Government_Database {
+  government_database String    @id @default(auto()) @map("_id") @db.ObjectId
+  status              String
+  checks              String[]
+  results             String[]
+  progress            Int       @default(0)
+  priority            Priority
+  Product             Product[]
+}
+
+model Digital_Signature_Certificate {
+  digital_signatura_certificateId String    @id @default(auto()) @map("_id") @db.ObjectId
+  status                          String
+  errorType                       String
+  errorCode                       String
+  errorMessage                    String
+  results                         String[]
+  progress                        Int       @default(0)
+  priority                        Priority
+  Product                         Product[]
+}
+
+model Adress_Lookup {
+  adress_lookupId String    @id @default(auto()) @map("_id") @db.ObjectId
+  status          String
+  results         String[]
+  completedAt     DateTime
+  progress        Int       @default(0)
+  priority        Priority
+  Product         Product[]
+}
+
+model Decesead_Api {
+  decesead_apiId String    @id @default(auto()) @map("_id") @db.ObjectId
+  status         String
+  results        String[]
+  progress       Int       @default(0)
+  priority       Priority
+  Product        Product[]
+}
+
+model Ai_Recomendation_Assistant {
+  ai_recomendation_assistantId String    @id @default(auto()) @map("_id") @db.ObjectId
+  status                       String
+  results                      String[]
+  progress                     Int       @default(0)
+  priority                     Priority
+  Product                      Product[]
+}
+
+model Credit_Score {
+  credit_scoreId String    @id @default(auto()) @map("_id") @db.ObjectId
+  status         String
+  results        String[]
+  progress       Int       @default(0)
+  priority       Priority
+  Product        Product[]
 }
