@@ -3,7 +3,7 @@ import { CreateProductController } from "../controller/productController/CreateP
 
 
 export async function productRoutes(fastify: FastifyInstance, options: FastifyPluginOptions) {
-    fastify.post("/product", async (request: FastifyRequest, reply: FastifyReply) => {
+    fastify.post("/products", async (request: FastifyRequest, reply: FastifyReply) => {
         return new CreateProductController().handle(request,reply)
     })
 }
