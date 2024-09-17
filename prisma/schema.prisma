@@ -31,26 +31,26 @@ model Workflow {
 }
 
 model Product {
-  modelId                                                      String                         @id @default(auto()) @map("_id") @db.ObjectId
-  identity_verification                                        Identity_Verification?         @relation(fields: [identity_VerificationIdentity_verificationId], references: [identity_verificationId])
-  watchlist                                                    Watchlist?                     @relation(fields: [watchlistWatchlistId], references: [watchlistId])
-  government_database                                          Government_Database?           @relation(fields: [government_DatabaseGovernment_database], references: [government_database])
-  digital_signature_certificate                                Digital_Signature_Certificate? @relation(fields: [digital_Signature_CertificateDigital_signatura_certificateId], references: [digital_signatura_certificateId])
-  adress_lookup                                                Adress_Lookup?                 @relation(fields: [adress_LookupAdress_lookupId], references: [adress_lookupId])
-  decesead_api                                                 Decesead_Api?                  @relation(fields: [decesead_ApiDecesead_apiId], references: [decesead_apiId])
-  credit_score                                                 Credit_Score?                  @relation(fields: [credit_ScoreCredit_scoreId], references: [credit_scoreId])
-  ai_recomendation_assistant                                   Ai_Recomendation_Assistant?    @relation(fields: [ai_Recomendation_AssistantAi_recomendation_assistantId], references: [ai_recomendation_assistantId])
-  Workflow                                                     Workflow?                      @relation(fields: [workflowWorkflowId], references: [workflowId])
-  workflowWorkflowId                                           String?                        @db.ObjectId
-  auditTrails                                                  AuditTrail[]
-  identity_VerificationIdentity_verificationId                 String?                        @db.ObjectId
-  watchlistWatchlistId                                         String?                        @db.ObjectId
-  government_DatabaseGovernment_database                       String?                        @db.ObjectId
-  digital_Signature_CertificateDigital_signatura_certificateId String?                        @db.ObjectId
-  adress_LookupAdress_lookupId                                 String?                        @db.ObjectId
-  decesead_ApiDecesead_apiId                                   String?                        @db.ObjectId
-  credit_ScoreCredit_scoreId                                   String?                        @db.ObjectId
-  ai_Recomendation_AssistantAi_recomendation_assistantId       String?                        @db.ObjectId
+  modelId                            String                         @id @default(auto()) @map("_id") @db.ObjectId
+  identity_verification              Identity_Verification?         @relation(fields: [identity_VerificationId_FK], references: [identity_verificationId])
+  watchlist                          Watchlist?                     @relation(fields: [watchlistId_FK], references: [watchlistId])
+  government_database                Government_Database?           @relation(fields: [government_DatabaseId_FK], references: [government_database])
+  digital_signature_certificate      Digital_Signature_Certificate? @relation(fields: [digital_Signature_CertificateId_FK], references: [digital_signature_certificateId])
+  adress_lookup                      Adress_Lookup?                 @relation(fields: [adress_LookupId_FK], references: [adress_lookupId])
+  decesead_api                       Decesead_Api?                  @relation(fields: [decesead_ApiId_FK], references: [decesead_apiId])
+  credit_score                       Credit_Score?                  @relation(fields: [credit_ScoreId_FK], references: [credit_scoreId])
+  ai_recomendation_assistant         Ai_Recomendation_Assistant     @relation(fields: [ai_Recomendation_AssistantId_FK], references: [ai_recomendation_assistantId])
+  Workflow                           Workflow?                      @relation(fields: [workflowId_FK], references: [workflowId])
+  workflowId_FK                      String?                        @db.ObjectId
+  auditTrails                        AuditTrail[]
+  identity_VerificationId_FK         String?                        @db.ObjectId
+  watchlistId_FK                     String?                        @db.ObjectId
+  government_DatabaseId_FK           String?                        @db.ObjectId
+  digital_Signature_CertificateId_FK String?                        @db.ObjectId
+  adress_LookupId_FK                 String?                        @db.ObjectId
+  decesead_ApiId_FK                  String?                        @db.ObjectId
+  credit_ScoreId_FK                  String?                        @db.ObjectId
+  ai_Recomendation_AssistantId_FK    String                         @db.ObjectId
 }
 
 model Notification {
@@ -124,7 +124,7 @@ model Government_Database {
 }
 
 model Digital_Signature_Certificate {
-  digital_signatura_certificateId String    @id @default(auto()) @map("_id") @db.ObjectId
+  digital_signature_certificateId String    @id @default(auto()) @map("_id") @db.ObjectId
   status                          String
   errorType                       String
   errorCode                       String

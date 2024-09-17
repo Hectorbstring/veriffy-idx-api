@@ -15,9 +15,9 @@ interface CreateProductProps {
   errorCode?: string;
   errorMessage?: string;
   dependsOn?: string;
-  checks: string[];
-  completedAt?: Date;
-  workflowWorkflowId?: string; // ID do Workflow ao qual o Product está associado
+  checks: string[]
+  completedAt?: Date
+  workflowWorkflowId?: string 
 }
 
 class CreateProductService {
