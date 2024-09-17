@@ -74,8 +74,8 @@ model Identity_Verification {
     retryCount Int
     progress   Int      @default(0)
     priority   Priority
-    product   Product  @relation(fields: [productId], references: [id])
-    productId String   @unique @db.ObjectId
+    product    Product  @relation(fields: [productId], references: [id])
+    productId  String   @unique @db.ObjectId
 }
 
 model Watchlist {
@@ -91,12 +91,12 @@ model Watchlist {
 }
 
 model Government_Database {
-    id       String   @id @default(auto()) @map("_id") @db.ObjectId
-    status   String
-    checks   String[]
-    results  String[]
-    progress Int      @default(0)
-    priority Priority
+    id        String   @id @default(auto()) @map("_id") @db.ObjectId
+    status    String
+    checks    String[]
+    results   String[]
+    progress  Int      @default(0)
+    priority  Priority
     product   Product  @relation(fields: [productId], references: [id])
     productId String   @unique @db.ObjectId
 }
@@ -110,8 +110,8 @@ model Digital_Signature_Certificate {
     results      String[]
     progress     Int      @default(0)
     priority     Priority
-    product   Product  @relation(fields: [productId], references: [id])
-    productId String   @unique @db.ObjectId
+    product      Product  @relation(fields: [productId], references: [id])
+    productId    String   @unique @db.ObjectId
 }
 
 model Address_Lookup {
@@ -121,26 +121,26 @@ model Address_Lookup {
     completedAt DateTime
     progress    Int      @default(0)
     priority    Priority
-    product   Product  @relation(fields: [productId], references: [id])
-    productId String   @unique @db.ObjectId
+    product     Product  @relation(fields: [productId], references: [id])
+    productId   String   @unique @db.ObjectId
 }
 
 model Deceased_Api {
-    id       String   @id @default(auto()) @map("_id") @db.ObjectId
-    status   String
-    results  String[]
-    progress Int      @default(0)
-    priority Priority
+    id        String   @id @default(auto()) @map("_id") @db.ObjectId
+    status    String
+    results   String[]
+    progress  Int      @default(0)
+    priority  Priority
     product   Product  @relation(fields: [productId], references: [id])
     productId String   @unique @db.ObjectId
 }
 
 model Ai_Recommendation_Assistant {
-    id       String   @id @default(auto()) @map("_id") @db.ObjectId
-    status   String
-    results  String[]
-    progress Int      @default(0)
-    priority Priority
+    id        String   @id @default(auto()) @map("_id") @db.ObjectId
+    status    String
+    results   String[]
+    progress  Int      @default(0)
+    priority  Priority
     product   Product  @relation(fields: [productId], references: [id])
     productId String   @unique @db.ObjectId
 }
@@ -156,15 +156,15 @@ model Credit_Score {
 }
 
 model Product {
-    id          String        @id @default(auto()) @map("_id") @db.ObjectId
-    workflow        Workflow      @relation(fields: [workflowId], references: [id])
-    workflowId  String        @db.ObjectId
-    credit_score Credit_Score?
-    ai_recommendation_assistant    Ai_Recommendation_Assistant?
-    deceased_api Deceased_Api?
-    address_lookup Address_Lookup?
+    id                            String                         @id @default(auto()) @map("_id") @db.ObjectId
+    workflow                      Workflow                       @relation(fields: [workflowId], references: [id])
+    workflowId                    String                         @db.ObjectId
+    credit_score                  Credit_Score?
+    ai_recommendation_assistant   Ai_Recommendation_Assistant?
+    deceased_api                  Deceased_Api?
+    address_lookup                Address_Lookup?
     digital_signature_certificate Digital_Signature_Certificate?
-    government_database Government_Database?
-    watchlist Watchlist?
-    identity_verification Identity_Verification?
+    government_database           Government_Database?
+    watchlist                     Watchlist?
+    identity_verification         Identity_Verification?
 }
