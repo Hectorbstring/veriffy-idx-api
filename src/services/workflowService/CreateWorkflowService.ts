@@ -8,7 +8,7 @@ interface CreateWorkflowProps {
   hasError: boolean,
   errorDetails: string,
   createdAt: Date,
-  updateAt: Date,
+  updatedAt: Date,
   priority: string,
   dueDate: Date,
   initiatedBy: string,
@@ -18,7 +18,7 @@ interface CreateWorkflowProps {
 }
 
 class CreateWorkflowService {
-  async execute({workflowName,apiVersion,thirdPartyReference,isComplete,hasError,errorDetails,createdAt,updateAt,priority,dueDate,initiatedBy,clientId,tenantId,requiredProducts}:CreateWorkflowProps) {
+  async execute({workflowName,apiVersion,thirdPartyReference,isComplete,hasError,errorDetails,createdAt,updatedAt,priority,dueDate,initiatedBy,clientId,tenantId,requiredProducts}:CreateWorkflowProps) {
     const newWorkflow = await prismaClient.workflow.create({
       data: {
         workflowName,
@@ -28,7 +28,7 @@ class CreateWorkflowService {
         hasError,
         errorDetails,
         createdAt,
-        updateAt,
+        updatedAt,
         priority,
         dueDate,
         initiatedBy,
