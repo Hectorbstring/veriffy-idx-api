@@ -19,8 +19,4 @@ export async function workflowRoutes(fastify: FastifyInstance, options: FastifyP
     fastify.delete("/workflows", async (request: FastifyRequest, reply: FastifyReply) => {
         return new DeleteWorkflowController().handle(request,reply)
     })
-
-    //hurguhghgbjhik
-
-    //re;ber rbhe pi vfekonoief 
 }
