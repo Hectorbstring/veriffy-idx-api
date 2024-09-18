@@ -11,7 +11,7 @@ class CreateWorkflowController {
       hasError,
       errorDetails,
       createdAt,
-      updateAt,
+      updatedAt,
       priority,
       dueDate,
       initiatedBy,
@@ -26,7 +26,7 @@ class CreateWorkflowController {
       hasError: boolean,
       errorDetails: string,
       createdAt: Date,
-      updateAt: Date,
+      updatedAt: Date,
       priority: string,
       dueDate: Date,
       initiatedBy: string,
@@ -37,7 +37,7 @@ class CreateWorkflowController {
 
     const workflowService = new CreateWorkflowService()
 
-    const workflow = await workflowService.execute({ workflowName, apiVersion, thirdPartyReference, isComplete, hasError, errorDetails, createdAt, updateAt, priority, dueDate, initiatedBy, clientId, tenantId, requiredProducts })
+    const workflow = await workflowService.execute({ workflowName, apiVersion, thirdPartyReference, isComplete, hasError, errorDetails, createdAt, updatedAt, priority, dueDate, initiatedBy, clientId, tenantId, requiredProducts })
 
     reply.send(workflow)
   }
