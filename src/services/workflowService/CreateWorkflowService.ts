@@ -37,8 +37,14 @@ class CreateWorkflowService {
         requiredProducts,
       },
     });
+
+    const newProduct = await prismaClient.product.create({
+      data:{
+        workflowId: newWorkflow.id
+      }
+    })
     
-    return newWorkflow
+    return {...newWorkflow, product: newProduct}
   }
 }
 

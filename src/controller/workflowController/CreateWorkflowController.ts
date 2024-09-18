@@ -17,7 +17,7 @@ class CreateWorkflowController {
       initiatedBy,
       clientId,
       tenantId,
-      requiredProducts
+      requiredProducts,
     } = request.body as {
       workflowName: string,
       apiVersion: string,
@@ -32,12 +32,27 @@ class CreateWorkflowController {
       initiatedBy: string,
       clientId: string,
       tenantId: string,
-      requiredProducts: string[]
+      requiredProducts: string[],
     };
 
     const workflowService = new CreateWorkflowService()
 
-    const workflow = await workflowService.execute({ workflowName, apiVersion, thirdPartyReference, isComplete, hasError, errorDetails, createdAt, updatedAt, priority, dueDate, initiatedBy, clientId, tenantId, requiredProducts })
+    const workflow = await workflowService.execute({ 
+      workflowName, 
+      apiVersion, 
+      thirdPartyReference, 
+      isComplete, 
+      hasError, 
+      errorDetails, 
+      createdAt, 
+      updatedAt, 
+      priority, 
+      dueDate, 
+      initiatedBy, 
+      clientId, 
+      tenantId, 
+      requiredProducts, 
+    })
 
     reply.send(workflow)
   }
