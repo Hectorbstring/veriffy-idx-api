@@ -4,6 +4,8 @@ import { CreateGovernmentDatabaseController } from "../controller/productControl
 import { CreateWatchlistController } from "../controller/productController/CreateWatchListController"
 import { CreateDigitalSignatureCertificateController } from "../controller/productController/CreateDigitalSignatureCertificateController"
 import { CreateAIRecommendationAssisantController } from "../controller/productController/CreateAIRecommendationAssistantController"
+import { CreateAddressLookupController } from "../controller/productController/CreateAddresLookupController"
+
 
 export async function identityVerificationRoutes(fastify: FastifyInstance, options: FastifyPluginOptions) {
     fastify.post("/identity-verification", async (request: FastifyRequest, reply: FastifyReply) => {
@@ -32,5 +34,10 @@ export async function digitalsignaturecertificateRoutes(fastify: FastifyInstance
 export async function aiRecommendationAssistantRoutes(fastify: FastifyInstance, options: FastifyPluginOptions) {
     fastify.post("/ai-recommendation-assistant", async (request: FastifyRequest, reply: FastifyReply) => {
         return new CreateAIRecommendationAssisantController().handle(request,reply)
+    })
+}
+export async function addressLookupRoutes(fastify: FastifyInstance, options: FastifyPluginOptions) {
+    fastify.post("/address-lookup", async (request: FastifyRequest, reply: FastifyReply) => {
+        return new CreateAddressLookupController().handle(request,reply)
     })
 }
