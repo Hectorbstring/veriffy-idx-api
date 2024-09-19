@@ -1,11 +1,7 @@
 import { FastifyRequest, FastifyReply, FastifyInstance, FastifyPluginOptions } from "fastify"
 import { CreateIdentityVerificationController } from "../controller/productController/CreateIdentityVerificationController"
-<<<<<<< HEAD
 import { CreateGovernmentDatabaseController } from "../controller/productController/CreateGovernmentDatabaseController"
-=======
-import { CreateWatchlistController } from "../controller/productController/CreateWatchListController"
->>>>>>> ca3919c669eeebc4896d4babf2cc633f4451cecb
-
+import { CreateWatchlistController } from "../controller/productController/CreateWatchlistController"
 
 export async function identityVerificationRoutes(fastify: FastifyInstance, options: FastifyPluginOptions) {
     fastify.post("/identity-verification", async (request: FastifyRequest, reply: FastifyReply) => {
@@ -13,7 +9,7 @@ export async function identityVerificationRoutes(fastify: FastifyInstance, optio
     })    
 }
 
-export async function governmentDatabase(fastify: FastifyInstance, options: FastifyPluginOptions) {
+export async function governmentDatabaseRoutes(fastify: FastifyInstance, options: FastifyPluginOptions) {
     fastify.post("/government-database", async (request: FastifyRequest, reply: FastifyReply) => {
         return new CreateGovernmentDatabaseController().handle(request,reply)
     })
