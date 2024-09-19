@@ -1,8 +1,9 @@
 import { FastifyRequest, FastifyReply, FastifyInstance, FastifyPluginOptions } from "fastify"
 import { CreateIdentityVerificationController } from "../controller/productController/CreateIdentityVerificationController"
 import { CreateGovernmentDatabaseController } from "../controller/productController/CreateGovernmentDatabaseController"
-import { CreateWatchlistController } from "../controller/productController/CreateWatchlistController"
+import { CreateWatchlistController } from "../controller/productController/CreateWatchListController"
 import { CreateDigitalSignatureCertificateController } from "../controller/productController/CreateDigitalSignatureCertificateController"
+import { CreateAIRecommendationAssisantController } from "../controller/productController/CreateAIRecommendationAssistantController"
 
 export async function identityVerificationRoutes(fastify: FastifyInstance, options: FastifyPluginOptions) {
     fastify.post("/identity-verification", async (request: FastifyRequest, reply: FastifyReply) => {
@@ -25,5 +26,11 @@ export async function watchlistRoutes(fastify: FastifyInstance, options: Fastify
 export async function digitalsignaturecertificateRoutes(fastify: FastifyInstance, options: FastifyPluginOptions) {
     fastify.post("/digital-signature-certificate", async (request: FastifyRequest, reply: FastifyReply) => {
         return new CreateDigitalSignatureCertificateController().handle(request,reply)
+    })
+}
+
+export async function aiRecommendationAssistantRoutes(fastify: FastifyInstance, options: FastifyPluginOptions) {
+    fastify.post("/ai-recommendation-assistant", async (request: FastifyRequest, reply: FastifyReply) => {
+        return new CreateAIRecommendationAssisantController().handle(request,reply)
     })
 }
