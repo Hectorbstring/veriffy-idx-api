@@ -1,10 +1,11 @@
 import { FastifyRequest, FastifyReply, FastifyInstance, FastifyPluginOptions } from "fastify"
 import { CreateIdentityVerificationController } from "../controller/productController/CreateIdentityVerificationController"
 import { CreateGovernmentDatabaseController } from "../controller/productController/CreateGovernmentDatabaseController"
-import { CreateWatchlistController } from "../controller/productController/CreateWatchListController"
+import { CreateWatchlistController } from "../controller/productController/CreateWatchlistController"
 import { CreateDigitalSignatureCertificateController } from "../controller/productController/CreateDigitalSignatureCertificateController"
 import { CreateAIRecommendationAssisantController } from "../controller/productController/CreateAIRecommendationAssistantController"
 import { CreateAddressLookupController } from "../controller/productController/CreateAddresLookupController"
+import { CreateDeceasedAPIController } from "../controller/productController/CreateDeceasedAPIContreoller"
 
 
 export async function identityVerificationRoutes(fastify: FastifyInstance, options: FastifyPluginOptions) {
@@ -39,5 +40,10 @@ export async function aiRecommendationAssistantRoutes(fastify: FastifyInstance, 
 export async function addressLookupRoutes(fastify: FastifyInstance, options: FastifyPluginOptions) {
     fastify.post("/address-lookup", async (request: FastifyRequest, reply: FastifyReply) => {
         return new CreateAddressLookupController().handle(request,reply)
+    })
+}
+export async function deceasedAPIRoutes(fastify: FastifyInstance, options: FastifyPluginOptions) {
+    fastify.post("/deceased-api", async (request: FastifyRequest, reply: FastifyReply) => {
+        return new CreateDeceasedAPIController().handle(request,reply)
     })
 }
