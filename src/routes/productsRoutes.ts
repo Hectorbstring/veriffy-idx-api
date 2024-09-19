@@ -2,6 +2,7 @@ import { FastifyRequest, FastifyReply, FastifyInstance, FastifyPluginOptions } f
 import { CreateIdentityVerificationController } from "../controller/productController/CreateIdentityVerificationController"
 import { CreateGovernmentDatabaseController } from "../controller/productController/CreateGovernmentDatabaseController"
 import { CreateWatchlistController } from "../controller/productController/CreateWatchlistController"
+import { CreateDigitalSignatureCertificateController } from "../controller/productController/CreateDigitalSignatureCertificateController"
 
 export async function identityVerificationRoutes(fastify: FastifyInstance, options: FastifyPluginOptions) {
     fastify.post("/identity-verification", async (request: FastifyRequest, reply: FastifyReply) => {
@@ -18,5 +19,11 @@ export async function governmentDatabaseRoutes(fastify: FastifyInstance, options
 export async function watchlistRoutes(fastify: FastifyInstance, options: FastifyPluginOptions) {
     fastify.post("/watchlist", async (request: FastifyRequest, reply: FastifyReply) => {
         return new CreateWatchlistController().handle(request,reply)
+    })
+}
+
+export async function digitalsignaturecertificateRoutes(fastify: FastifyInstance, options: FastifyPluginOptions) {
+    fastify.post("/digital-signature-certificate", async (request: FastifyRequest, reply: FastifyReply) => {
+        return new CreateDigitalSignatureCertificateController().handle(request,reply)
     })
 }

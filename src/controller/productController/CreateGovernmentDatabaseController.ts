@@ -9,7 +9,7 @@ class CreateGovernmentDatabaseController {
         }
         const governmentDatabaseService = new CreateGovernmentDatabaseService()
 
-        const governmentDatabase = governmentDatabaseService.execute({
+        const governmentDatabase = await governmentDatabaseService.execute({
             status, checks, results, progress, priority,productId
         })
         reply.send(governmentDatabase)

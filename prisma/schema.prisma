@@ -27,7 +27,7 @@ model Workflow {
     comment             Comment[]
     auditTrail          AuditTrail[]
     notification        Notification[]
-    product             Product[]
+    product             Product?
 }
 
 model Comment {
@@ -158,7 +158,7 @@ model Credit_Score {
 model Product {
     id                            String                         @id @default(auto()) @map("_id") @db.ObjectId
     workflow                      Workflow                       @relation(fields: [workflowId], references: [id])
-    workflowId                    String                         @db.ObjectId
+    workflowId                    String                         @unique @db.ObjectId
     credit_score                  Credit_Score?
     ai_recommendation_assistant   Ai_Recommendation_Assistant?
     deceased_api                  Deceased_Api?
