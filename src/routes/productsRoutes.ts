@@ -1,10 +1,11 @@
 import { FastifyRequest, FastifyReply, FastifyInstance, FastifyPluginOptions } from "fastify"
 import { CreateIdentityVerificationController } from "../controller/productController/CreateIdentityVerificationController"
 import { CreateGovernmentDatabaseController } from "../controller/productController/CreateGovernmentDatabaseController"
-import { CreateWatchlistController } from "../controller/productController/CreateWatchListController"
+import { CreateWatchlistController } from "../controller/productController/CreateWatchlistController"
 import { CreateDigitalSignatureCertificateController } from "../controller/productController/CreateDigitalSignatureCertificateController"
 import { CreateAIRecommendationAssisantController } from "../controller/productController/CreateAIRecommendationAssistantController"
 import { CreateAddressLookupController } from "../controller/productController/CreateAddresLookupController"
+import { CreateCreditScoreController } from "../controller/productController/CreateCreditScoreController"
 
 
 export async function identityVerificationRoutes(fastify: FastifyInstance, options: FastifyPluginOptions) {
@@ -36,8 +37,15 @@ export async function aiRecommendationAssistantRoutes(fastify: FastifyInstance, 
         return new CreateAIRecommendationAssisantController().handle(request,reply)
     })
 }
+
 export async function addressLookupRoutes(fastify: FastifyInstance, options: FastifyPluginOptions) {
     fastify.post("/address-lookup", async (request: FastifyRequest, reply: FastifyReply) => {
         return new CreateAddressLookupController().handle(request,reply)
+    })
+}
+
+export async function creditScoreRoutes(fastify: FastifyInstance, options: FastifyPluginOptions) {
+    fastify.post("/credit-score", async (request: FastifyRequest, reply: FastifyReply) => {
+        return new CreateCreditScoreController().handle(request,reply)
     })
 }
