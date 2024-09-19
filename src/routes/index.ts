@@ -6,6 +6,7 @@ import { watchlistRoutes } from "./productsRoutes"
 import { digitalsignaturecertificateRoutes } from "./productsRoutes"
 import { addressLookupRoutes } from "./productsRoutes"
 import { deceasedAPIRoutes } from "./productsRoutes"
+import { creditScoreRoutes } from "./productsRoutes"
 
 export async function routes(fastify: FastifyInstance) {
     fastify.register(workflowRoutes)
@@ -16,4 +17,5 @@ export async function routes(fastify: FastifyInstance) {
     fastify.register(aiRecommendationAssistantRoutes)
     fastify.register(addressLookupRoutes)
     fastify.register(deceasedAPIRoutes)
+    fastify.register(creditScoreRoutes)
 }

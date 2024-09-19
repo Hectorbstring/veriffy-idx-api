@@ -6,6 +6,7 @@ import { CreateDigitalSignatureCertificateController } from "../controller/produ
 import { CreateAIRecommendationAssisantController } from "../controller/productController/CreateAIRecommendationAssistantController"
 import { CreateAddressLookupController } from "../controller/productController/CreateAddresLookupController"
 import { CreateDeceasedAPIController } from "../controller/productController/CreateDeceasedAPIContreoller"
+import { CreateCreditScoreController } from "../controller/productController/CreateCreditScoreController"
 
 
 export async function identityVerificationRoutes(fastify: FastifyInstance, options: FastifyPluginOptions) {
@@ -37,6 +38,7 @@ export async function aiRecommendationAssistantRoutes(fastify: FastifyInstance, 
         return new CreateAIRecommendationAssisantController().handle(request,reply)
     })
 }
+
 export async function addressLookupRoutes(fastify: FastifyInstance, options: FastifyPluginOptions) {
     fastify.post("/address-lookup", async (request: FastifyRequest, reply: FastifyReply) => {
         return new CreateAddressLookupController().handle(request,reply)
@@ -45,5 +47,11 @@ export async function addressLookupRoutes(fastify: FastifyInstance, options: Fas
 export async function deceasedAPIRoutes(fastify: FastifyInstance, options: FastifyPluginOptions) {
     fastify.post("/deceased-api", async (request: FastifyRequest, reply: FastifyReply) => {
         return new CreateDeceasedAPIController().handle(request,reply)
+    })
+}
+
+export async function creditScoreRoutes(fastify: FastifyInstance, options: FastifyPluginOptions) {
+    fastify.post("/credit-score", async (request: FastifyRequest, reply: FastifyReply) => {
+        return new CreateCreditScoreController().handle(request,reply)
     })
 }
