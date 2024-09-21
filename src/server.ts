@@ -2,7 +2,7 @@ import fastify from "fastify";
 import { routes } from "./routes/index"
 import cors from "@fastify/cors";
 
-const app = fastify({ logger: true })
+const app = fastify()
 const start = async () => {
     await app.register(routes)
     await app.register(cors)
