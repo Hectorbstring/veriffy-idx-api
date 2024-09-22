@@ -1,5 +1,5 @@
 import { FastifyInstance } from "fastify"
-import { WorkflowRoutes } from "../modules/workflow/WorkflowRoutes"
+import { WorkflowRoutes } from "../modules/workflow/workflow.route"
 import { IdentityVerificationRoutes } from "../modules/identityVerification/IdentityVerificationRoutes"
 import { GovernmentDatabaseRoutes } from "../modules/governmentDatabase/GovernmentDatabaseRoutes"
 import { WatchlistRoutes } from "../modules/watchlist/WatchlistRoutes"

@@ -27,7 +27,7 @@ model Workflow {
     comment             Comment[]
     auditTrail          AuditTrail[]
     notification        Notification[]
-    product             Product?
+    product             Product?  
 }
 
 model Comment {
@@ -35,7 +35,7 @@ model Comment {
     user       String
     comment    String
     timestamp  DateTime
-    Workflow   Workflow @relation(fields: [workflowId], references: [id])
+    Workflow   Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
     workflowId String   @db.ObjectId
 }
 
@@ -46,7 +46,7 @@ model AuditTrail {
     timestamp  DateTime
     from       String?
     to         String?
-    Workflow   Workflow? @relation(fields: [workflowId], references: [id])
+    Workflow   Workflow? @relation(fields: [workflowId], references: [id], onDelete: Cascade)
     workflowId String?   @db.ObjectId
 }
 
@@ -68,7 +68,7 @@ model Identity_Verification {
     retryCount Int
     progress   Int      @default(0)
     priority   String
-    product    Product  @relation(fields: [productId], references: [id])
+    product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
     productId  String   @unique @db.ObjectId
 }
 
@@ -80,7 +80,7 @@ model Watchlist {
     results   String[]
     progress  Int      @default(0)
     priority  String
-    product   Product  @relation(fields: [productId], references: [id])
+    product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
     productId String   @unique @db.ObjectId
 }
 
@@ -91,7 +91,7 @@ model Government_Database {
     results   String[]
     progress  Int      @default(0)
     priority  String
-    product   Product  @relation(fields: [productId], references: [id])
+    product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
     productId String   @unique @db.ObjectId
 }
 
@@ -104,7 +104,7 @@ model Digital_Signature_Certificate {
     results      String[]
     progress     Int      @default(0)
     priority     String
-    product      Product  @relation(fields: [productId], references: [id])
+    product      Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
     productId    String   @unique @db.ObjectId
 }
 
@@ -115,7 +115,7 @@ model Address_Lookup {
     completedAt DateTime
     progress    Int      @default(0)
     priority    String
-    product     Product  @relation(fields: [productId], references: [id])
+    product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
     productId   String   @unique @db.ObjectId
 }
 
@@ -125,7 +125,7 @@ model Deceased_Api {
     results   String[]
     progress  Int      @default(0)
     priority  String
-    product   Product  @relation(fields: [productId], references: [id])
+    product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
     productId String   @unique @db.ObjectId
 }
 
@@ -135,7 +135,7 @@ model Ai_Recommendation_Assistant {
     results   String[]
     progress  Int      @default(0)
     priority  String
-    product   Product  @relation(fields: [productId], references: [id])
+    product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
     productId String   @unique @db.ObjectId
 }
 
@@ -145,13 +145,13 @@ model Credit_Score {
     results   String[]
     progress  Int      @default(0)
     priority  String
-    product   Product  @relation(fields: [productId], references: [id])
+    product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
     productId String   @unique @db.ObjectId
 }
 
 model Product {
     id                            String                         @id @default(auto()) @map("_id") @db.ObjectId
-    workflow                      Workflow                       @relation(fields: [workflowId], references: [id])
+    workflow                      Workflow                       @relation(fields: [workflowId], references: [id], onDelete: Cascade)
     workflowId                    String                         @unique @db.ObjectId
     credit_score                  Credit_Score?
     ai_recommendation_assistant   Ai_Recommendation_Assistant?
