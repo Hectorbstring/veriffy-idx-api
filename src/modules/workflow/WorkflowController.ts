@@ -3,12 +3,12 @@ import { WorkflowService } from "./WorkflowService";
 
 class WorkflowController {
   async create(request: FastifyRequest, reply: FastifyReply) {
-    const { workflowName, apiVersion, thirdPartyReference, isComplete, hasError, errorDetails, createdAt, updatedAt, priority, dueDate, initiatedBy, clientId, tenantId, requiredProducts } = request.body as {
-      workflowName: string, apiVersion: string, thirdPartyReference: string, isComplete: boolean, hasError: boolean, errorDetails: string, createdAt: Date, updatedAt: Date, priority: string, dueDate: Date, initiatedBy: string, clientId: string, tenantId: string, requiredProducts: string[]
+    const { workflowName, apiVersion, thirdPartyReference, isComplete, hasError, errorDetails, priority, dueDate, initiatedBy, clientId, tenantId, requiredProducts } = request.body as {
+      workflowName: string, apiVersion: string, thirdPartyReference: string, isComplete: boolean, hasError: boolean, errorDetails: string, priority: string, dueDate: Date, initiatedBy: string, clientId: string, tenantId: string, requiredProducts: string[]
     };
     const workflowService = new WorkflowService()
     const workflow = await workflowService.create({
-      workflowName, apiVersion, thirdPartyReference, isComplete, hasError, errorDetails, createdAt, updatedAt, priority, dueDate, initiatedBy, clientId, tenantId, requiredProducts
+      workflowName, apiVersion, thirdPartyReference, isComplete, hasError, errorDetails, priority, dueDate, initiatedBy, clientId, tenantId, requiredProducts
     })
     reply.send(workflow)
   }
@@ -31,6 +31,23 @@ class WorkflowController {
     const workflowService = new WorkflowService()
     const workflow = await workflowService.delete(id)
     reply.send(workflow)
+  }
+  async update(request: FastifyRequest, reply: FastifyReply) {
+    const { id: id } = request.params as { id:string }
+    const { workflowName, apiVersion, thirdPartyReference, isComplete, hasError, errorDetails, priority, dueDate, initiatedBy, clientId, tenantId, requiredProducts } = request.body as {
+      workflowName: string, apiVersion: string, thirdPartyReference: string, isComplete: boolean, hasError: boolean, errorDetails: string, priority: string, dueDate: Date, initiatedBy: string, clientId: string, tenantId: string, requiredProducts: string[]
+    };
+
+    const workflowService = new WorkflowService()
+    try {
+
+    const updateWorkflow = await workflowService.update({
+      id, workflowName, apiVersion, thirdPartyReference, isComplete, hasError, errorDetails, priority, dueDate, initiatedBy, clientId, tenantId, requiredProducts
+    })
+    reply.send(updateWorkflow)
+  }catch(error) {
+    reply.status(400).send({ error });
+  }
   }
 
 }

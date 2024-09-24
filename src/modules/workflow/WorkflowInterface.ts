@@ -5,8 +5,6 @@ export interface WorkflowProps {
     isComplete: boolean,
     hasError: boolean,
     errorDetails: string,
-    createdAt: Date,
-    updatedAt: Date,
     priority: string,
     dueDate: Date,
     initiatedBy: string,

@@ -1,11 +1,15 @@
 import prismaClient from "../../database";
 import { WorkflowProps } from "./WorkflowInterface"
 
+interface updateWorkflowProps extends WorkflowProps {
+  id: string
+}
+
 class WorkflowService {
-  async create({ workflowName, apiVersion, thirdPartyReference, isComplete, hasError, errorDetails, createdAt, updatedAt, priority, dueDate, initiatedBy, clientId, tenantId, requiredProducts }: WorkflowProps) {
+  async create({ workflowName, apiVersion, thirdPartyReference, isComplete, hasError, errorDetails, priority, dueDate, initiatedBy, clientId, tenantId, requiredProducts }: WorkflowProps) {
     const newWorkflow = await prismaClient.workflow.create({
       data: {
-        workflowName, apiVersion, thirdPartyReference, isComplete, hasError, errorDetails, createdAt, updatedAt, priority, dueDate, initiatedBy, clientId, tenantId, requiredProducts,
+        workflowName, apiVersion, thirdPartyReference, isComplete, hasError, errorDetails, priority, dueDate, initiatedBy, clientId, tenantId, requiredProducts,
       },
     });
     const newProduct = await prismaClient.product.create({
@@ -66,6 +70,24 @@ class WorkflowService {
       }
     })
     return { message: "Deletado com sucesso" }
+  }
+
+  async update({id, workflowName, apiVersion, thirdPartyReference, isComplete, hasError, errorDetails, priority, dueDate, initiatedBy, clientId, tenantId, requiredProducts }: updateWorkflowProps) {
+    const existingworkflow = await prismaClient.workflow.findUnique({
+      where: { id: id }
+    })
+
+    if (!existingworkflow) {
+      throw new Error('Workflow not found')
+    }
+
+    const updateWorkflow = await prismaClient.workflow.update({
+      where: { id: id },
+      data: {
+        workflowName, apiVersion, thirdPartyReference, isComplete, hasError, errorDetails, priority, dueDate, initiatedBy, clientId, tenantId, requiredProducts
+      }
+    })
+    return updateWorkflow
   }
 }
 
