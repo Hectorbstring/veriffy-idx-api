@@ -17,6 +17,9 @@ export async function WorkflowRoutes(fastify: FastifyInstance) {
     fastify.get("/workflows/:id", async (request: FastifyRequest, reply: FastifyReply) => {
         return workflowController.getWorkflow(request, reply)
     })
+    fastify.put("/workflows/:id", async (request: FastifyRequest, reply: FastifyReply) => {
+        return workflowController.updateWorkflow(request, reply)
+    })
     fastify.delete("/workflows/:id", async (request: FastifyRequest, reply: FastifyReply) => {
         return workflowController.deleteWorkflow(request, reply)
     })

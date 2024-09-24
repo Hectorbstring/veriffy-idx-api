@@ -1,4 +1,3 @@
-// import { buildJsonSchemas } from "fastify-zod";
 import * as z from "zod";
 
 const createWorkflowSchema = z.object({

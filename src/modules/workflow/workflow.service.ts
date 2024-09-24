@@ -1,41 +1,67 @@
 import prismaClient from "../../database";
 import { CreateWorkflowInput } from "./workflow.schema";
+import { Workflow } from "./workflow.models";
 
 class WorkflowService {
+
+  async update(id: string, workflowToUpdate: Workflow) {
+
+    workflowToUpdate.$updatedAt = new Date();
+
+    try {
+      const updatedWorkflow = await prismaClient.workflow.update({
+        where: { id },
+        data: {
+          workflowName: workflowToUpdate.$workflowName,
+          apiVersion: workflowToUpdate.$apiVersion,
+          thirdPartyReference: workflowToUpdate.$thirdPartyReference,
+          isComplete: workflowToUpdate.$isComplete,
+          hasError: workflowToUpdate.$hasError,
+          errorDetails: workflowToUpdate.$errorDetails,
+          priority: workflowToUpdate.$priority,
+          updatedAt: undefined,
+          dueDate: workflowToUpdate.$dueDate,
+          initiatedBy: workflowToUpdate.$initiatedBy,
+          clientId: workflowToUpdate.$clientId,
+          tenantId: workflowToUpdate.$tenantId,
+          requiredProducts: workflowToUpdate.$requiredProducts,
+          tags: workflowToUpdate.$tags,
+          comment: {
+              create: workflowToUpdate.$comment.map(c => ({
+                  user: c.user,
+                  comment: c.comment,
+                  timestamp: c.timestamp,
+              })),
+          },
+          auditTrail: {
+              create: workflowToUpdate.$auditTrail.map(a => ({
+                  action: a.action,
+                  by: a.by,
+                  timestamp: a.timestamp,
+                  from: a.from,
+                  to: a.to,
+              })),
+          },
+          notification: {
+              create: workflowToUpdate.$notification.map(n => ({
+                  type: n.type,
+                  sentAt: n.sentAt,
+                  message: n.message,
+              })),
+          },
+        },
+      })
+      return updatedWorkflow;
+    } catch (error) {
+      console.error('Failed to push data:', error);
+      throw error
+    }
+  }
+
   async create(input: CreateWorkflowInput) {
-    /*const {
-      workflowName,
-      apiVersion,
-      thirdPartyReference,
-      isComplete,
-      hasError,
-      errorDetails,
-      createdAt,
-      updatedAt,
-      priority,
-      dueDate,
-      initiatedBy,
-      clientId,
-      tenantId,
-      requiredProducts,
-    } = input; */
+  
     const newWorkflow = await prismaClient.workflow.create({
-      data: input /*{
-        workflowName,
-        apiVersion,
-        thirdPartyReference,
-        isComplete,
-        hasError,
-        errorDetails,
-        createdAt,
-        updatedAt,
-        priority,
-        dueDate,
-        initiatedBy,
-        clientId,
-        tenantId,
-        requiredProducts,
-      },*/
+      data: input 
     });
     const newProduct = await prismaClient.product.create({
       data: { workflowId: newWorkflow.id },
