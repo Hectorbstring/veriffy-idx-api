@@ -2,7 +2,10 @@ import fastify from "fastify";
 import { routes } from "./routes/index"
 import cors from "@fastify/cors";
 
-const app = fastify()
+const app = fastify({
+    bodyLimit: 10485760
+})
+
 const start = async () => {
     await app.register(routes)
     await app.register(cors)

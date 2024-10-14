@@ -3,5 +3,11 @@ enum Priority{
 }
 
 enum Status{
-    Not_started, Pending, Unassigned, Cancelled, Completed
+    Not_started = "Not_started",
+    Pending = "Pending",
+    Unassigned = "Unassigned",
+    Cancelled = "Cancelled",
+    Completed = "Completed"
 }
+
+export {Priority,Status}

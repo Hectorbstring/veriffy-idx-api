@@ -2,6 +2,7 @@ import { FastifyRequest, FastifyReply } from "fastify";
 import { WorkflowService } from "./workflow.service";
 import { workflowSchema } from "./workflow.schema";
 import { Workflow, WorkflowProps } from "./workflow.models";
+import { workerData } from "worker_threads";
 
 class WorkflowController {
   private workflowService: WorkflowService;
@@ -18,6 +19,7 @@ class WorkflowController {
       const workflow = await this.workflowService.create(validatedData);
 
       return reply.status(201).send(workflow);
+
     } catch (error) {
       console.error(error);
       reply.status(400).send({ errors: error });
@@ -93,8 +95,10 @@ class WorkflowController {
     const { id: id } = request.params as { id: string };
 
     try {
-      const workflows = await this.workflowService.findById(id);
-      reply.send(workflows);
+      const workflow = await this.workflowService.findById(id);
+      
+      
+      reply.send(workflow);
     } catch (error) {
       reply.status(404).send({ error });
     }

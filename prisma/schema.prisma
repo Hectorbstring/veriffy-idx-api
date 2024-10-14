@@ -8,26 +8,34 @@ datasource db {
 }
 
 model Workflow {
-    id                  String         @id @default(auto()) @map("_id") @db.ObjectId
-    workflowName        String
-    apiVersion          String
-    thirdPartyReference String
-    isComplete          Boolean
-    hasError            Boolean
-    errorDetails        String
-    createdAt           DateTime       @default(now())
-    updatedAt           DateTime       @updatedAt
-    priority            String
-    dueDate             DateTime
-    initiatedBy         String
-    clientId            String
-    tenantId            String
-    requiredProducts    String[]
-    tags                String[]
-    comment             Comment[]
-    auditTrail          AuditTrail[]
-    notification        Notification[]
-    product             Product?  
+    id                            String                         @id @default(auto()) @map("_id") @db.ObjectId
+    workflowName                  String
+    apiVersion                    String
+    thirdPartyReference           String
+    isComplete                    Boolean
+    hasError                      Boolean
+    errorDetails                  String
+    createdAt                     DateTime                       @default(now())
+    updatedAt                     DateTime                       @updatedAt
+    priority                      String
+    dueDate                       DateTime
+    initiatedBy                   String
+    clientId                      String
+    tenantId                      String
+    requiredProducts              String[]
+    tags                          String[]
+    comment                       Comment[]
+    auditTrail                    AuditTrail[]
+    notification                  Notification[]
+    // product             Product?  
+    credit_score                  Credit_Score?
+    ai_recommendation_assistant   Ai_Recommendation_Assistant?
+    deceased_api                  Deceased_Api?
+    address_lookup                Address_Lookup?
+    digital_signature_certificate Digital_Signature_Certificate?
+    government_database           Government_Database?
+    watchlist                     Watchlist?
+    identity_verification         Identity_Verification?
 }
 
 model Comment {
@@ -68,31 +76,38 @@ model Identity_Verification {
     retryCount Int
     progress   Int      @default(0)
     priority   String
-    product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-    productId  String   @unique @db.ObjectId
+    // product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+    // productId  String   @unique @db.ObjectId
+
+    workflow   Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+    workflowId String   @unique @db.ObjectId
 }
 
 model Watchlist {
-    id        String   @id @default(auto()) @map("_id") @db.ObjectId
-    status    String
-    type      String
-    dependsOn String[]
-    results   String[]
-    progress  Int      @default(0)
-    priority  String
-    product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-    productId String   @unique @db.ObjectId
+    id         String   @id @default(auto()) @map("_id") @db.ObjectId
+    status     String
+    type       String
+    dependsOn  String[]
+    results    String[]
+    progress   Int      @default(0)
+    priority   String
+    // product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+    // productId String   @unique @db.ObjectId
+    workflow   Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+    workflowId String   @unique @db.ObjectId
 }
 
 model Government_Database {
-    id        String   @id @default(auto()) @map("_id") @db.ObjectId
-    status    String
-    checks    String[]
-    results   String[]
-    progress  Int      @default(0)
-    priority  String
-    product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-    productId String   @unique @db.ObjectId
+    id         String   @id @default(auto()) @map("_id") @db.ObjectId
+    status     String
+    checks     String[]
+    results    String[]
+    progress   Int      @default(0)
+    priority   String
+    // product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+    // productId String   @unique @db.ObjectId
+    workflow   Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+    workflowId String   @unique @db.ObjectId
 }
 
 model Digital_Signature_Certificate {
@@ -104,8 +119,10 @@ model Digital_Signature_Certificate {
     results      String[]
     progress     Int      @default(0)
     priority     String
-    product      Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-    productId    String   @unique @db.ObjectId
+    // product      Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+    // productId    String   @unique @db.ObjectId
+    workflow     Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+    workflowId   String   @unique @db.ObjectId
 }
 
 model Address_Lookup {
@@ -115,50 +132,58 @@ model Address_Lookup {
     completedAt DateTime
     progress    Int      @default(0)
     priority    String
-    product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-    productId   String   @unique @db.ObjectId
+    // product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+    // productId   String   @unique @db.ObjectId
+    workflow    Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+    workflowId  String   @unique @db.ObjectId
 }
 
 model Deceased_Api {
-    id        String   @id @default(auto()) @map("_id") @db.ObjectId
-    status    String
-    results   String[]
-    progress  Int      @default(0)
-    priority  String
-    product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-    productId String   @unique @db.ObjectId
+    id         String   @id @default(auto()) @map("_id") @db.ObjectId
+    status     String
+    results    String[]
+    progress   Int      @default(0)
+    priority   String
+    // product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+    // productId String   @unique @db.ObjectId
+    workflow   Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+    workflowId String   @unique @db.ObjectId
 }
 
 model Ai_Recommendation_Assistant {
-    id        String   @id @default(auto()) @map("_id") @db.ObjectId
-    status    String
-    results   String[]
-    progress  Int      @default(0)
-    priority  String
-    product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-    productId String   @unique @db.ObjectId
+    id         String   @id @default(auto()) @map("_id") @db.ObjectId
+    status     String
+    results    String[]
+    progress   Int      @default(0)
+    priority   String
+    // product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+    // productId String   @unique @db.ObjectId
+    workflow   Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+    workflowId String   @unique @db.ObjectId
 }
 
 model Credit_Score {
-    id        String   @id @default(auto()) @map("_id") @db.ObjectId
-    status    String
-    results   String[]
-    progress  Int      @default(0)
-    priority  String
-    product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-    productId String   @unique @db.ObjectId
+    id         String   @id @default(auto()) @map("_id") @db.ObjectId
+    status     String
+    results    String[]
+    progress   Int      @default(0)
+    priority   String
+    // product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+    // productId String   @unique @db.ObjectId
+    workflow   Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+    workflowId String   @unique @db.ObjectId
 }
 
-model Product {
-    id                            String                         @id @default(auto()) @map("_id") @db.ObjectId
-    workflow                      Workflow                       @relation(fields: [workflowId], references: [id], onDelete: Cascade)
-    workflowId                    String                         @unique @db.ObjectId
-    credit_score                  Credit_Score?
-    ai_recommendation_assistant   Ai_Recommendation_Assistant?
-    deceased_api                  Deceased_Api?
-    address_lookup                Address_Lookup?
-    digital_signature_certificate Digital_Signature_Certificate?
-    government_database           Government_Database?
-    watchlist                     Watchlist?
-    identity_verification         Identity_Verification?
-}
+// model Product {
+//     id                            String                         @id @default(auto()) @map("_id") @db.ObjectId
+//     workflow                      Workflow                       @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+//     workflowId                    String                         @unique @db.ObjectId
+//     credit_score                  Credit_Score?
+//     ai_recommendation_assistant   Ai_Recommendation_Assistant?
+//     deceased_api                  Deceased_Api?
+//     address_lookup                Address_Lookup?
+//     digital_signature_certificate Digital_Signature_Certificate?
+//     government_database           Government_Database?
+//     watchlist                     Watchlist?
+//     identity_verification         Identity_Verification?
+// }

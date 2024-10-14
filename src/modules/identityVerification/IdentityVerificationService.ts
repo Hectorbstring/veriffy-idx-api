@@ -2,12 +2,12 @@ import prismaClient from "../../database";
 import { IdentityVerificationProps } from "./IdentityVerificationInterface";
 
 class IdentityVerificationService {
-    async create({ status, steps, results, startedAt, retryCount, progress, priority, productId }: IdentityVerificationProps) {
+    async create({ status, steps, results, startedAt, retryCount, progress, priority, workflowId}: IdentityVerificationProps) {
         const newIdentityVerification = await prismaClient.identity_Verification.create({
             data: {
                 status, steps, results, startedAt, retryCount, progress, priority,
-                product: {
-                    connect: { id: productId }
+                workflow: {
+                    connect: { id: workflowId }
                 }
             }
         })
