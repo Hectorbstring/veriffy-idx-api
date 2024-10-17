@@ -1,7 +1,3 @@
-Here's the updated document with the `/api/v1` included in the base URL section:
-
----
-
 # Verify IDX API Backend Application
 
 ## Getting Started
