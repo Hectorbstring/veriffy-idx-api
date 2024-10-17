@@ -23,9 +23,9 @@ const createWorkflowSchema = z.object({
         "workflowName can only contain letters and numbers (no spaces or symbols)",
     }),
 
-  thirdPartyReference: z.string({
-    message: "thirdPartyReference is required and must be a string Object id",
-  }),
+  // thirdPartyReference: z.string({
+  //   message: "thirdPartyReference is required and must be a string Object id",
+  // }),
 
   priority: z.enum(["Low", "Medium", "High"], {
     message: "Priority must be one of 'Low', 'Medium', or 'High'",

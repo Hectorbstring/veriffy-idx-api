@@ -16,25 +16,14 @@ class WorkflowService {
     this.products = new Map();
   }
 
-  async update(id: string, workflowToUpdate: Workflow) {
+  /*async update(id: string, workflowToUpdate: Workflow) {
     workflowToUpdate.$updatedAt = new Date();
 
     try {
       const updatedWorkflow = await prisma.workflow.update({
         where: { id },
         data: {
-          workflowName: workflowToUpdate.$workflowName,
-          apiVersion: workflowToUpdate.$apiVersion,
-          thirdPartyReference: workflowToUpdate.$thirdPartyReference,
-          isComplete: workflowToUpdate.$isComplete,
-          hasError: workflowToUpdate.$hasError,
-          errorDetails: workflowToUpdate.$errorDetails,
           priority: workflowToUpdate.$priority,
-          updatedAt: undefined,
-          dueDate: workflowToUpdate.$dueDate,
-          initiatedBy: workflowToUpdate.$initiatedBy,
-          clientId: workflowToUpdate.$clientId,
-          tenantId: workflowToUpdate.$tenantId,
           requiredProducts: workflowToUpdate.$requiredProducts,
           tags: workflowToUpdate.$tags,
           comment: {
@@ -67,21 +56,15 @@ class WorkflowService {
       console.error("Failed to push data:", error);
       throw error;
     }
-  }
+  }*/
 
   async create(input: CreateWorkflowInput) {
-    const createNewWorkflow = await prisma.$transaction(async (prisma) => {
       const newWorkflow = await prisma.workflow.create({
+        include:{verification: true},
         data: {
           workflowName: input.workflowName,
-          apiVersion: process.env.API_VERSION || "v1",
-          thirdPartyReference: input.thirdPartyReference,
-          isComplete: false,
-          hasError: false,
-          errorDetails: "",
+          apiVersion: process.env.API_VERSION || "1.0.0",
           priority: input.priority,
-          updatedAt: undefined,
-          dueDate: input.dueDate,
           initiatedBy: input.initiatedBy,
           clientId: input.clientId,
           tenantId: input.tenantId,
@@ -90,36 +73,23 @@ class WorkflowService {
         },
       });
 
-      // const newProduct = await prisma.product.create({
-      //   data: { workflowId: newWorkflow.id },
-      // });
-
-      if (input.requiredProducts.includes("identity_verification")) {
-        const identity = await prisma.identity_Verification.create({
-          data: {
-            status: "Not_started",
-            steps: [], 
-            startedAt: new Date(),
-            results: [], 
-            retryCount: 0,
-            progress: 0,
-            priority: "Medium",
-            workflowId: newWorkflow.id, 
-          },
-        });
-
-        this.products.set("identity_verification", identity);
-
-        console.log(this.products);
-      }
-
-      return { ...newWorkflow, products: this.products };
-    });
-
-    return createNewWorkflow;
+      return {
+        workflowId: newWorkflow.id, 
+        workflowName: newWorkflow.workflowName,
+        apiVersion: newWorkflow.apiVersion,
+        createdAt: newWorkflow.createdAt,
+        updatedAt: newWorkflow.updatedAt,
+        priority: newWorkflow.priority,
+        initiatedBy: newWorkflow.initiatedBy,
+        clientId: newWorkflow.clientId,
+        tenantId: newWorkflow.tenantId,
+        requiredProducts: newWorkflow.requiredProducts,
+        verifications: newWorkflow.verification, 
+        tags: newWorkflow.tags,
+    };
   }
 
-  async list() {
+  /*async list() {
     const workflows = await prisma.workflow.findMany({
       include: {
         identity_verification: true,
@@ -181,74 +151,36 @@ class WorkflowService {
     }));
 
     // return workflows;
-  }
+  }*/
 
-  async findById(id: string) {
-    if (!id) {
-      throw new Error("Workflow ID must be provided");
-    }
-
-    const workflow = await prisma.workflow.findUnique({
-      where: {
-        id: id,
-      },
-      include: {
-        // product: {
-        // include: {
-        identity_verification: true,
-        watchlist: true,
-        government_database: true,
-        digital_signature_certificate: true,
-        address_lookup: true,
-        deceased_api: true,
-        credit_score: true,
-        ai_recommendation_assistant: true,
-        //   },
-        // },
-        auditTrail: true,
-        notification: true,
-        comment: true,
-      },
-    });
-
-    if (!workflow) {
-      throw new Error(`Workflow with id ${id} not found`);
-    }
-
-    const result = {
-      id: workflow.id,
-      workflowName: workflow.workflowName,
-      apiVersion: workflow.apiVersion,
-      thirdPartyReference: workflow.thirdPartyReference,
-      isComplete: workflow.isComplete,
-      hasError: workflow.hasError,
-      errorDetails: workflow.errorDetails,
-      createdAt: workflow.createdAt,
-      updatedAt: workflow.updatedAt,
-      priority: workflow.priority,
-      dueDate: workflow.dueDate,
-      initiatedBy: workflow.initiatedBy,
-      clientId: workflow.clientId,
-      tenantId: workflow.tenantId,
-      requiredProducts: workflow.requiredProducts,
-      tags: workflow.tags,
-      products: {
-        identity_verification: workflow.identity_verification,
-        watchlist: workflow.watchlist,
-        government_database: workflow.government_database,
-        digital_signature_certificate: workflow.digital_signature_certificate,
-        address_lookup: workflow.address_lookup,
-        deceased_api: workflow.deceased_api,
-        credit_score: workflow.credit_score,
-        ai_recommendation_assistant: workflow.ai_recommendation_assistant,
-      },
-      auditTrail: workflow.auditTrail,
-      notification: workflow.notification,
-      comment: workflow.comment,
-    };
+    async findById(workflowId: string) {
+      const workflow = await prisma.workflow.findUnique({
+          where: { id: workflowId },
+          include: {
+              verification: true, 
+          },
+      });
   
-    return result;
+      if (!workflow) {
+          throw new Error("Workflow not found");
+      }
+  
+      return {
+          workflowId: workflow.id,
+          workflowName: workflow.workflowName,
+          apiVersion: workflow.apiVersion,
+          createdAt: workflow.createdAt,
+          updatedAt: workflow.updatedAt,
+          priority: workflow.priority,
+          initiatedBy: workflow.initiatedBy,
+          clientId: workflow.clientId,
+          tenantId: workflow.tenantId,
+          requiredProducts: workflow.requiredProducts,
+          verifications: workflow.verification, 
+          tags: workflow.tags,
+      };
   }
+  
 
   async deleteById(id: string) {
     await prisma.workflow.delete({

@@ -1,9 +1,9 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { LivenessCheckController } from "./liveness/livenessCheck.controller";
-import { EnrollmentController } from "./enrollement/enrollement.controller";
+import { EnrollmentController } from "./enrollment/enrollment.controller";
 import { PhotoIDMatchController } from "./PhotoIDMatch/photoIDMatch.controller";
 import { PhotoIDMatchRequest } from "./PhotoIDMatch/photoIDMatch.models";
-import { EnrollmentRequestData } from "./enrollement/enrollent.models";
+import { EnrollmentRequestData } from "./enrollment/enrollment.models";
 import { LivenessRequestBody } from "./liveness/livenessCheck.models";
 
 // const facetecAPI: AxiosInstance = axios.create({

@@ -12,18 +12,18 @@ export async function WorkflowRoutes(fastify: FastifyInstance) {
         reply: FastifyReply) => {
         return workflowController.createWorkflowHandler(request, reply)
     })
-    fastify.get("/workflows", async (request: FastifyRequest, reply: FastifyReply) => {
-        return workflowController.listAllWorkflows(reply)
-    })
+    // fastify.get("/workflows", async (request: FastifyRequest, reply: FastifyReply) => {
+    //     return workflowController.listAllWorkflows(reply)
+    // })
     fastify.get("/workflows/:id", async (request: FastifyRequest, reply: FastifyReply) => {
         return workflowController.getWorkflow(request, reply)
     })
     fastify.get("/", async (request: FastifyRequest, reply: FastifyReply) => {
         return reply.status(200).send({"message":"Hello world"})
     })
-    fastify.put("/workflows/:id", async (request: FastifyRequest, reply: FastifyReply) => {
-        return workflowController.updateWorkflow(request, reply)
-    })
+    // fastify.put("/workflows/:id", async (request: FastifyRequest, reply: FastifyReply) => {
+    //     return workflowController.updateWorkflow(request, reply)
+    // })
     fastify.delete("/workflows/:id", async (request: FastifyRequest, reply: FastifyReply) => {
         return workflowController.deleteWorkflow(request, reply)
     })

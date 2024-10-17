@@ -47,6 +47,7 @@ class LivenessCheckController {
       );
 
       //extrair a resposta
+      
 
       //persistir na nossa bd
       console.log(response.data);

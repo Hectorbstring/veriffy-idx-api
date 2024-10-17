@@ -1,5 +1,5 @@
 import { FastifyReply, FastifyRequest } from "fastify";
-import { EnrollmentRequestData } from "./enrollent.models";
+import { EnrollmentRequestData } from "./enrollment.models";
 import axios, { AxiosResponse } from "axios";
 
 class EnrollmentController {

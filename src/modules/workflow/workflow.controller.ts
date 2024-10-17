@@ -26,7 +26,7 @@ class WorkflowController {
     }
   }
 
-  async listAllWorkflows(reply: FastifyReply) {
+  /*async listAllWorkflows(reply: FastifyReply) {
     const workflows = await this.workflowService.list();
     reply.send(workflows);
   }
@@ -89,15 +89,13 @@ class WorkflowController {
     } catch (error) {
       reply.status(400).send({ "message": "something happened" });
     }
-  }
+  }*/
 
   async getWorkflow(request: FastifyRequest, reply: FastifyReply) {
     const { id: id } = request.params as { id: string };
 
     try {
       const workflow = await this.workflowService.findById(id);
-      
-      
       reply.send(workflow);
     } catch (error) {
       reply.status(404).send({ error });
