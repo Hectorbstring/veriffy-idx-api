@@ -12,7 +12,7 @@ import { IdentityVerificationRoutes } from "../modules/identityVerification/Iden
 
 export async function routes(fastify: FastifyInstance) {
     fastify.register(WorkflowRoutes, { prefix: '/api/v1' })
-    fastify.register(IdentityVerificationRoutes,  { prefix: '/api/v1/product' })
+    fastify.register(IdentityVerificationRoutes,  { prefix: '/api/v1' })
     // fastify.register(GovernmentDatabaseRoutes)
     // fastify.register(WatchlistRoutes)
     // fastify.register(DigitalSignatureCertificateRoutes)

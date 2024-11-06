@@ -1,11 +1,11 @@
 import { FastifyReply, FastifyRequest } from "fastify";
-import { EnrollmentRequestData } from "./enrollment.models";
+import { EnrollmentRequestBody } from "./enrollment.models";
 import axios, { AxiosResponse } from "axios";
 
 class EnrollmentController {
 
   async enrollUser(
-    request: FastifyRequest<{ Body: EnrollmentRequestData }>,
+    request: FastifyRequest<{ Body: EnrollmentRequestBody }>,
     reply: FastifyReply
   ) {
     const {
@@ -36,7 +36,6 @@ class EnrollmentController {
       );
 
       console.log(response.data);
-      console.log("externalID: " + externalDatabaseRefID);
       return reply.send(response.data);
     } catch (error: any) {
       // Log and respond with error message

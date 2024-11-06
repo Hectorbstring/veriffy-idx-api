@@ -1,5 +1,5 @@
 import { FastifyReply, FastifyRequest } from "fastify";
-import { PhotoIDMatchRequest } from "./photoIDMatch.models";
+import { PhotoIDMatchRequestBody } from "./photoIDMatch.models";
 import axios, { AxiosResponse } from "axios";
 // import { deviceKey, userAgentHeader, baseURL } from "../../../../config";
 
@@ -9,7 +9,7 @@ import axios, { AxiosResponse } from "axios";
 
 class PhotoIDMatchController {
   async matchIDWithThePhoto(
-    request: FastifyRequest<{ Body: PhotoIDMatchRequest }>,
+    request: FastifyRequest<{ Body: PhotoIDMatchRequestBody }>,
     reply: FastifyReply
   ) {
     const {

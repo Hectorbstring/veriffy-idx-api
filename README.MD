@@ -66,8 +66,6 @@ Make sure you have the following installed:
 3. **Delete Workflow**
    - **DELETE** `/workflows/:workflowId`
 
-# **Bellow here are not yet working**
-
 4. **Check Liveness**
    - **POST** `/workflows/:workflowId/verifications/products/identity_verification/liveness_check`
    - **Description**: Calls the FaceTec API.

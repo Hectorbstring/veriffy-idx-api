@@ -2,8 +2,8 @@ import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { LivenessCheckController } from "./liveness/livenessCheck.controller";
 import { EnrollmentController } from "./enrollment/enrollment.controller";
 import { PhotoIDMatchController } from "./PhotoIDMatch/photoIDMatch.controller";
-import { PhotoIDMatchRequest } from "./PhotoIDMatch/photoIDMatch.models";
-import { EnrollmentRequestData } from "./enrollment/enrollment.models";
+import { PhotoIDMatchRequestBody } from "./PhotoIDMatch/photoIDMatch.models";
+import { EnrollmentRequestBody } from "./enrollment/enrollment.models";
 import { LivenessRequestBody } from "./liveness/livenessCheck.models";
 
 // const facetecAPI: AxiosInstance = axios.create({
@@ -39,7 +39,7 @@ export async function facetecRoutes(fastify: FastifyInstance) {
   fastify.post(
     "/enrollment",
     async (
-      request: FastifyRequest<{ Body: EnrollmentRequestData }>,
+      request: FastifyRequest<{ Body: EnrollmentRequestBody }>,
       reply: FastifyReply
     ) => {
       return new EnrollmentController().enrollUser(request, reply);
@@ -61,7 +61,7 @@ export async function facetecRoutes(fastify: FastifyInstance) {
 
   // PhotoIDMatch routes
   fastify.post("/photo-id-match",
-    async ( request: FastifyRequest<{Body: PhotoIDMatchRequest}>, reply: FastifyReply) => {
+    async ( request: FastifyRequest<{Body: PhotoIDMatchRequestBody}>, reply: FastifyReply) => {
         console.log("request hit")
         return new PhotoIDMatchController().matchIDWithThePhoto(request,reply)
     }

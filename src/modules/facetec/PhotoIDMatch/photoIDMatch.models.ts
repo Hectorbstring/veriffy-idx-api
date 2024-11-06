@@ -1,4 +1,4 @@
-interface PhotoIDMatchRequest {
+interface PhotoIDMatchRequestBody {
   idScan: string;
   idScanFrontImage: string;
   idScanBackImage: string;
@@ -6,4 +6,4 @@ interface PhotoIDMatchRequest {
   minMatchLevel: number;
 }
 
-export {PhotoIDMatchRequest}
+export {PhotoIDMatchRequestBody}

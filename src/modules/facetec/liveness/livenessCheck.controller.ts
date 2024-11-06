@@ -3,13 +3,15 @@ import { FastifyReply, FastifyRequest } from "fastify";
 import { LivenessRequestBody } from "./livenessCheck.models";
 
 class LivenessCheckController {
+
+  
   async checkStatus(request: FastifyRequest, reply: FastifyReply) {
     try {
       const response = await axios.get(
-        `${process.env.FACETEC_BASE_URL}/status`,
+        `https://api.facetec.com/api/v3.1/biometrics/status`,
         {
           headers: {
-            "X-Device-Key": process.env.FACETEC_X_DEVICE_KEY,
+            "X-Device-Key": 'dtjOuSYP3LYx7QdcoD065J83HNErIlN3',
             "X-User-Agent": process.env.FACETEX_X_USER_AGENT_HEADER,
           },
         }
@@ -28,7 +30,6 @@ class LivenessCheckController {
 
   async checkLiveness(
     request: FastifyRequest<{ Body: LivenessRequestBody }>,
-    reply: FastifyReply
   ) {
     const { faceScan, auditTrailImage, lowQualityAuditTrailImage } =
       request.body;
@@ -50,13 +51,14 @@ class LivenessCheckController {
       
 
       //persistir na nossa bd
-      console.log(response.data);
-      return reply.send(response.data);
+      // console.log(response.data);
+      return response.data;
     } catch (error: any) {
       // Log and respond with error message
       // server.log.error('Error fetching FaceTec status:', error.response?.data || error.message);
       console.error(error);
-      return reply.status(500).send(error);
+      // return reply.status(500).send(error);
+      return error;
     }
   }
 }

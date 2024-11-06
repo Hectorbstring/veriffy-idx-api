@@ -1,4 +1,4 @@
-interface EnrollmentRequestData {
+interface EnrollmentRequestBody {
   faceScan: string;
   auditTrailImage: string;
   lowQualityAuditTrailImage: string;
@@ -6,5 +6,4 @@ interface EnrollmentRequestData {
   storeAsFaceVector?: Boolean;
 }
 
-
-export {EnrollmentRequestData}
+export {EnrollmentRequestBody}

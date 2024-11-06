@@ -1,7 +1,14 @@
 interface LivenessRequestBody {
-    faceScan: string;
-    auditTrailImage: string;
-    lowQualityAuditTrailImage: string;
-  }
+  faceScan: string;
+  auditTrailImage: string;
+  lowQualityAuditTrailImage: string;
+  verificationId: string;
+}
 
-  export {LivenessRequestBody}
+interface LivenessResponseBody {
+  faceScan: string;
+  auditTrailImage: string;
+  lowQualityAuditTrailImage: string;
+  verificationId: string;
+}
+export { LivenessRequestBody, LivenessResponseBody };

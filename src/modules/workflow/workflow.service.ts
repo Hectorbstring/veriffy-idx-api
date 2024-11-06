@@ -7,14 +7,14 @@ import { Priority, Status } from "../metrics";
 import { IdentityVerificationProps } from "../identityVerification/IdentityVerificationInterface";
 
 class WorkflowService {
-  private identityVerificationService;
+  // private identityVerificationService;
 
-  private products;
+  // private products;
 
-  constructor(identityVerificationService: IdentityVerificationService) {
-    this.identityVerificationService = identityVerificationService;
-    this.products = new Map();
-  }
+  // constructor(identityVerificationService: IdentityVerificationService) {
+  //   this.identityVerificationService = identityVerificationService;
+  //   this.products = new Map();
+  // }
 
   /*async update(id: string, workflowToUpdate: Workflow) {
     workflowToUpdate.$updatedAt = new Date();
@@ -157,27 +157,65 @@ class WorkflowService {
       const workflow = await prisma.workflow.findUnique({
           where: { id: workflowId },
           include: {
-              verification: true, 
+            verification: {
+              include: {
+                comment: true,
+                auditTrail: true,
+                notification: true,
+                credit_score: true,
+                ai_recommendation_assistant: true,
+                deceased_api: true,
+                address_lookup: true,
+                digital_signature_certificate: true,
+                government_database: true,
+                watchlist: true,
+                identity_verification: true
+              },
+            },
           },
       });
   
       if (!workflow) {
           throw new Error("Workflow not found");
       }
-  
+      
+      const transformedVerifications = workflow.verification.map(verification => ({
+        verificationId: verification.verificationId,
+        workflowId: verification.workflowId,
+        thirdPartyReference: verification.thirdPartyReference,
+        isComplete: verification.isComplete,
+        hasError: verification.hasError,
+        errorDetails: verification.errorDetails,
+        priority: verification.priority,
+        dueDate: verification.dueDate,
+        comment: verification.comment,
+        auditTrail: verification.auditTrail,
+        notification: verification.notification,
+        products: {
+            credit_score: verification.credit_score,
+            ai_recommendation_assistant: verification.ai_recommendation_assistant,
+            deceased_api: verification.deceased_api,
+            address_lookup: verification.address_lookup,
+            digital_signature_certificate: verification.digital_signature_certificate,
+            government_database: verification.government_database,
+            watchlist: verification.watchlist,
+            identity_verification: verification.identity_verification
+        }
+    }));
+
       return {
-          workflowId: workflow.id,
-          workflowName: workflow.workflowName,
-          apiVersion: workflow.apiVersion,
-          createdAt: workflow.createdAt,
-          updatedAt: workflow.updatedAt,
-          priority: workflow.priority,
-          initiatedBy: workflow.initiatedBy,
-          clientId: workflow.clientId,
-          tenantId: workflow.tenantId,
-          requiredProducts: workflow.requiredProducts,
-          verifications: workflow.verification, 
-          tags: workflow.tags,
+        workflowId: workflow.id,
+        workflowName: workflow.workflowName,
+        apiVersion: workflow.apiVersion,
+        createdAt: workflow.createdAt,
+        updatedAt: workflow.updatedAt,
+        priority: workflow.priority,
+        initiatedBy: workflow.initiatedBy,
+        clientId: workflow.clientId,
+        tenantId: workflow.tenantId,
+        requiredProducts: workflow.requiredProducts,
+        verifications: transformedVerifications, 
+        tags: workflow.tags,
       };
   }
   
