@@ -2,10 +2,13 @@
   "name": "verify-idx-api",
   "version": "1.0.0",
   "main": "index.js",
+  "engines": {
+    "node": "20"
+  },
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "start": "ts-node dist/app.js",
-    "build": "tsc -p ."
+    "build": "tsup src",
+    "start": "node dist/server.cjs"
   },
   "type": "module",
   "keywords": [],
@@ -19,6 +22,7 @@
     "fastify": "^4.28.1",
     "fastify-zod": "^1.4.0",
     "mongodb": "^6.9.0",
+    "tsup": "^8.3.5",
     "tsx": "^4.19.1",
     "zod": "^3.23.8",
     "zod-to-json-schema": "^3.23.3"
