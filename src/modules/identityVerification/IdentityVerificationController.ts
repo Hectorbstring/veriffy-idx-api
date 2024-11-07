@@ -38,11 +38,18 @@ class IdentityVerificationController {
     const { faceScan, auditTrailImage, lowQualityAuditTrailImage } =
       request.body;
 
+    const contentType = request.headers["content-type"];
+    const deviceKey = request.headers["x-device-key"];
+    const userAgent = request.headers["x-user-agent"];
+
+    //verify deviceKey
+
     const headers = {
       "X-Device-Key": process.env.FACETEC_X_DEVICE_KEY,
-      "X-User-Agent": process.env.FACETEX_X_USER_AGENT_HEADER,
+      "X-User-Agent": userAgent,
       "Content-Type": "application/json",
     };
+
     try {
       const response: AxiosResponse = await axios.post(
         `${process.env.FACETEC_BASE_URL}/liveness-3d`,
@@ -97,9 +104,15 @@ class IdentityVerificationController {
       storeAsFaceVector,
     } = request.body;
 
+    const contentType = request.headers["content-type"];
+    const deviceKey = request.headers["x-device-key"];
+    const userAgent = request.headers["x-user-agent"];
+
+    //verify deviceKey
+
     const headers = {
       "X-Device-Key": process.env.FACETEC_X_DEVICE_KEY,
-      "X-User-Agent": process.env.FACETEX_X_USER_AGENT_HEADER,
+      "X-User-Agent": userAgent,
       "Content-Type": "application/json",
     };
 
@@ -157,10 +170,16 @@ class IdentityVerificationController {
       minMatchLevel,
     } = request.body;
 
+    const contentType = request.headers["content-type"];
+    const deviceKey = request.headers["x-device-key"];
+    const userAgent = request.headers["x-user-agent"];
+
+    //verify deviceKey
+
     const headers = {
       "X-Device-Key": process.env.FACETEC_X_DEVICE_KEY,
-      "X-User-Agent": process.env.FACETEX_X_USER_AGENT_HEADER,
-      "Content-Tyoe": "application/json",
+      "X-User-Agent": userAgent,
+      "Content-Type": "application/json",
     };
 
     try {
@@ -191,12 +210,10 @@ class IdentityVerificationController {
 
       console.log(response.data);
       return reply.send(response.data);
-
     } catch (error) {
       console.log(error);
       return reply.status(500).send(error);
     }
-
   }
 }
 export { IdentityVerificationController };
