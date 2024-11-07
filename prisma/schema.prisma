@@ -8,157 +8,30 @@ datasource db {
 }
 
 model Workflow {
-    id                  String         @id @default(auto()) @map("_id") @db.ObjectId
-    workflowName        String
-    apiVersion          String
-    thirdPartyReference String
-    isComplete          Boolean
-    hasError            Boolean
-    errorDetails        String
-    createdAt           DateTime       @default(now())
-    updatedAt           DateTime       @updatedAt
-    priority            String
-    dueDate             DateTime
-    initiatedBy         String
-    clientId            String
-    tenantId            String
-    requiredProducts    String[]
-    tags                String[]
-    comment             Comment[]
-    auditTrail          AuditTrail[]
-    notification        Notification[]
-    product             Product[]
+    id               String         @id @default(auto()) @map("_id") @db.ObjectId
+    workflowName     String
+    apiVersion       String
+    createdAt        DateTime       @default(now())
+    updatedAt        DateTime       @updatedAt
+    priority         String
+    initiatedBy      String
+    clientId         String
+    tenantId         String
+    requiredProducts String[]
+    verification     Verification[]
+    tags             String[]
 }
 
-model Comment {
-    id         String   @id @default(auto()) @map("_id") @db.ObjectId
-    user       String
-    comment    String
-    timestamp  DateTime
-    Workflow   Workflow @relation(fields: [workflowId], references: [id])
-    workflowId String   @db.ObjectId
-}
-
-model AuditTrail {
-    id         String    @id @default(auto()) @map("_id") @db.ObjectId
-    action     String
-    by         String
-    timestamp  DateTime
-    from       String?
-    to         String?
-    Workflow   Workflow? @relation(fields: [workflowId], references: [id])
-    workflowId String?   @db.ObjectId
-}
-
-model Notification {
-    id         String    @id @default(auto()) @map("_id") @db.ObjectId
-    type       String
-    sentAt     DateTime
-    message    String
-    Workflow   Workflow? @relation(fields: [workflowId], references: [id])
-    workflowId String?   @db.ObjectId
-}
-
-enum Priority {
-    Low
-    Medium
-    High
-}
-
-model Identity_Verification {
-    id         String   @id @default(auto()) @map("_id") @db.ObjectId
-    status     String
-    steps      String[]
-    startedAt  DateTime @default(now())
-    results    String[]
-    retryCount Int
-    progress   Int      @default(0)
-    priority   Priority
-    product    Product  @relation(fields: [productId], references: [id])
-    productId  String   @unique @db.ObjectId
-}
-
-model Watchlist {
-    id        String   @id @default(auto()) @map("_id") @db.ObjectId
-    status    String
-    type      String
-    dependsOn String[]
-    results   String[]
-    progress  Int      @default(0)
-    priority  Priority
-    product   Product  @relation(fields: [productId], references: [id])
-    productId String   @unique @db.ObjectId
-}
-
-model Government_Database {
-    id        String   @id @default(auto()) @map("_id") @db.ObjectId
-    status    String
-    checks    String[]
-    results   String[]
-    progress  Int      @default(0)
-    priority  Priority
-    product   Product  @relation(fields: [productId], references: [id])
-    productId String   @unique @db.ObjectId
-}
-
-model Digital_Signature_Certificate {
-    id           String   @id @default(auto()) @map("_id") @db.ObjectId
-    status       String
-    errorType    String
-    errorCode    String
-    errorMessage String
-    results      String[]
-    progress     Int      @default(0)
-    priority     Priority
-    product      Product  @relation(fields: [productId], references: [id])
-    productId    String   @unique @db.ObjectId
-}
-
-model Address_Lookup {
-    id          String   @id @default(auto()) @map("_id") @db.ObjectId
-    status      String
-    results     String[]
-    completedAt DateTime
-    progress    Int      @default(0)
-    priority    Priority
-    product     Product  @relation(fields: [productId], references: [id])
-    productId   String   @unique @db.ObjectId
-}
-
-model Deceased_Api {
-    id        String   @id @default(auto()) @map("_id") @db.ObjectId
-    status    String
-    results   String[]
-    progress  Int      @default(0)
-    priority  Priority
-    product   Product  @relation(fields: [productId], references: [id])
-    productId String   @unique @db.ObjectId
-}
-
-model Ai_Recommendation_Assistant {
-    id        String   @id @default(auto()) @map("_id") @db.ObjectId
-    status    String
-    results   String[]
-    progress  Int      @default(0)
-    priority  Priority
-    product   Product  @relation(fields: [productId], references: [id])
-    productId String   @unique @db.ObjectId
-}
-
-model Credit_Score {
-    id        String   @id @default(auto()) @map("_id") @db.ObjectId
-    status    String
-    results   String[]
-    progress  Int      @default(0)
-    priority  Priority
-    product   Product  @relation(fields: [productId], references: [id])
-    productId String   @unique @db.ObjectId
-}
-
-model Product {
-    id                            String                         @id @default(auto()) @map("_id") @db.ObjectId
-    workflow                      Workflow                       @relation(fields: [workflowId], references: [id])
+model Verification {
+    verificationId                String                         @id @default(auto()) @map("_id") @db.ObjectId
+    workflow                      Workflow                       @relation(fields: [workflowId], references: [id], onDelete: Cascade)
     workflowId                    String                         @db.ObjectId
+    thirdPartyReference           String
+    isComplete                    Boolean
+    hasError                      Boolean
+    errorDetails                  String
+    priority                      String
+    dueDate                       DateTime
     credit_score                  Credit_Score?
     ai_recommendation_assistant   Ai_Recommendation_Assistant?
     deceased_api                  Deceased_Api?
@@ -167,4 +40,144 @@ model Product {
     government_database           Government_Database?
     watchlist                     Watchlist?
     identity_verification         Identity_Verification?
+    comment                       Comment[]
+    auditTrail                    AuditTrail[]
+    notification                  Notification[]
+
+    @@map("Verification")
+}
+
+model Comment {
+    id             String        @id @default(auto()) @map("_id") @db.ObjectId
+    user           String
+    comment        String
+    timestamp      DateTime
+    verification   Verification? @relation(fields: [verificationId], references: [verificationId], onDelete: Cascade)
+    verificationId String        @unique @db.ObjectId
+}
+
+model AuditTrail {
+    id             String        @id @default(auto()) @map("_id") @db.ObjectId
+    action         String
+    by             String
+    timestamp      DateTime
+    from           String?
+    to             String?
+    verification   Verification? @relation(fields: [verificationId], references: [verificationId], onDelete: Cascade)
+    verificationId String        @unique @db.ObjectId
+}
+
+model Notification {
+    id             String        @id @default(auto()) @map("_id") @db.ObjectId
+    type           String
+    sentAt         DateTime
+    message        String
+    verification   Verification? @relation(fields: [verificationId], references: [verificationId], onDelete: Cascade)
+    verificationId String        @unique @db.ObjectId
+}
+
+model Identity_Verification {
+    id             String        @id @default(auto()) @map("_id") @db.ObjectId
+    status         String
+    steps          String[]
+    startedAt      DateTime      @default(now())
+    results        String[]
+    retryCount     Int
+    progress       Int           @default(0)
+    priority       String
+    verification   Verification? @relation(fields: [verificationId], references: [verificationId], onDelete: Cascade)
+    verificationId String        @unique @db.ObjectId
+    // workflow   Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+    // workflowId String   @unique @db.ObjectId
+}
+
+model Watchlist {
+    id             String        @id @default(auto()) @map("_id") @db.ObjectId
+    status         String
+    type           String
+    dependsOn      String[]
+    results        String[]
+    progress       Int           @default(0)
+    priority       String
+    verification   Verification? @relation(fields: [verificationId], references: [verificationId], onDelete: Cascade)
+    verificationId String        @unique @db.ObjectId
+    // workflow   Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+    // workflowId String   @unique @db.ObjectId
+}
+
+model Government_Database {
+    id             String        @id @default(auto()) @map("_id") @db.ObjectId
+    status         String
+    checks         String[]
+    results        String[]
+    progress       Int           @default(0)
+    priority       String
+    verification   Verification? @relation(fields: [verificationId], references: [verificationId], onDelete: Cascade)
+    verificationId String        @unique @db.ObjectId
+    // workflow   Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+    // workflowId String   @unique @db.ObjectId
+}
+
+model Digital_Signature_Certificate {
+    id             String        @id @default(auto()) @map("_id") @db.ObjectId
+    status         String
+    errorType      String
+    errorCode      String
+    errorMessage   String
+    results        String[]
+    progress       Int           @default(0)
+    priority       String
+    verification   Verification? @relation(fields: [verificationId], references: [verificationId], onDelete: Cascade)
+    verificationId String        @unique @db.ObjectId
+    // workflow     Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+    // workflowId   String   @unique @db.ObjectId
+}
+
+model Address_Lookup {
+    id             String        @id @default(auto()) @map("_id") @db.ObjectId
+    status         String
+    results        String[]
+    completedAt    DateTime
+    progress       Int           @default(0)
+    priority       String
+    verification   Verification? @relation(fields: [verificationId], references: [verificationId], onDelete: Cascade)
+    verificationId String        @unique @db.ObjectId
+    // workflow    Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+    // workflowId  String   @unique @db.ObjectId
+}
+
+model Deceased_Api {
+    id             String        @id @default(auto()) @map("_id") @db.ObjectId
+    status         String
+    results        String[]
+    progress       Int           @default(0)
+    priority       String
+    verification   Verification? @relation(fields: [verificationId], references: [verificationId], onDelete: Cascade)
+    verificationId String        @unique @db.ObjectId
+    // workflow   Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+    // workflowId String   @unique @db.ObjectId
+}
+
+model Ai_Recommendation_Assistant {
+    id             String        @id @default(auto()) @map("_id") @db.ObjectId
+    status         String
+    results        String[]
+    progress       Int           @default(0)
+    priority       String
+    verification   Verification? @relation(fields: [verificationId], references: [verificationId], onDelete: Cascade)
+    verificationId String        @unique @db.ObjectId
+    // workflow   Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+    // workflowId String   @unique @db.ObjectId
+}
+
+model Credit_Score {
+    id             String        @id @default(auto()) @map("_id") @db.ObjectId
+    status         String
+    results        String[]
+    progress       Int           @default(0)
+    priority       String
+    verification   Verification? @relation(fields: [verificationId], references: [verificationId], onDelete: Cascade)
+    verificationId String        @unique @db.ObjectId
+    // workflow   Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+    // workflowId String   @unique @db.ObjectId
 }
