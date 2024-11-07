@@ -8,7 +8,10 @@ const app = fastify({
 
 const start = async () => {
   await app.register(routes);
-  await app.register(cors);
+  await app.register(cors,{
+    origin: true, // Allow all origins
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  });
   try {
     await app.listen({
     //   host: "0.0.0.0",
