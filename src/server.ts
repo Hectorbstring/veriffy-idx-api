@@ -18,7 +18,7 @@ const start = async () => {
   try {
     await app.listen({
       host: "0.0.0.0",
-      port: Number(process.env.PORT) || 3333,
+      port: process.env.PORT ? Number(process.env.PORT) : 3333,
     });
     console.log("server running");
   } catch (err) {
