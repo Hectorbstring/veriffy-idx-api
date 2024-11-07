@@ -1,0 +1,13 @@
+enum Priority{
+    Low = "Low", Medium = "Medium", High ="High"
+}
+
+enum Status{
+    Not_started = "Not_started",
+    Pending = "Pending",
+    Unassigned = "Unassigned",
+    Cancelled = "Cancelled",
+    Completed = "Completed"
+}
+
+export {Priority,Status}
