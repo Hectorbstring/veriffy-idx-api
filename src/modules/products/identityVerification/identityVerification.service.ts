@@ -1,7 +1,6 @@
-import prismaClient from "../../database";
-import { Workflow } from "../workflow/workflow.models";
-import { WorkflowService } from "../workflow/workflow.service";
-import { IdentityVerificationProps } from "./IdentityVerificationInterface";
+import prismaClient from "../../../database";
+import { WorkflowService } from "../../workflow/workflow.service";
+import { IdentityVerificationProps } from "./identityVerification.interface";
 
 class IdentityVerificationService {
   async create({ workflowId, facetecController }: IdentityVerificationProps) {

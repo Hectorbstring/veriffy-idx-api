@@ -31,7 +31,7 @@ export async function facetecRoutes(fastify: FastifyInstance) {
       request: FastifyRequest<{ Body: LivenessRequestBody }>,
       reply: FastifyReply
     ) => {
-      return new LivenessCheckController().checkLiveness(request, reply);
+      return new LivenessCheckController().checkLiveness(request);
     }
   );
 

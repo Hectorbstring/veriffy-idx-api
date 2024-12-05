@@ -36,7 +36,7 @@ const createWorkflowSchema = z.object({
   }),
 
   initiatedBy: z.string({
-    message: "initiatedBy must be a valid UUID",
+    message: "initiatedBy must be a valid string",
   }),
 
   clientId: z.string({
@@ -63,56 +63,9 @@ const createWorkflowSchema = z.object({
   ),
 });
 
-const createWorkflow = z.object({
-  apiVersion: z.string({
-    message: "apiVersion is required and must be a string",
-  }),
-
-  isComplete: z.boolean({
-    message: "isComplete must be a boolean value",
-  }),
-
-  hasError: z.boolean({
-    message: "hasError must be a boolean value",
-  }),
-
-  errorDetails: z.string({
-    message: "errorDetails must be string",
-  }),
-
-  createdAt: z.string().refine((date) => !isNaN(Date.parse(date)), {
-    message: "createdAt must be a valid date string",
-  }),
-
-  updatedAt: z.string().refine((date) => !isNaN(Date.parse(date)), {
-    message: "updatedAt must be a valid date string",
-  }),
-});
-
-// const getWorkflowSchema = z.object({
-//   id: z.string(),
-//   ...createWorkflowSchema
-// })
-
-//   export const { schemas: , $ref } = buildJsonSchemas({
-//     createWorkflowSchema,
-//     getWorkflowSchema,
-// });
-
-// .refine((data) => {
-//     const createdAt = new Date(data.createdAt);
-//     const updatedAt = new Date(data.updatedAt);
-//     const dueDate = new Date(data.dueDate);
-//     return createdAt < updatedAt && updatedAt < dueDate;
-//   }, {
-//     message: "createdAt must be before updatedAt, and updatedAt must be before dueDate",
-//     path: ["createdAt", "updatedAt", "dueDate"], // Applies this error to the relevant fields
-//   });
-
 export const workflowSchema = {
   create: createWorkflowSchema,
   RequiredProduct
-  // read: getWorkflowSchema
 };
 
 export type CreateWorkflowInput = z.infer<typeof createWorkflowSchema>;

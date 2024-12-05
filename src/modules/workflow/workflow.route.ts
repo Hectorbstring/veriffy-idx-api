@@ -2,10 +2,10 @@ import { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import { WorkflowController } from "./workflow.controller";
 import { WorkflowService } from "./workflow.service";
 import { CreateWorkflowInput } from "./workflow.schema";
-import { IdentityVerificationService } from "../identityVerification/IdentityVerificationService";
+import { IdentityVerificationService } from "../products/identityVerification/identityVerification.service";
 
 export async function WorkflowRoutes(fastify: FastifyInstance) {
-    const workflowService = new WorkflowService(new IdentityVerificationService());
+    const workflowService = new WorkflowService();
     const workflowController = new WorkflowController(workflowService);
 
     fastify.post("/workflows", async (request: FastifyRequest<{Body: CreateWorkflowInput;}>,
@@ -21,9 +21,7 @@ export async function WorkflowRoutes(fastify: FastifyInstance) {
     fastify.get("/", async (request: FastifyRequest, reply: FastifyReply) => {
         return reply.status(200).send({"message":"Hello world"})
     })
-    // fastify.put("/workflows/:id", async (request: FastifyRequest, reply: FastifyReply) => {
-    //     return workflowController.updateWorkflow(request, reply)
-    // })
+    
     fastify.delete("/workflows/:id", async (request: FastifyRequest, reply: FastifyReply) => {
         return workflowController.deleteWorkflow(request, reply)
     })

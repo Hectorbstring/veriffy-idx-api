@@ -77,3 +77,23 @@ Make sure you have the following installed:
 6. **Photo ID Match**
    - **POST** `/workflows/:workflowId/verifications/products/identity_verification/photo_id_match`
    - **Description**: Matches face with ID; calls the FaceTec API.
+
+7. **Screen Case**
+   - **POST** `/api/v1/workflows/:workflowId/verifications/products/watchlist/cases`
+   - **Description**: Send the user name and other filters in order to get information on a person.
+   - **Request Body example**:
+     ```json
+     {
+    "name" : "Afonso Macacho Marceta Dhlakama",
+    "gender" : "MALE",
+    "entityType" : "INDIVIDUAL",
+    "dateOfBirth": "1953-01-01",
+    "placeOfBirth" : "MOZ",
+    "nationality" : "MOZ",
+    "countryOfBirth" : "MOZ"
+   }
+     ```
+
+8. **More details about the case**
+   - **POST** `/api/v1/workflows/:workflowId/verifications/products/watchlist/cases/:worldcheckID/details`
+   - **Description**: Through the referenceId, get more details about the particular case.

@@ -1,0 +1,70 @@
+import { FastifyRequest, FastifyReply } from "fastify";
+import { RefinitivController } from "../../integration/refinitiv/refinitiv.controller";
+import { ScreeningCaseRequest } from "../../integration/refinitiv/refinitiv.models";
+import { WatchlistService } from "./watchlist.service";
+import { AxiosResponse } from "axios";
+import { WorkflowService } from "../../workflow/workflow.service";
+
+class WatchlistController {
+  private refinitivController = new RefinitivController();
+  private watchlistService = new WatchlistService();
+
+  async screeningCases(
+    request: FastifyRequest<{ Body: ScreeningCaseRequest }>,
+    reply: FastifyReply
+  ) {
+    try {
+      const response: AxiosResponse =
+        await this.refinitivController.screeningCases(request, reply);
+
+      const data = response.data;
+
+      const { workflowId } = request.params as { workflowId: string };
+
+      const watchlist = await this.watchlistService.create({
+        workflowId,
+        screeningData: JSON.parse(JSON.stringify(data)),
+      });
+
+      return reply.status(201).send(response.data);
+    } catch (err) {
+      const error = err as any;
+      console.error(error);
+      return (
+        reply.status(400).send(error.response?.message) ||
+        reply.status(400).send(error.data)
+      );
+    }
+  }
+
+  async caseDetails(
+    request: FastifyRequest<{
+      Headers: {
+        worldcheckID: string;
+      };
+    }>,
+    reply: FastifyReply
+  ) {
+    try {
+
+      const { workflowId } = request.params as { workflowId: string };
+      
+      await new WorkflowService().findById(workflowId);
+
+      const response: AxiosResponse =
+      await this.refinitivController.getScreeningDetails(request, reply);
+      
+      const data = response.data;
+      
+      return reply.status(201).send(response.data);
+    } catch (err) {
+      const error = err as any;
+      console.error(error);
+      return (
+        reply.status(400).send(error.response?.message) ||
+        reply.status(400).send(error.data)
+      );
+    }
+  }
+}
+export { WatchlistController };

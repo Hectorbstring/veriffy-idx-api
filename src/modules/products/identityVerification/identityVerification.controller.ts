@@ -1,12 +1,11 @@
 import { FastifyRequest, FastifyReply } from "fastify";
-import { IdentityVerificationService } from "./IdentityVerificationService";
-import { LivenessCheckController } from "../facetec/liveness/livenessCheck.controller";
-import { LivenessRequestBody } from "../facetec/liveness/livenessCheck.models";
-import { EnrollmentController } from "../facetec/enrollment/enrollment.controller";
-import { EnrollmentRequestBody } from "../facetec/enrollment/enrollment.models";
-import { PhotoIDMatchRequestBody } from "../facetec/PhotoIDMatch/photoIDMatch.models";
-import { PhotoIDMatchController } from "../facetec/PhotoIDMatch/photoIDMatch.controller";
-import { WorkflowService } from "../workflow/workflow.service";
+import { IdentityVerificationService } from "./identityVerification.service";
+import { LivenessCheckController } from "../../integration/facetec/liveness/livenessCheck.controller";
+import { LivenessRequestBody } from "../../integration/facetec/liveness/livenessCheck.models";
+import { EnrollmentController } from "../../integration/facetec/enrollment/enrollment.controller";
+import { EnrollmentRequestBody } from "../../integration/facetec/enrollment/enrollment.models";
+import { PhotoIDMatchRequestBody } from "../../integration/facetec/PhotoIDMatch/photoIDMatch.models";
+import { PhotoIDMatchController } from "../../integration/facetec/PhotoIDMatch/photoIDMatch.controller";
 import axios, { AxiosResponse } from "axios";
 
 class IdentityVerificationController {
@@ -31,9 +30,6 @@ class IdentityVerificationController {
     request: FastifyRequest<{ Body: LivenessRequestBody }>,
     reply: FastifyReply
   ) {
-    // const facetecController = await this.livenessCheckController.checkLiveness(
-    //   request
-    // );'
 
     const { faceScan, auditTrailImage, lowQualityAuditTrailImage } =
       request.body;
@@ -69,8 +65,6 @@ class IdentityVerificationController {
         });
       const facetecControllerr = response.data;
       facetecControllerr.verificationId = identityVerification.verificationId;
-
-      console.log("klksodnfiisn llalal");
 
       return reply.status(200).send(response.data);
     } catch (error: any) {

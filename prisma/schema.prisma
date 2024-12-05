@@ -96,7 +96,7 @@ model Watchlist {
     status         String
     type           String
     dependsOn      String[]
-    results        String[]
+    results        Json[]
     progress       Int           @default(0)
     priority       String
     verification   Verification? @relation(fields: [verificationId], references: [verificationId], onDelete: Cascade)

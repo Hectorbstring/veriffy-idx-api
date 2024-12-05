@@ -1,12 +1,12 @@
-import { LivenessRequestBody } from "../facetec/liveness/livenessCheck.models";
-import { IdentityVerificationController } from "./IdentityVerificationController";
-import { FastifyRequest, FastifyInstance, FastifyReply } from "fastify";
-import { IdentityVerificationService } from "./IdentityVerificationService";
-import { LivenessCheckController } from "../facetec/liveness/livenessCheck.controller";
-import { EnrollmentController } from "../facetec/enrollment/enrollment.controller";
-import { PhotoIDMatchController } from "../facetec/PhotoIDMatch/photoIDMatch.controller";
-import { EnrollmentRequestBody } from "../facetec/enrollment/enrollment.models";
-import { PhotoIDMatchRequestBody } from "../facetec/PhotoIDMatch/photoIDMatch.models";
+import { LivenessRequestBody } from "../../integration/facetec/liveness/livenessCheck.models";
+import { IdentityVerificationController } from "./identityVerification.controller";
+import { FastifyRequest, FastifyInstance,FastifyReply } from "fastify";
+import { IdentityVerificationService } from "./identityVerification.service";
+import { LivenessCheckController } from "../../integration/facetec/liveness/livenessCheck.controller";
+import { EnrollmentController } from "../../integration/facetec/enrollment/enrollment.controller";
+import { PhotoIDMatchController } from "../../integration/facetec/PhotoIDMatch/photoIDMatch.controller";
+import { EnrollmentRequestBody } from "../../integration/facetec/enrollment/enrollment.models";
+import { PhotoIDMatchRequestBody } from "../../integration/facetec/PhotoIDMatch/photoIDMatch.models";
 
 export async function IdentityVerificationRoutes(fastify: FastifyInstance) {
 
