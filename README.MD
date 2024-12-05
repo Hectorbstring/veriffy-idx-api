@@ -12,6 +12,7 @@ Make sure you have the following installed:
 - **MongoDB** (running locally or using a cloud service)
 
 ### Instructions to Run the App
+
 1. **Create a `.env` file** with the following information:
 
    ```plaintext
@@ -22,14 +23,24 @@ Make sure you have the following installed:
    FACETEC_X_DEVICE_KEY="dtjOuSYP3LYx7QdcoD065J83HNErIlN3"
 
    FACETEX_X_USER_AGENT_HEADER="FaceTecSDK/3.1"
+
+   REFINITIV_API_KEY = "c8270478-c4aa-4ce6-bf41-f469d1d1e593"
+
+   REFINITIV_API_SECRET = "GCsEnQJSr4Pf4TQTzx0LfhnvzVqTQgnONeRgREdEEwa6V6C+Y//B22zAu4wSqhIggkHsoslnIT2U5klR8IUwOA=="
+
+   REFINITIV_BASE_URL = "https://api-worldcheck.refinitiv.com/v2"
+   
+   REFINITIV_GROUPID = "5jb878ha56a61j5kaz76divm2"
    ```
-![Example of the location](./image.png)
+
+   ![Example of the location](./image.png)
 
 2. **Run the nodejs app**:
    ```bash
    npm install
    npm run dev
    ```
+
 ---
 
 ## API Routes
@@ -39,6 +50,7 @@ Make sure you have the following installed:
 ### Workflow Endpoints
 
 1. **Create Workflow**
+
    - **POST** `/workflows`
    - **Request Body example**:
      ```json
@@ -61,38 +73,45 @@ Make sure you have the following installed:
      ```
 
 2. **Get Workflow by ID**
+
    - **GET** `/workflows/:workflowId`
 
 3. **Delete Workflow**
+
    - **DELETE** `/workflows/:workflowId`
 
 4. **Check Liveness**
+
    - **POST** `/workflows/:workflowId/verifications/products/identity_verification/liveness_check`
    - **Description**: Calls the FaceTec API.
 
 5. **Enroll User**
+
    - **POST** `/workflows/:workflowId/verifications/products/identity_verification/enrollment`
    - **Description**: Calls the FaceTec API.
 
 6. **Photo ID Match**
+
    - **POST** `/workflows/:workflowId/verifications/products/identity_verification/photo_id_match`
    - **Description**: Matches face with ID; calls the FaceTec API.
 
 7. **Screen Case**
+
    - **POST** `/api/v1/workflows/:workflowId/verifications/products/watchlist/cases`
    - **Description**: Send the user name and other filters in order to get information on a person.
    - **Request Body example**:
+
    ```json
    {
-    "name" : "Afonso Macacho Marceta Dhlakama",
-    "gender" : "MALE",
-    "entityType" : "INDIVIDUAL",
-    "dateOfBirth": "1953-01-01",
-    "placeOfBirth" : "MOZ",
-    "nationality" : "MOZ",
-    "countryOfBirth" : "MOZ"
+     "name": "Afonso Macacho Marceta Dhlakama",
+     "gender": "MALE",
+     "entityType": "INDIVIDUAL",
+     "dateOfBirth": "1953-01-01",
+     "placeOfBirth": "MOZ",
+     "nationality": "MOZ",
+     "countryOfBirth": "MOZ"
    }
-     ```
+   ```
 
 8. **More details about the case**
    - **POST** `/api/v1/workflows/:workflowId/verifications/products/watchlist/cases/:worldcheckID/details`
