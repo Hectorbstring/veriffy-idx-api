@@ -82,8 +82,8 @@ Make sure you have the following installed:
    - **POST** `/api/v1/workflows/:workflowId/verifications/products/watchlist/cases`
    - **Description**: Send the user name and other filters in order to get information on a person.
    - **Request Body example**:
-     ```json
-     {
+   ```json
+   {
     "name" : "Afonso Macacho Marceta Dhlakama",
     "gender" : "MALE",
     "entityType" : "INDIVIDUAL",
