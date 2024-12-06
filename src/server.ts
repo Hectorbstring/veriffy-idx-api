@@ -23,7 +23,7 @@ const start = async () => {
   app.get("/ip", async (request, reply) => {
     const forwardedFor = request.headers["x-forwarded-for"];
     console.log("X-Forwarded-For:", forwardedFor);
-    return { forwardedFor, clientIp: request.ip };
+    return { clientIp: request.ip };
   });
 
   try {
