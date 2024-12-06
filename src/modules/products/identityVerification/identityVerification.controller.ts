@@ -43,9 +43,11 @@ class IdentityVerificationController {
     const headers = {
       "X-Device-Key": process.env.FACETEC_X_DEVICE_KEY,
       "X-User-Agent": userAgent,
+      "X-Forwarded-For": request.ip,
       "Content-Type": "application/json",
     };
 
+    console.log(headers["X-Forwarded-For"])
     try {
       const response: AxiosResponse = await axios.post(
         `${process.env.FACETEC_BASE_URL}/liveness-3d`,
@@ -72,13 +74,6 @@ class IdentityVerificationController {
       return reply.status(500).send(error);
     }
 
-    /*console.log( await new WorkflowService().findById(workflowId))
-
-    // Insert the verificationId into the facetecController object
-    
-    console.log(facetecController);
-
-    return reply.send(facetecController);*/
   }
 
   async enrollUser(
@@ -96,7 +91,7 @@ class IdentityVerificationController {
       lowQualityAuditTrailImage,
       externalDatabaseRefID,
       storeAsFaceVector,
-    } = request.body;
+    } = request.body as EnrollmentRequestBody;
 
     const contentType = request.headers["content-type"];
     const deviceKey = request.headers["x-device-key"];
@@ -107,8 +102,11 @@ class IdentityVerificationController {
     const headers = {
       "X-Device-Key": process.env.FACETEC_X_DEVICE_KEY,
       "X-User-Agent": userAgent,
+      "X-Forwarded-For": request.ip,
       "Content-Type": "application/json",
     };
+
+    console.log(headers["X-Forwarded-For"])
 
     try {
       const { workflowId } = request.params as { workflowId: string };
@@ -173,8 +171,11 @@ class IdentityVerificationController {
     const headers = {
       "X-Device-Key": process.env.FACETEC_X_DEVICE_KEY,
       "X-User-Agent": userAgent,
+      "X-Forwarded-For": request.ip,
       "Content-Type": "application/json",
     };
+
+    console.log(headers["X-Forwarded-For"])
 
     try {
       const response: AxiosResponse = await axios.post(
