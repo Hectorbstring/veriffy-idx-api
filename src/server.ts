@@ -20,7 +20,7 @@ const start = async () => {
   });
 
   app.get('/ip', async (request, reply) => {
-    const clientIp = request.ip;
+    const clientIp = request.socket.remoteAddress
     return { clientIp };
   });
 
