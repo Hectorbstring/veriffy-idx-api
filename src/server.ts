@@ -4,6 +4,7 @@ import cors from "@fastify/cors";
 
 const app = fastify({
   bodyLimit: 10485760,
+  trustProxy: true,
 });
 
 const start = async () => {
