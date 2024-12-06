@@ -1,23 +1,31 @@
 import axios, { AxiosResponse } from "axios";
 import { FastifyReply, FastifyRequest } from "fastify";
 import { LivenessRequestBody } from "./livenessCheck.models";
+import { FacetecAuthorizationHeaders, generateAuthorizationHeaders } from "../facetec_header_builder";
 
 class LivenessCheckController {
-
   
   async checkStatus(request: FastifyRequest, reply: FastifyReply) {
+
+    const ipAddress: string = request.ip;
+    const userAgent = request.headers['user-agent'] || "";
+
+    const headers: FacetecAuthorizationHeaders = generateAuthorizationHeaders(ipAddress, userAgent);
+
     try {
       const response = await axios.get(
         `https://api.facetec.com/api/v3.1/biometrics/status`,
         {
           headers: {
-            "X-Device-Key": 'dtjOuSYP3LYx7QdcoD065J83HNErIlN3',
-            "X-User-Agent": process.env.FACETEX_X_USER_AGENT_HEADER,
+            "X-Device-Key": headers["X-Device-Key"],
+            "X-User-Agent": headers["X-User-Agent"],
+            "Content-Type": headers["Content-Type"],
+            "X-FT-IPAddress": headers["X-FT-IPAddress"],
           },
         }
       );
       console.log(response.data);
-      return reply.send(response.data);
+      return response;
     } catch (err) {
       const error = err as any;
       console.error(
