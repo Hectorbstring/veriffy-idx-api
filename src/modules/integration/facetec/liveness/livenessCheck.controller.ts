@@ -11,6 +11,7 @@ class LivenessCheckController {
     const userAgent = request.headers['user-agent'] || "";
 
     const headers: FacetecAuthorizationHeaders = generateAuthorizationHeaders(ipAddress, userAgent);
+    console.log({userAgent})
 
     try {
       const response = await axios.get(
@@ -24,7 +25,6 @@ class LivenessCheckController {
           },
         }
       );
-      console.log(response.data);
       return response;
     } catch (err) {
       const error = err as any;
