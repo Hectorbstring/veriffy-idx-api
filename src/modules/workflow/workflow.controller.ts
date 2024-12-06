@@ -1,15 +1,11 @@
 import { FastifyRequest, FastifyReply } from "fastify";
 import { WorkflowService } from "./workflow.service";
 import { workflowSchema } from "./workflow.schema";
-import { Workflow, WorkflowProps } from "./workflow.models";
 import { ZodError } from "zod";
 
 class WorkflowController {
-  private workflowService: WorkflowService;
 
-  constructor(workflowService: WorkflowService) {
-    this.workflowService = workflowService;
-  }
+  constructor(private readonly workflowService: WorkflowService) {}
 
   async createWorkflowHandler(request: FastifyRequest, reply: FastifyReply) {
     const body = request.body;
@@ -28,14 +24,16 @@ class WorkflowController {
 
       if (error instanceof ZodError) {
         const zodErrors = error.errors.map((err) => ({
-          path: err.path.join('.'),
+          path: err.path.join("."),
           message: err.message,
         }));
         return reply.status(400).send({ errors: zodErrors });
       } else if (error instanceof Error) {
         return reply.status(400).send({ errors: [{ message: error.message }] });
       } else {
-        return reply.status(400).send({ errors: [{ message: "An unknown error occurred." }] });
+        return reply
+          .status(400)
+          .send({ errors: [{ message: "An unknown error occurred." }] });
       }
     }
   }
@@ -48,6 +46,28 @@ class WorkflowController {
       reply.send(workflow);
     } catch (error) {
       reply.status(404).send({ error });
+    }
+  }
+
+  async renameWorkflow(
+    request: FastifyRequest<{ Body: { workflowName: string } }>,
+    reply: FastifyReply
+  ) {
+    try {
+      const { id: workflowId } = request.params as { id: string };
+
+      const body = request.body;
+
+      const validatedData = workflowSchema.rename.parse(body);
+
+      await this.workflowService.renameWorklflow({
+        workflowName: validatedData.workflowName,
+        id: workflowId,
+      });
+
+      return reply.status(204).send();
+    } catch (error) {
+      reply.status(400).send({ message: error });
     }
   }
 

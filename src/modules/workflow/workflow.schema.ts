@@ -11,8 +11,7 @@ const RequiredProduct = z.enum([
   "watchlist",
 ]);
 
-
-const createWorkflowSchema = z.object({
+const renameWorkflowSchema = z.object({
   workflowName: z
     .string({
       message: "Name is required and must be a string",
@@ -22,6 +21,10 @@ const createWorkflowSchema = z.object({
       message:
         "workflowName can only contain letters and numbers (no spaces or symbols)",
     }),
+});
+
+const createWorkflowSchema = z.object({
+  ...renameWorkflowSchema.shape,
 
   // thirdPartyReference: z.string({
   //   message: "thirdPartyReference is required and must be a string Object id",
@@ -65,7 +68,9 @@ const createWorkflowSchema = z.object({
 
 export const workflowSchema = {
   create: createWorkflowSchema,
-  RequiredProduct
+  rename: renameWorkflowSchema,
+  RequiredProduct,
 };
 
 export type CreateWorkflowInput = z.infer<typeof createWorkflowSchema>;
+export type UpdateWorkflowName = z.infer<typeof renameWorkflowSchema>;

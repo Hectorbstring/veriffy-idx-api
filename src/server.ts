@@ -1,4 +1,4 @@
-import fastify from "fastify";
+import fastify, { FastifyReply, FastifyRequest } from "fastify";
 import { routes } from "./routes/index";
 import cors from "@fastify/cors";
 
@@ -7,12 +7,21 @@ const app = fastify({
 });
 
 const start = async () => {
-  await app.register(routes);
+  await app.register(routes, {prefix: "/api/v1"});
   await app.register(cors, {
     origin: true,
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "X-Device-Key", "X-User-Agent"],
     credentials: true,
+  });
+
+  app.get("/", async (request: FastifyRequest, reply: FastifyReply) => {
+    return reply.status(200).send({ message: "Hello to Verify IDX API" });
+  });
+
+  app.get('/ip', async (request, reply) => {
+    const clientIp = request.ip;
+    return { clientIp };
   });
 
   try {
@@ -21,8 +30,10 @@ const start = async () => {
       port: Number(process.env.PORT) || 3333,
     });
     console.log("server running");
+
   } catch (err) {
     process.exit(1);
   }
 };
+
 start();
