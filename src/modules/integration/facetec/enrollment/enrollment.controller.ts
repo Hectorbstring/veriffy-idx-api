@@ -1,28 +1,33 @@
 import { FastifyReply, FastifyRequest } from "fastify";
 import { EnrollmentRequestBody } from "./enrollment.models";
 import axios, { AxiosResponse } from "axios";
+import {
+  FacetecAuthorizationHeaders,
+  generateAuthorizationHeaders,
+} from "../facetec_header_builder";
 
 class EnrollmentController {
-
   async enrollUser(
     request: FastifyRequest<{ Body: EnrollmentRequestBody }>,
     reply: FastifyReply
-  ) {
-    const {
-      faceScan,
-      auditTrailImage,
-      lowQualityAuditTrailImage,
-      externalDatabaseRefID,
-      storeAsFaceVector,
-    } = request.body;
-
-    const headers = {
-      "X-Device-Key": process.env.FACETEC_X_DEVICE_KEY,
-      "X-User-Agent": process.env.FACETEX_X_USER_AGENT_HEADER,
-      "Content-Type": "application/json",
-    };
-
+  ): Promise<AxiosResponse> {
     try {
+      const {
+        faceScan,
+        auditTrailImage,
+        lowQualityAuditTrailImage,
+        externalDatabaseRefID,
+        storeAsFaceVector,
+      } = request.body;
+
+      const ipAddress: string = request.ip;
+      const userAgent = request.headers["user-agent"] || "";
+
+      const headers: FacetecAuthorizationHeaders = generateAuthorizationHeaders(
+        ipAddress,
+        userAgent
+      );
+
       const response: AxiosResponse = await axios.post(
         `${process.env.FACETEC_BASE_URL}/enrollment-3d`,
         {
@@ -32,14 +37,20 @@ class EnrollmentController {
           externalDatabaseRefID,
           storeAsFaceVector,
         },
-        { headers }
+        {
+          headers: {
+            "X-Device-Key": headers["X-Device-Key"],
+            "X-User-Agent": headers["X-User-Agent"],
+            "Content-Type": headers["Content-Type"],
+            "X-Forwarded-For": headers["X-Forwarded-For"],
+          },
+        }
       );
 
       console.log(response.data);
-      return reply.send(response.data);
+      
+      return response;
     } catch (error: any) {
-      // Log and respond with error message
-      // server.log.error('Error fetching FaceTec status:', error.response?.data || error.message);
       console.error(error);
       return reply.status(500).send(error);
     }
@@ -51,30 +62,37 @@ class EnrollmentController {
       Querystring: { storeAsFaceVector?: boolean };
     }>,
     reply: FastifyReply
-  ) {
-    const { externalDatabaseRefID } = request.params;
-
-    const { storeAsFaceVector } = request.query;
-
-    const headers = {
-      "X-Device-Key": process.env.FACETEC_X_DEVICE_KEY,
-      "X-User-Agent": process.env.FACETEX_X_USER_AGENT_HEADER,
-      "Content-Type": "application/json",
-    };
-
+  ): Promise<AxiosResponse> {
     try {
+      const { externalDatabaseRefID } = request.params as { externalDatabaseRefID: string };
+
+      const { storeAsFaceVector } = request.query;
+
+      const ipAddress: string = request.ip;
+      const userAgent = request.headers["user-agent"] || "";
+
+      const headers: FacetecAuthorizationHeaders = generateAuthorizationHeaders(
+        ipAddress,
+        userAgent
+      );
+
       const response: AxiosResponse = await axios.get(
         `${process.env.FACETEC_BASE_URL}/enrollment-3d/${externalDatabaseRefID}`,
-        { headers, params: { storeAsFaceVector } }
+        {
+          headers: {
+            "X-Device-Key": headers["X-Device-Key"],
+            "X-User-Agent": headers["X-User-Agent"],
+            "Content-Type": headers["Content-Type"],
+            "X-Forwarded-For": headers["X-Forwarded-For"],
+          },
+          params: { storeAsFaceVector },
+        }
       );
 
       console.log(response.data);
 
-      //   console.log("externalID: "+ externalDatabaseRefID);
-      return reply.send(response.data);
+      return response;
     } catch (error: any) {
-      // Log and respond with error message
-      // server.log.error('Error fetching FaceTec status:', error.response?.data || error.message);
       console.error(error);
       return reply.status(500).send(error);
     }

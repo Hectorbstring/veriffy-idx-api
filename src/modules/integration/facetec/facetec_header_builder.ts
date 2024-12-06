@@ -4,7 +4,7 @@ interface FacetecAuthorizationHeaders {
   "X-Device-Key"?: string;
   "X-User-Agent"?: string;
   "Content-Type"?: string;
-  "X-FT-IPAddress"?: string;
+  "X-Forwarded-For"?: string;
 }
 
 function generateAuthorizationHeaders(
@@ -22,11 +22,10 @@ function generateAuthorizationHeaders(
     xUserAgent = process.env.FACETEC_X_USER_AGENT_BROWSER || "Web-Browser"
   }
 
-  // Construct the headers
   const authorizationHeaders: FacetecAuthorizationHeaders = {
     "X-Device-Key": process.env.FACETEC_X_DEVICE_KEY,
     "Content-Type": "application/json",
-    "X-FT-IPAddress": IPAddress,
+    "X-Forwarded-For": IPAddress,
     "X-User-Agent": xUserAgent,
   };
 

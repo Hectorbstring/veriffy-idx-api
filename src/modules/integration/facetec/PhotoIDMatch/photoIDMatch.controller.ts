@@ -1,11 +1,10 @@
 import { FastifyReply, FastifyRequest } from "fastify";
 import { PhotoIDMatchRequestBody } from "./photoIDMatch.models";
 import axios, { AxiosResponse } from "axios";
-// import { deviceKey, userAgentHeader, baseURL } from "../../../../config";
-
-// const baseURL = "https://api.facetec.com/api/v3.1/biometrics";
-// const deviceKey = "dtjOuSYP3LYx7QdcoD065J83HNErIlN3";
-// const userAgentHeader = "FaceTecSDK/3.1";
+import {
+  FacetecAuthorizationHeaders,
+  generateAuthorizationHeaders,
+} from "../facetec_header_builder";
 
 class PhotoIDMatchController {
   async matchIDWithThePhoto(
@@ -20,30 +19,37 @@ class PhotoIDMatchController {
       minMatchLevel,
     } = request.body;
 
-    const headers = {
-      "X-Device-Key": process.env.FACETEC_X_DEVICE_KEY,
-      "X-User-Agent": process.env.FACETEX_X_USER_AGENT_HEADER,
-      "Content-Tyoe": "application/json",
-    };
+    const ipAddress: string = request.ip;
+    const userAgent = request.headers["user-agent"] || "";
+
+    const headers: FacetecAuthorizationHeaders = generateAuthorizationHeaders(
+      ipAddress,
+      userAgent
+    );
 
     try {
       const response: AxiosResponse = await axios.post(
         `${process.env.FACETEC_BASE_URL}/match-3d-2d-idscan`,
         {
-            externalDatabaseRefID,
-            idScan,
-            idScanBackImage,
-            idScanFrontImage,
-            minMatchLevel,
+          externalDatabaseRefID,
+          idScan,
+          idScanBackImage,
+          idScanFrontImage,
+          minMatchLevel,
         },
-        {headers}
+        { headers: {
+          "X-Device-Key": headers["X-Device-Key"],
+          "X-User-Agent": headers["X-User-Agent"],
+          "Content-Type": headers["Content-Type"],
+          "X-Forwarded-For": headers["X-Forwarded-For"],
+        } }
       );
 
       console.log(response.data);
-      return reply.send(response.data);
+      return response;
     } catch (error) {
-        console.log(error)
-        return reply.status(500).send(error);
+      console.log(error);
+      return reply.status(500).send(error);
     }
   }
 }

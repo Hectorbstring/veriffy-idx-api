@@ -3,7 +3,7 @@ import { WorkflowService } from "../../workflow/workflow.service";
 import { IdentityVerificationProps } from "./identityVerification.interface";
 
 class IdentityVerificationService {
-  async create({ workflowId, facetecController }: IdentityVerificationProps) {
+  async create({ workflowId, facetecData }: IdentityVerificationProps) {
     const workflow = new WorkflowService().findById(workflowId);
 
     const newIdentityVerification = await prismaClient.verification.create({
@@ -19,7 +19,7 @@ class IdentityVerificationService {
           create: {
             status: "Pending",
             steps: [],
-            results: [facetecController],
+            results: [JSON.parse(facetecData)],
             startedAt: new Date(),
             retryCount: 0,
             progress: 50,

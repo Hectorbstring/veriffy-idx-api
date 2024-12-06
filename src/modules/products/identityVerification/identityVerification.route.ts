@@ -7,6 +7,7 @@ import { EnrollmentController } from "../../integration/facetec/enrollment/enrol
 import { PhotoIDMatchController } from "../../integration/facetec/PhotoIDMatch/photoIDMatch.controller";
 import { EnrollmentRequestBody } from "../../integration/facetec/enrollment/enrollment.models";
 import { PhotoIDMatchRequestBody } from "../../integration/facetec/PhotoIDMatch/photoIDMatch.models";
+import { WorkflowService } from "../../workflow/workflow.service";
 
 export async function IdentityVerificationRoutes(fastify: FastifyInstance) {
 
@@ -14,7 +15,8 @@ export async function IdentityVerificationRoutes(fastify: FastifyInstance) {
         new IdentityVerificationService,
         new LivenessCheckController,
         new EnrollmentController,
-        new PhotoIDMatchController
+        new PhotoIDMatchController,
+        new WorkflowService
     );
 
     fastify.get(
@@ -45,6 +47,22 @@ export async function IdentityVerificationRoutes(fastify: FastifyInstance) {
       return identityVerificationController.enrollUser(request, reply);
     }
   );
+
+  fastify.get(
+    "/workflows/:workflowId/verifications/products/identity_verification/enrollment/:externalDatabaseRefID",
+    async (
+      request: FastifyRequest<{
+        Params: { externalDatabaseRefID: string,
+          workflowId: string
+        };
+        Querystring: { storeAsFaceVector?: boolean };
+      }>,
+      reply: FastifyReply
+    ) => {
+      return identityVerificationController.getEnrolledUser(request, reply);
+    }
+  );
+
   fastify.post(
     "/workflows/:workflowId/verifications/products/identity_verification/photo_id_match",
     async (

@@ -23,7 +23,7 @@ class WatchlistController {
 
       const watchlist = await this.watchlistService.create({
         workflowId,
-        screeningData: JSON.parse(JSON.stringify(data)),
+        screeningData: JSON.stringify(data),
       });
 
       return reply.status(201).send(response.data);

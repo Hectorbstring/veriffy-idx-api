@@ -1,4 +1,4 @@
 export interface IdentityVerificationProps {
     workflowId: string
-    facetecController: string
+    facetecData: string
 }

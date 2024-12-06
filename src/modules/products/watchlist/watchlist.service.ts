@@ -24,7 +24,7 @@ class WatchlistService {
             type: "customer_sanction_screening",
             dependsOn: ["identity_verification"],
             progress: 100,
-            results: [JSON.parse(JSON.stringify(screeningData))],
+            results: [JSON.parse(screeningData)],
           },
         },
       },

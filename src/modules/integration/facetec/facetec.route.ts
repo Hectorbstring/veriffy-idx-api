@@ -5,15 +5,6 @@ import { PhotoIDMatchController } from "./PhotoIDMatch/photoIDMatch.controller";
 import { PhotoIDMatchRequestBody } from "./PhotoIDMatch/photoIDMatch.models";
 import { EnrollmentRequestBody } from "./enrollment/enrollment.models";
 import { LivenessRequestBody } from "./liveness/livenessCheck.models";
-
-// const facetecAPI: AxiosInstance = axios.create({
-//     baseURL: process.env.FACETEC_BASE_URL,
-//     headers: {
-//       "X-Device-Key": process.env.FACETEC_DEVICE_KEY,
-//       "X-User-Agent": process.env.FACETEC_USER_AGENT,
-//       "Content-Type": "application/json",
-//     },
-//   });
   
 export async function facetecRoutes(fastify: FastifyInstance) {
 
