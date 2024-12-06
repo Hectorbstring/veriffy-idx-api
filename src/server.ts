@@ -8,7 +8,7 @@ const app = fastify({
 });
 
 const start = async () => {
-  await app.register(routes, {prefix: "/api/v1"});
+  await app.register(routes, { prefix: "/api/v1" });
   await app.register(cors, {
     origin: true,
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
@@ -20,9 +20,10 @@ const start = async () => {
     return reply.status(200).send({ message: "Hello to Verify IDX API" });
   });
 
-  app.get('/ip', async (request, reply) => {
-    const clientIp = request.socket.remoteAddress
-    return { clientIp };
+  app.get("/ip", async (request, reply) => {
+    const forwardedFor = request.headers["x-forwarded-for"];
+    console.log("X-Forwarded-For:", forwardedFor);
+    return { forwardedFor, clientIp: request.ip };
   });
 
   try {
@@ -31,7 +32,6 @@ const start = async () => {
       port: Number(process.env.PORT) || 3333,
     });
     console.log("server running");
-
   } catch (err) {
     process.exit(1);
   }
