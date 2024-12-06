@@ -65,7 +65,7 @@ class LivenessCheckController {
             "X-User-Agent": headers["X-User-Agent"],
             "Content-Type": headers["Content-Type"],
             // "X-Forwarded-For": headers["X-Forwarded-For"],
-            "X-Forwarded-For": "41.220.201.218",
+            "X-FT-IPAddres": headers["X-Forwarded-For"],
           },
         }
       );
