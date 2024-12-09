@@ -42,13 +42,14 @@ class EnrollmentController {
             "X-Device-Key": headers["X-Device-Key"],
             "X-User-Agent": headers["X-User-Agent"],
             "Content-Type": headers["Content-Type"],
-            "X-Forwarded-For": headers["X-Forwarded-For"],
+            "X-FT-IPAddress": headers["X-Forwarded-For"],
+
           },
         }
       );
 
       console.log(response.data);
-      
+
       return response;
     } catch (error: any) {
       console.error(error);
@@ -64,7 +65,9 @@ class EnrollmentController {
     reply: FastifyReply
   ): Promise<AxiosResponse> {
     try {
-      const { externalDatabaseRefID } = request.params as { externalDatabaseRefID: string };
+      const { externalDatabaseRefID } = request.params as {
+        externalDatabaseRefID: string;
+      };
 
       const { storeAsFaceVector } = request.query;
 
@@ -83,7 +86,7 @@ class EnrollmentController {
             "X-Device-Key": headers["X-Device-Key"],
             "X-User-Agent": headers["X-User-Agent"],
             "Content-Type": headers["Content-Type"],
-            "X-Forwarded-For": headers["X-Forwarded-For"],
+            "X-FT-IPAddress": headers["X-Forwarded-For"],
           },
           params: { storeAsFaceVector },
         }

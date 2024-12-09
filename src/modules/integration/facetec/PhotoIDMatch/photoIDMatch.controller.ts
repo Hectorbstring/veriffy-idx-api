@@ -41,7 +41,7 @@ class PhotoIDMatchController {
           "X-Device-Key": headers["X-Device-Key"],
           "X-User-Agent": headers["X-User-Agent"],
           "Content-Type": headers["Content-Type"],
-          "X-Forwarded-For": headers["X-Forwarded-For"],
+          "X-FT-IPAddress": headers["X-Forwarded-For"],
         } }
       );
 
