@@ -64,12 +64,13 @@ class LivenessCheckController {
             "X-Device-Key": headers["X-Device-Key"],
             "X-User-Agent": headers["X-User-Agent"],
             "Content-Type": headers["Content-Type"],
-            // "X-Forwarded-For": headers["X-Forwarded-For"],
-            "X-FT-IPAddres": headers["X-Forwarded-For"],
+            "X-Forwarded-For": headers["X-Forwarded-For"],
+            // "X-FT-IPAddress": headers["X-Forwarded-For"],
           },
         }
       );
 
+      console.log({livenesscheckHeaders: response.headers})
       return response;
     } catch (error: any) {
       console.error(error);

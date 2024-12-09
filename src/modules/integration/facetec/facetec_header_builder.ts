@@ -29,8 +29,6 @@ function generateAuthorizationHeaders(
     "X-User-Agent": xUserAgent,
   };
 
-  console.log({authorizationHeaders})
-
   return authorizationHeaders;
 }
 

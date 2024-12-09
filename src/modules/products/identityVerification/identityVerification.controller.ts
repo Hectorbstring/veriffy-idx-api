@@ -47,6 +47,8 @@ class IdentityVerificationController {
         facetecData: JSON.stringify(data),
       });
 
+      console.log({identityVerificationHeaders: response.headers})
+
       return reply.status(201).send(data);
     } catch (err: any) {
       const error = err as any;
