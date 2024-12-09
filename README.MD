@@ -50,7 +50,6 @@ Make sure you have the following installed:
 ### Workflow Endpoints
 
 1. **Create Workflow**
-
    - **POST** `/workflows`
    - **Request Body example**:
      ```json
@@ -73,30 +72,36 @@ Make sure you have the following installed:
      ```
 
 2. **Get Workflow by ID**
-
    - **GET** `/workflows/:workflowId`
 
 3. **Delete Workflow**
-
    - **DELETE** `/workflows/:workflowId`
 
 4. **Check Liveness**
-
-   - **POST** `/workflows/:workflowId/verifications/products/identity_verification/liveness_check`
-   - **Description**: Calls the FaceTec API.
+   - **POST** `/workflows/:workflowId/verifications/products/identity-verification/liveness-check`
+   - **Description**: Calls the FaceTec API. Performs a Liveness Check on the FaceScan.
 
 5. **Enroll User**
+   - **POST** `/workflows/:workflowId/verifications/products/identity-verification/enrollment`
+   - **Description**: Calls the FaceTec API. Performs a Liveness Check on the FaceScan and stores the resulting 3D FaceMap in the database on success.
 
-   - **POST** `/workflows/:workflowId/verifications/products/identity_verification/enrollment`
-   - **Description**: Calls the FaceTec API.
+6. **Get enrolled user image**
+   - **GET** `/workflows/:workflowId/verifications/products/identity-verification/enrollment/:externalID`
+   - **Description**: Calls the FaceTec API. Retrieve an enrolled 3D FaceMap.
 
-6. **Photo ID Match**
+7. **Match Face Scans**
+   - **POST** `/workflows/:workflowId/verifications/products/identity-verification/face-scan`
+   - **Description**: Calls the FaceTec API. Processes a FaceScan for Liveness and Matches it against a Liveness-proven 3D FaceMap.
 
-   - **POST** `/workflows/:workflowId/verifications/products/identity_verification/photo_id_match`
+8. **Scan ID only**
+   - **POST** `/workflows/:workflowId/verifications/products/identity-verification/id-scan`
+   - **Description**: Calls the FaceTec API. Processes a FaceTec ID Scan.
+
+9. **Photo ID Match**
+   - **POST** `/workflows/:workflowId/verifications/products/identity-verification/photo-id-match`
    - **Description**: Matches face with ID; calls the FaceTec API.
 
-7. **Screen Case**
-
+10. **Screen Case**
    - **POST** `/api/v1/workflows/:workflowId/verifications/products/watchlist/cases`
    - **Description**: Send the user name and other filters in order to get information on a person.
    - **Request Body example**:
@@ -113,6 +118,6 @@ Make sure you have the following installed:
    }
    ```
 
-8. **More details about the case**
+11. **More details about the case**
    - **POST** `/api/v1/workflows/:workflowId/verifications/products/watchlist/cases/:worldcheckID/details`
    - **Description**: Through the referenceId, get more details about the particular case.

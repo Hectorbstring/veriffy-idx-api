@@ -4,7 +4,11 @@ import { LivenessCheckController } from "../../integration/facetec/liveness/live
 import { LivenessRequestBody } from "../../integration/facetec/liveness/livenessCheck.models";
 import { EnrollmentController } from "../../integration/facetec/enrollment/enrollment.controller";
 import { EnrollmentRequestBody } from "../../integration/facetec/enrollment/enrollment.models";
-import { PhotoIDMatchRequestBody } from "../../integration/facetec/PhotoIDMatch/photoIDMatch.models";
+import {
+  IDScanRequestBody,
+  MatchFaceScanRequestBody,
+  PhotoIDMatchRequestBody,
+} from "../../integration/facetec/PhotoIDMatch/photoIDMatch.models";
 import { PhotoIDMatchController } from "../../integration/facetec/PhotoIDMatch/photoIDMatch.controller";
 import { AxiosResponse } from "axios";
 import { WorkflowService } from "../../workflow/workflow.service";
@@ -47,7 +51,7 @@ class IdentityVerificationController {
         facetecData: JSON.stringify(data),
       });
 
-      console.log({identityVerificationHeaders: response.headers})
+      console.log({ identityVerificationHeaders: response.headers });
 
       return reply.status(201).send(data);
     } catch (err: any) {
@@ -88,21 +92,19 @@ class IdentityVerificationController {
     }
   }
 
-  async getEnrolledUser(request: FastifyRequest<{
-    Params: { externalDatabaseRefID: string ,
-      workflowId: string
-    };
-    Querystring: { storeAsFaceVector?: boolean };
-  }>, reply: FastifyReply) {
+  async getEnrolledUser(
+    request: FastifyRequest<{
+      Params: { externalDatabaseRefID: string; workflowId: string };
+      Querystring: { storeAsFaceVector?: boolean };
+    }>,
+    reply: FastifyReply
+  ) {
     try {
-
       const { workflowId } = request.params as { workflowId: string };
       await this.workflowService.findById(workflowId);
 
-      const response: AxiosResponse = await this.enrollmentController.getEnrolledUser(
-        request,
-        reply
-      );
+      const response: AxiosResponse =
+        await this.enrollmentController.getEnrolledUser(request, reply);
 
       return reply.status(200).send(response.data);
     } catch (err) {
@@ -122,6 +124,62 @@ class IdentityVerificationController {
     try {
       const response: AxiosResponse =
         await this.photoIDMatchController.matchIDWithThePhoto(request, reply);
+
+      const data = response.data;
+
+      const { workflowId } = request.params as { workflowId: string };
+
+      await this.identityVerificationService.create({
+        workflowId,
+        facetecData: JSON.stringify(data),
+      });
+
+      return reply.status(201).send(data);
+    } catch (err: any) {
+      const error = err as any;
+      console.error(error);
+      return (
+        reply.status(400).send(error.response?.message) ||
+        reply.status(400).send(error.data)
+      );
+    }
+  }
+
+  async postMatchFaceScans(
+    request: FastifyRequest<{ Body: MatchFaceScanRequestBody}>,
+    reply: FastifyReply
+  ) {
+    try {
+      const response: AxiosResponse =
+        await this.photoIDMatchController.matchFaceScans(request, reply);
+
+      const data = response.data;
+
+      const { workflowId } = request.params as { workflowId: string };
+
+      await this.identityVerificationService.create({
+        workflowId,
+        facetecData: JSON.stringify(data),
+      });
+
+      return reply.status(201).send(data);
+    } catch (err: any) {
+      const error = err as any;
+      console.error(error);
+      return (
+        reply.status(400).send(error.response?.message) ||
+        reply.status(400).send(error.data)
+      );
+    }
+  }
+  
+  async postIDScanOnly(
+    request: FastifyRequest<{ Body: IDScanRequestBody}>,
+    reply: FastifyReply
+  ) {
+    try {
+      const response: AxiosResponse =
+        await this.photoIDMatchController.scanIDOnly(request, reply);
 
       const data = response.data;
 
