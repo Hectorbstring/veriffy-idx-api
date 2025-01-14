@@ -101,6 +101,7 @@ class VerificationService {
 
 
   }
+  
 }
 
 export { VerificationService };

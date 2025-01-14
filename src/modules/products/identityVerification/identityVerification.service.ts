@@ -11,23 +11,15 @@ class IdentityVerificationService {
     const newIdentityVerification = await prismaClient.verification.update({
       where:{verificationId},
       data: {
-        // workflowId: workflowId,
-        // thirdPartyReference: "thirdPartyReference",
-        // isComplete: false,
-        // hasError: false,
-        // errorDetails: "null",
-        // priority: "High",
-        // dueDate: new Date(2024, 10, 20),
         attempts: 1,
         identity_verification: {
           update: {
-            // status: "Pending",
-            // steps: [],
-            results: [JSON.parse(facetecData)],
+            results: {
+              push: JSON.parse(facetecData),
+            },
             startedAt: new Date(),
             retryCount: 0,
             progress: 33.3,
-            // priority: "High",
           },
         },
       },
