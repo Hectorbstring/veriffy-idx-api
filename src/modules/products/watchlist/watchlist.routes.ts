@@ -5,8 +5,6 @@ import { WorkflowService } from "../../workflow/workflow.service";
 import { WatchlistController } from "./watchlist.controller";
 import { FastifyRequest, FastifyInstance, FastifyReply } from "fastify";
 
-const refinitivController: RefinitivController = new RefinitivController();
-
 export async function WatchlistRoutes(fastify: FastifyInstance) {
   const watchlistController: WatchlistController = new WatchlistController(
     new WorkflowService(),

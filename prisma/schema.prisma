@@ -13,8 +13,6 @@ model Workflow {
     apiVersion       String
     createdAt        DateTime       @default(now())
     updatedAt        DateTime       @updatedAt
-    priority         String
-    initiatedBy      String
     clientId         String
     tenantId         String
     requiredProducts String[]
@@ -30,7 +28,9 @@ model Verification {
     isComplete                    Boolean
     hasError                      Boolean
     errorDetails                  String
-    priority                      String
+    initiatedBy                   String
+    priority                      String                         @default("LoW")
+    attempts                      Int                            @default(0)
     dueDate                       DateTime
     credit_score                  Credit_Score?
     ai_recommendation_assistant   Ai_Recommendation_Assistant?

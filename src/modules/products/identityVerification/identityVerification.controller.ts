@@ -44,10 +44,10 @@ class IdentityVerificationController {
 
       const data = response.data;
 
-      const { workflowId } = request.params as { workflowId: string };
+      const { verificationId } = request.params as { verificationId: string };
 
-      await this.identityVerificationService.create({
-        workflowId,
+      await this.identityVerificationService.updateVerification({
+        verificationId,
         facetecData: JSON.stringify(data),
       });
 
@@ -74,10 +74,13 @@ class IdentityVerificationController {
 
       const data = response.data;
 
-      const { workflowId } = request.params as { workflowId: string };
+      // const { workflowId } = request.params as { workflowId: string };
+      const { verificationId } = request.params as { verificationId: string };
 
-      await this.identityVerificationService.create({
-        workflowId,
+
+      await this.identityVerificationService.updateVerification({
+        // workflowId,
+        verificationId,
         facetecData: JSON.stringify(response.data),
       });
 
@@ -127,10 +130,13 @@ class IdentityVerificationController {
 
       const data = response.data;
 
-      const { workflowId } = request.params as { workflowId: string };
+      // const { workflowId } = request.params as { workflowId: string };
+      const { verificationId } = request.params as { verificationId: string };
 
-      await this.identityVerificationService.create({
-        workflowId,
+
+      await this.identityVerificationService.updateVerification({
+        // workflowId,
+        verificationId,
         facetecData: JSON.stringify(data),
       });
 
@@ -155,10 +161,13 @@ class IdentityVerificationController {
 
       const data = response.data;
 
-      const { workflowId } = request.params as { workflowId: string };
+      // const { workflowId } = request.params as { workflowId: string };
+      const { verificationId } = request.params as { verificationId: string };
 
-      await this.identityVerificationService.create({
-        workflowId,
+
+      await this.identityVerificationService.updateVerification({
+        // workflowId,
+        verificationId,
         facetecData: JSON.stringify(data),
       });
 
@@ -183,10 +192,12 @@ class IdentityVerificationController {
 
       const data = response.data;
 
-      const { workflowId } = request.params as { workflowId: string };
+      // const { workflowId } = request.params as { workflowId: string };
+      const { verificationId } = request.params as { verificationId: string };
 
-      await this.identityVerificationService.create({
-        workflowId,
+      await this.identityVerificationService.updateVerification({
+        // workflowId,
+        verificationId,
         facetecData: JSON.stringify(data),
       });
 

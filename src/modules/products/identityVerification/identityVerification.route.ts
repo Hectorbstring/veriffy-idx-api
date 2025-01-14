@@ -30,7 +30,7 @@ export async function IdentityVerificationRoutes(fastify: FastifyInstance) {
   );
 
   fastify.post(
-    "/workflows/:workflowId/verifications/products/identity-verification/liveness-check",
+    "/verifications/:verificationId/products/identity-verification/liveness-check",
     async (
       request: FastifyRequest<{ Body: LivenessRequestBody }>,
       reply: FastifyReply
@@ -40,7 +40,7 @@ export async function IdentityVerificationRoutes(fastify: FastifyInstance) {
   );
 
   fastify.post(
-    "/workflows/:workflowId/verifications/products/identity-verification/enrollment",
+    "/verifications/:verificationId/products/identity-verification/enrollment",
     async (
       request: FastifyRequest<{ Body: EnrollmentRequestBody }>,
       reply: FastifyReply
@@ -50,7 +50,8 @@ export async function IdentityVerificationRoutes(fastify: FastifyInstance) {
   );
 
   fastify.get(
-    "/workflows/:workflowId/verifications/products/identity-verification/enrollment/:externalDatabaseRefID",
+    // "/verifications/:verificationId/products/identity-verification/enrollment/:externalDatabaseRefID",
+    "/verifications/:verificationId/products/identity-verification/enrollment",
     async (
       request: FastifyRequest<{
         Params: { externalDatabaseRefID: string; workflowId: string };
@@ -63,7 +64,7 @@ export async function IdentityVerificationRoutes(fastify: FastifyInstance) {
   );
 
   fastify.post(
-    "/workflows/:workflowId/verifications/products/identity-verification/photo-id-match",
+    "/verifications/:verificationId/products/identity-verification/photo-id-match",
     async (
       request: FastifyRequest<{ Body: PhotoIDMatchRequestBody }>,
       reply: FastifyReply
@@ -73,7 +74,7 @@ export async function IdentityVerificationRoutes(fastify: FastifyInstance) {
   );
 
   fastify.post(
-    "/workflows/:workflowId/verifications/products/identity-verification/face-scan",
+    "/verifications/:verificationId/products/identity-verification/face-scan",
     async (
       request: FastifyRequest<{ Body: MatchFaceScanRequestBody }>,
       reply: FastifyReply
@@ -83,7 +84,7 @@ export async function IdentityVerificationRoutes(fastify: FastifyInstance) {
   );
 
   fastify.post(
-    "/workflows/:workflowId/verifications/products/identity-verification/id-scan",
+    "/verifications/:verificationId/products/identity-verification/id-scan",
     async (
       request: FastifyRequest<{ Body: IDScanRequestBody }>,
       reply: FastifyReply

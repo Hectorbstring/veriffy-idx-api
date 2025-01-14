@@ -1,0 +1,570 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Verify IDX API doc",
+    "version": "1.0.0",
+    "description": "Verify IDX is a solution for identity verification online, to reduce the ammount of frauds committed by cybercriminals who take advantage of OS's fragilities."
+  },
+  "servers": [
+    {
+      "url": "https://verify-idx-b0f7c88ac75e.herokuapp.com/api"
+    },
+    {
+      "url": "https://verify-idx-api.onrender.com"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Workflow"
+    },
+    {
+      "name": "Identity Verification"
+    },
+    {
+      "name": "Watchlist"
+    }
+  ],
+  "paths": {
+    "/v1/workflows": {
+      "post": {
+        "tags": [
+          "Workflow"
+        ],
+        "summary": "Create Workflow",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "workflowName": {"type": "string"},
+                  "priority": {"type": "string", "enum": ["Low", "Medium", "High"]},
+                  "dueDate": {"type": "string", "format": "date-time", "example": "2024-10-20T12:00:00.000Z"}
+                },
+                "example": {
+                  "workflowName": "llhhhfc",
+                  "priority": "Low",
+                  "dueDate": "2024-10-20T12:00:00.000Z",
+                  "initiatedBy": "rockse@example.com",
+                  "clientId": "client123",
+                  "tenantId": "tenant456",
+                  "requiredProducts": [
+                    "identity_verification"
+                  ],
+                  "tags": []
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "undefined": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": null
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/workflows/{id}": {
+      "get": {
+        "tags": [
+          "Workflow"
+        ],
+        "summary": "Get Workflow",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "example": "672de6ac75f38fc94eac9485"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Workflow"
+        ],
+        "summary": "Rename Workflow",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "example": {
+                  "workflowName": "Blue String Co"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "example": "672de6ac75f38fc94eac9485"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Workflow"
+        ],
+        "summary": "Delete Workflow",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "example": "672de6ac75f38fc94eac9485"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/v1/workflows/{workflowId}/verifications/products/identity-verification/liveness-check": {
+      "post": {
+        "tags": [
+          "Identity Verification"
+        ],
+        "summary": "Check liveness",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "example": {
+                  "faceScan": "jnvqwoviqnn",
+                  "auditTrailImage": "ionwdiovnwinviwn",
+                  "lowQualityAuditTrailImage": "invowionviweonio",
+                  "verificationId": "iwnervionwivnwio"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "workflowId",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "example": "672de6ac75f38fc94eac9485"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/v1/workflows/{workflowId}/verifications/products/identity-verification/enrollment": {
+      "post": {
+        "tags": [
+          "Identity Verification"
+        ],
+        "summary": "Enroll user",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "example": {
+                  "faceScan": "adioanbponapfi",
+                  "auditTrailImage": "faoinaionanfn0anfa0nfa0",
+                  "lowQualityAuditTrailImage": "ofauonvaonvoiaivanovaunvouan",
+                  "externalDatabaseRefID": "oimvaodia0vnapnainbiad",
+                  "storeAsFaceVector": false,
+                  "verificationId": "iosnfoinfisnifsio"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "workflowId",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "example": "672de6ac75f38fc94eac9485"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/v1/workflows/{workflowId}/verifications/products/identity-verification/enrollment/{externalDatabaseRefID}": {
+      "get": {
+        "tags": [
+          "Identity Verification"
+        ],
+        "summary": "Get enrolled user",
+        "parameters": [
+          {
+            "name": "workflowId",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "example": "672de6ac75f38fc94eac9485"
+          },
+          {
+            "name": "externalDatabaseRefID",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "example": "browser_fmspingpisnibpnpifsanbpifan"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/v1/workflows/{workflowId}/verifications/products/identity-verification/photo-id-match": {
+      "post": {
+        "tags": [
+          "Identity Verification"
+        ],
+        "summary": "Scan ID for photo Id Match",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "example": {
+                  "idScan": "jbduobuovbauduovbuoa",
+                  "idScanFrontImage": "sfijhfsbiufbsoiuhfsbouabofua",
+                  "idScanBackImage": "jdjsndvnsoios",
+                  "externalDatabaseRefID": "fsiononsfiovnionvoiniwnoiwrhihi",
+                  "minMatchLevel": "jsfbvijsbvisbuivbuisb",
+                  "verificationId": "sdjvisdvoishgihweufoh"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "workflowId",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "example": "672de6ac75f38fc94eac9485"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/v1/workflows/{workflowId}/verifications/products/identity-verification/face-scan": {
+      "post": {
+        "tags": [
+          "Identity Verification"
+        ],
+        "summary": "Facescan for photo and ID Match",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "example": {
+                  "faceScan": "fniosnionsfibninoirfsib",
+                  "auditTrailImage": "pifsnmipnfipanbinfpinspinisp",
+                  "lowQualityAuditTrailImage": "fsifsnionfsinfianipanpianpnfbinbpa",
+                  "externalDatabaseRefID": "browser_sfionsoinbonainbpanbinapbin",
+                  "verificationId": "ifsgs-gsgsr-sgsgs-asdad"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "workflowId",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "example": "672de6ac75f38fc94eac9485"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/v1/workflows/{workflowId}/verifications/products/identity-verification/id-scan": {
+      "post": {
+        "tags": [
+          "Identity Verification"
+        ],
+        "summary": "ID Scan only",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "example": {
+                  "idScan": "fniosnionsfibninoirfsib",
+                  "idScanFrontImage": "pifsnmipnfipanbinfpinspinisp",
+                  "idScanBackImage": "fsifsnionfsinfianipanpianpnfbinbpa",
+                  "verificationId": "ifsgs-gsgsr-sgsgs-asdad"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "workflowId",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "example": "672de6ac75f38fc94eac9485"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/v1/workflows/{workflowId}/verifications/products/watchlist/cases": {
+      "post": {
+        "tags": [
+          "Watchlist"
+        ],
+        "summary": "Get individual criminal information",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "example": {
+                  "verificationId": "ifsgs-gsgsr-sgsgs-asdad",
+                  "name": "Donald Trump ",
+                  "gender": "MALE",
+                  "dateOfBirth": "1946-06-14",
+                  "placeOfBirth": "USA",
+                  "nationality": "USA",
+                  "countryOfBirth": "USA"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "workflowId",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "example": "672de6ac75f38fc94eac9485"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/v1/workflows/{workflowId}/verifications/products/watchlist/cases/{worldcheckID}/details": {
+      "post": {
+        "tags": [
+          "Watchlist"
+        ],
+        "summary": "Get more details about one's criminal information",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "example": {
+                  "verificationId": "ifsgs-gsgsr-sgsgs-asdad",
+                  "name": "Donald Trump ",
+                  "gender": "MALE",
+                  "entityType": "INDIVIDUAL",
+                  "dateOfBirth": "1946-06-14",
+                  "placeOfBirth": "USA",
+                  "nationality": "USA",
+                  "countryOfBirth": "USA"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "workflowId",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "example": "672de6ac75f38fc94eac9485"
+          },
+          {
+            "name": "worldcheckID",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "example": "e_tr_wci_9719"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/v1/workflows/{workflowId}/verifications/products/watchlist/cases/cpf/{ni}": {
+      "post": {
+        "tags": [
+          "Watchlist"
+        ],
+        "summary": "CPF search",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "example": {
+                  "verificationId": "ifsgs-gsgsr-sgsgs-asdad",
+                  "name": "Donald Trump ",
+                  "gender": "MALE",
+                  "entityType": "INDIVIDUAL",
+                  "dateOfBirth": "1946-06-14",
+                  "placeOfBirth": "USA",
+                  "nationality": "USA",
+                  "countryOfBirth": "USA"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "workflowId",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "example": "672de6ac75f38fc94eac9485"
+          },
+          {
+            "name": "ni",
+            "in": "path",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true,
+            "example": "49636071748"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -30,7 +30,7 @@ const createWorkflowSchema = z.object({
   //   message: "thirdPartyReference is required and must be a string Object id",
   // }),
 
-  priority: z.enum(["Low", "Medium", "High"], {
+  priority: z.enum(["Low", "Medium", "High", "Critical"], {
     message: "Priority must be one of 'Low', 'Medium', or 'High'",
   }),
 

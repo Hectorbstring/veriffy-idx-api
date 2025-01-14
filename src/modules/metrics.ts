@@ -1,5 +1,5 @@
 enum Priority{
-    Low = "Low", Medium = "Medium", High ="High"
+    Low = "Low", Medium = "Medium", High ="High", Critical="Critical"
 }
 
 enum Status{

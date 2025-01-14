@@ -1,6 +1,8 @@
 import fastify, { FastifyReply, FastifyRequest } from "fastify";
 import { routes } from "./routes/index";
 import cors from "@fastify/cors";
+import path from "path";
+import fs from "fs/promises";
 
 const app = fastify({
   bodyLimit: 10485760,
@@ -9,6 +11,33 @@ const app = fastify({
 
 const start = async () => {
   await app.register(routes, { prefix: "/api/v1" });
+
+  const openApiSpecPath = path.join("./openapi.json");
+  const openApiSpec = JSON.parse(await fs.readFile(openApiSpecPath, "utf-8"));
+
+  await app.register(import("@fastify/swagger"), {
+    mode: "static",
+    specification: {
+      document: openApiSpec, // Use the OpenAPI JSON specification
+    },
+  });
+  
+  await app.register(import('@fastify/swagger-ui'), {
+    routePrefix: '/api/v1/api-docs',
+    uiConfig: {
+      docExpansion: 'full',
+      deepLinking: false
+    },
+    uiHooks: {
+      onRequest: function (request, reply, next) { next() },
+      preHandler: function (request, reply, next) { next() }
+    },
+    staticCSP: true,
+    transformStaticCSP: (header) => header,
+    transformSpecification: (swaggerObject, request, reply) => { return swaggerObject },
+    transformSpecificationClone: true
+  })
+
   await app.register(cors, {
     origin: true,
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
@@ -20,11 +49,13 @@ const start = async () => {
     return reply.status(200).send({ message: "Hello to Verify IDX API" });
   });
 
-  app.get("/ip", async (request, reply) => {
+  app.get("/ip/:test", async (request, reply) => {
     const forwardedFor = request.headers["x-forwarded-for"];
     console.log("X-Forwarded-For:", forwardedFor);
     return { clientIp: request.ip };
   });
+
+
 
   try {
     await app.listen({

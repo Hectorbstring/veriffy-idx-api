@@ -76,7 +76,6 @@ class RefinitivController {
       Body: {
         name: string;
         gender?: string;
-        entityType: string;
         placeOfBirth?: string;
         dateOfBirth?: string;
         nationality?: string;
@@ -102,7 +101,7 @@ class RefinitivController {
       ],
       nameTransposition: true,
       groupId: refinitiv_groupId,
-      entityType: body.entityType,
+      entityType: "INDIVIDUAL",
     };
 
     const headers: AuthorizationHeaders = generateAuthorizationHeaders(

@@ -1,4 +1,5 @@
 export interface IdentityVerificationProps {
-    workflowId: string
+    // workflowId: string
+    verificationId: string
     facetecData: string
 }

@@ -1,29 +1,33 @@
 import prismaClient from "../../../database";
+import { VerificationService } from "../../verification/verification.service";
 import { WorkflowService } from "../../workflow/workflow.service";
 import { IdentityVerificationProps } from "./identityVerification.interface";
 
 class IdentityVerificationService {
-  async create({ workflowId, facetecData }: IdentityVerificationProps) {
-    const workflow = new WorkflowService().findById(workflowId);
+  async updateVerification({ verificationId, facetecData }: IdentityVerificationProps) {
+    // const workflow = new WorkflowService().findById(workflowId);
+    const verification = new VerificationService(new WorkflowService()).findById(verificationId) 
 
-    const newIdentityVerification = await prismaClient.verification.create({
+    const newIdentityVerification = await prismaClient.verification.update({
+      where:{verificationId},
       data: {
-        workflowId: workflowId,
-        thirdPartyReference: "thirdPartyReference",
-        isComplete: false,
-        hasError: false,
-        errorDetails: "null",
-        priority: "High",
-        dueDate: new Date(2024, 10, 20),
+        // workflowId: workflowId,
+        // thirdPartyReference: "thirdPartyReference",
+        // isComplete: false,
+        // hasError: false,
+        // errorDetails: "null",
+        // priority: "High",
+        // dueDate: new Date(2024, 10, 20),
+        attempts: 1,
         identity_verification: {
-          create: {
-            status: "Pending",
-            steps: [],
+          update: {
+            // status: "Pending",
+            // steps: [],
             results: [JSON.parse(facetecData)],
             startedAt: new Date(),
             retryCount: 0,
-            progress: 50,
-            priority: "High",
+            progress: 33.3,
+            // priority: "High",
           },
         },
       },
