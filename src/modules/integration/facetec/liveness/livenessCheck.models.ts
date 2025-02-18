@@ -2,7 +2,8 @@ interface LivenessRequestBody {
   faceScan: string;
   auditTrailImage: string;
   lowQualityAuditTrailImage: string;
-  workflowId: string
+  sessionId: string;
+  workflowId: string;
 }
 
 interface LivenessResponseBody {

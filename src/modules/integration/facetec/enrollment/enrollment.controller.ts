@@ -39,16 +39,14 @@ class EnrollmentController {
         },
         {
           headers: {
-            "X-Device-Key": headers["X-Device-Key"],
-            "X-User-Agent": headers["X-User-Agent"],
-            "Content-Type": headers["Content-Type"],
-            "X-FT-IPAddress": headers["X-Forwarded-For"],
-
+            "X-Device-Key": request.headers["x-device-key"],
+            "Content-Type": request.headers["content-type"],
+            "X-User-Agent": request.headers["x-user-agent"],
+            "User-Agent": request.headers["user-agent"],
+            "X-FT-IPAddress": ipAddress.split(":")[0],
           },
         }
       );
-
-      console.log(response.data);
 
       return response;
     } catch (error: any) {
@@ -83,16 +81,15 @@ class EnrollmentController {
         `${process.env.FACETEC_BASE_URL}/enrollment-3d/${externalDatabaseRefID}`,
         {
           headers: {
-            "X-Device-Key": headers["X-Device-Key"],
-            "X-User-Agent": headers["X-User-Agent"],
-            "Content-Type": headers["Content-Type"],
-            "X-FT-IPAddress": headers["X-Forwarded-For"],
+            "X-Device-Key": request.headers["x-device-key"],
+            "Content-Type": request.headers["content-type"],
+            "X-User-Agent": request.headers["x-user-agent"],
+            "User-Agent": request.headers["user-agent"],
+            "X-FT-IPAddress": ipAddress.split(":")[0],
           },
           params: { storeAsFaceVector },
         }
       );
-
-      console.log(response.data);
 
       return response;
     } catch (error: any) {

@@ -7,10 +7,7 @@
   },
   "servers": [
     {
-      "url": "https://verify-idx-b0f7c88ac75e.herokuapp.com/api"
-    },
-    {
-      "url": "https://verify-idx-api.onrender.com"
+      "url": "https://verify-idx-api-c2aaegctbxavbac8.southafricanorth-01.azurewebsites.net"
     }
   ],
   "tags": [
@@ -22,14 +19,15 @@
     },
     {
       "name": "Watchlist"
+    },
+    {
+      "name": "Verification"
     }
   ],
   "paths": {
-    "/v1/workflows": {
+    "/api/v1/workflows": {
       "post": {
-        "tags": [
-          "Workflow"
-        ],
+        "tags": ["Workflow"],
         "summary": "Create Workflow",
         "requestBody": {
           "content": {
@@ -37,45 +35,94 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "workflowName": {"type": "string"},
-                  "priority": {"type": "string", "enum": ["Low", "Medium", "High"]},
-                  "dueDate": {"type": "string", "format": "date-time", "example": "2024-10-20T12:00:00.000Z"}
+                  "workflowName": { "type": "string" },
+                  "clientId": { "type": "string" },
+                  "tenantId": { "type": "string" },
+                  "requiredProducts": {
+                    "type": "string",
+                    "enum": [
+                      "address_lookup",
+                      "ai_recommendation_assistant",
+                      "credit_score",
+                      "deceased_api",
+                      "digital_signature",
+                      "governemnt_database",
+                      "identity_verification",
+                      "watchlist"
+                    ],
+                    "description": "The list of required products for the specific workflow"
+                  },
+                  "tags": {
+                    "type": "array",
+                    "description": "An array of strings"
+                  }
                 },
                 "example": {
-                  "workflowName": "llhhhfc",
-                  "priority": "Low",
-                  "dueDate": "2024-10-20T12:00:00.000Z",
-                  "initiatedBy": "rockse@example.com",
+                  "workflowName": "Account Opening",
                   "clientId": "client123",
                   "tenantId": "tenant456",
-                  "requiredProducts": [
-                    "identity_verification"
-                  ],
-                  "tags": []
+                  "requiredProducts": ["identity_verification"],
+                  "tags": ["TestTag"]
                 }
               }
             }
           }
         },
         "responses": {
-          "undefined": {
+          "201": {
+            "description": "Successful creation!",
             "content": {
-              "text/plain": {
+              "application/json": {
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "properties": {
+                    "workflowId": { "type": "string" },
+                    "workflowName": { "type": "string" },
+                    "apiVersion": { "type": "string" },
+                    "createdAt": { "type": "string", "format": "date-time" },
+                    "updatedAt": { "type": "string", "format": "date-time" },
+                    "clientId": { "type": "string" },
+                    "tenantId": { "type": "string" },
+                    "requiredProducts": {
+                      "type": "string",
+                      "enum": [
+                        "address_lookup",
+                        "ai_recommendation_assistant",
+                        "credit_score",
+                        "deceased_api",
+                        "digital_signature",
+                        "governemnt_database",
+                        "identity_verification",
+                        "watchlist"
+                      ]
+                    },
+                    "tags": {
+                      "type": "array",
+                      "description": "An array of strings"
+                    }
+                  }
                 },
-                "example": null
+                "example": {
+                  "workflowId": "678e7b604368c29f3ff55f49",
+                  "workflowName": "Test Vitxo",
+                  "apiVersion": "v1",
+                  "createdAt": "2025-01-20T16:35:44.153Z",
+                  "updatedAt": "2025-01-20T16:35:44.153Z",
+                  "clientId": "client123",
+                  "tenantId": "tenant456",
+                  "requiredProducts": ["identity_verification"],
+                  "verifications": [],
+                  "tags": ["TestTag"]
+                }
               }
             }
           }
         }
       }
     },
-    "/v1/workflows/{id}": {
+    "/api/v1/workflows/{id}": {
       "get": {
-        "tags": [
-          "Workflow"
-        ],
+        "tags": ["Workflow"],
         "summary": "Get Workflow",
         "parameters": [
           {
@@ -85,30 +132,73 @@
               "type": "string"
             },
             "required": true,
-            "example": "672de6ac75f38fc94eac9485"
+            "example": "678ea6a1c7b9fccfc2998e11"
           }
         ],
         "responses": {
           "200": {
             "description": "Successful response",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "properties": {
+                    "workflowId": { "type": "string" },
+                    "workflowName": { "type": "string" },
+                    "apiVersion": { "type": "string" },
+                    "createdAt": { "type": "string", "format": "date-time" },
+                    "updatedAt": { "type": "string", "format": "date-time" },
+                    "clientId": { "type": "string" },
+                    "tenantId": { "type": "string" },
+                    "requiredProducts": {
+                      "type": "string",
+                      "enum": [
+                        "address_lookup",
+                        "ai_recommendation_assistant",
+                        "credit_score",
+                        "deceased_api",
+                        "digital_signature",
+                        "governemnt_database",
+                        "identity_verification",
+                        "watchlist"
+                      ]
+                    },
+                    "tags": {
+                      "type": "array",
+                      "description": "An array of strings"
+                    }
+                  }
+                },
+                "example": {
+                  "workflowId": "678e7b604368c29f3ff55f49",
+                  "workflowName": "Test Vitxo",
+                  "apiVersion": "v1",
+                  "createdAt": "2025-01-20T16:35:44.153Z",
+                  "updatedAt": "2025-01-20T16:35:44.153Z",
+                  "clientId": "client123",
+                  "tenantId": "tenant456",
+                  "requiredProducts": ["identity_verification"],
+                  "verifications": [],
+                  "tags": ["TestTag"]
+                }
+              }
             }
           }
         }
       },
       "put": {
-        "tags": [
-          "Workflow"
-        ],
+        "tags": ["Workflow"],
         "summary": "Rename Workflow",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
+                "properties": {
+                  "workflowName": { "type": "string" }
+                },
                 "example": {
-                  "workflowName": "Blue String Co"
+                  "workflowName": "Test Vitxo New Name"
                 }
               }
             }
@@ -129,15 +219,26 @@
           "200": {
             "description": "Successful response",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "example": {
+                  "workflowId": "678e7b604368c29f3ff55f49",
+                  "workflowName": "Test Vitxo New Name",
+                  "apiVersion": "v1",
+                  "createdAt": "2025-01-20T16:35:44.153Z",
+                  "updatedAt": "2025-01-20T16:35:44.153Z",
+                  "clientId": "client123",
+                  "tenantId": "tenant456",
+                  "requiredProducts": ["identity_verification"],
+                  "verifications": [],
+                  "tags": ["TestTag"]
+                }
+              }
             }
           }
         }
       },
       "delete": {
-        "tags": [
-          "Workflow"
-        ],
+        "tags": ["Workflow"],
         "summary": "Delete Workflow",
         "parameters": [
           {
@@ -154,17 +255,195 @@
           "200": {
             "description": "Successful response",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "example": {
+                  "message": "Deleted Successfully!"
+                }
+              }
             }
           }
         }
       }
     },
-    "/v1/workflows/{workflowId}/verifications/products/identity-verification/liveness-check": {
+    "/api/v1/verifications": {
       "post": {
-        "tags": [
-          "Identity Verification"
+        "tags": ["Verification"],
+        "summary": "Generate the verification ID",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "workflowId": { "type": "string", "format": "uuid" },
+                  "thirdPartyReference": { "type": "string" }
+                }
+              },
+              "example": {
+                "workflowId": "uidbsviodoiuavbauoivbaiua",
+                "thirdPartyReference": "fosdouabuodvboaudbvouab"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Created!",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "verificationId": { "type": "string", "format": "uuid" }
+                  }
+                },
+                "example": {
+                  "verificationId": "iewniovqono5onwoinfio3ion"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/verifications/{verificationId}": {
+      "get": {
+        "tags": ["Verification"],
+        "summary": "Get Workflow",
+        "parameters": [
+          {
+            "name": "verificationId",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "example": "672de6ac75f38fc94eac9485"
+          }
         ],
+        "responses": {
+          "200": {
+            "description": "Successfully retrieved!",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "verificationId": { "type": "string", "format": "uuid" },
+                    "workflowId": { "type": "string", "format": "uuid" },
+                    "thirdPartyReference": { "type": "string" },
+                    "isComplete": { "type": "boolean" },
+                    "hasError": { "type": "boolean" },
+                    "errorDetails": { "title": "string" },
+                    "priority": {
+                      "type": "string",
+                      "enum": ["Low", "Medium", "High", "Critical"]
+                    },
+                    "dueDate": { "type": "string", "format": "date-time" },
+                    "comment": { "type": "array" },
+                    "auditTrail": { "type": "array" },
+                    "notification": { "type": "array" },
+                    "products": {
+                      "type": "object",
+                      "properties": {
+                        "identity_verification": {
+                          "type": "object",
+                          "properties": {
+                            "id": { "type": "string", "format": "uuid" },
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "Not_started",
+                                "Pending",
+                                "Unassigned",
+                                "Cancelled",
+                                "Completed"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "verificationId": "6780bd8d3f4f95050f92fb6f",
+                  "workflowId": "6780bcc6414d621b2ba2d1c7",
+                  "thirdPartyReference": "jodnsovoiegnoiadngiadgnioanegoiea",
+                  "isComplete": false,
+                  "hasError": false,
+                  "errorDetails": "null",
+                  "priority": "High",
+                  "dueDate": "2025-01-12T06:26:21.543Z",
+                  "comment": [],
+                  "auditTrail": [],
+                  "notification": [],
+                  "products": {
+                    "credit_score": null,
+                    "ai_recommendation_assistant": null,
+                    "deceased_api": null,
+                    "address_lookup": null,
+                    "digital_signature_certificate": null,
+                    "government_database": null,
+                    "watchlist": null,
+                    "identity_verification": {
+                      "id": "6780bd8d3f4f95050f92fb70",
+                      "status": "Pending",
+                      "steps": [],
+                      "startedAt": "2025-01-10T09:34:43.863Z",
+                      "results": [
+                        {
+                          "additionalSessionData": {
+                            "isAdditionalDataPartiallyIncomplete": false,
+                            "platform": "web",
+                            "appID": "localhost",
+                            "installationID": "082fcde5-485f-4715-a5a6-6a5a3a6671c6",
+                            "deviceModel": "MacIntel 10_15_1",
+                            "deviceSDKVersion": "9.0.13",
+                            "sessionID": "689f4579-4b43-4c5d-98d6-7a5ffb138358",
+                            "userAgent": "axios/1.7.7",
+                            "ipAddress": "127.0.0.1"
+                          },
+                          "ageEstimateGroupEnumInt": 3,
+                          "ageEstimateGroupV2EnumInt": 3,
+                          "ageV2GroupEnumInt": 3,
+                          "callData": {
+                            "tid": "a0TzefeWUb7071033-112d-47db-b25d-dc4ccb3802c8",
+                            "path": "/liveness-3d",
+                            "date": "Jan 10, 2025 09:34:43 AM",
+                            "epochSecond": 1736501683,
+                            "requestMethod": "POST"
+                          },
+                          "error": false,
+                          "faceScanSecurityChecks": {
+                            "auditTrailVerificationCheckSucceeded": false,
+                            "faceScanLivenessCheckSucceeded": false,
+                            "replayCheckSucceeded": true,
+                            "sessionTokenCheckSucceeded": true
+                          },
+                          "retryScreenEnumInt": null,
+                          "scanResultBlob": "AAEAAACXAAAAAAAAANODXnZZdro0OJ4NEpPJOU5HeC+90bKSOqxN+pCqnHb4a5Gma/aVmcoaHDbh6pugb1L5QIOhI5WQPEazMCuhxlntJoFJnZOJvg+SQcDcso4feoHHrEO0sIL+VDkB0wqB6G5drT431hmoltgV8wGZJyBa94ZGPEsbdvN+JI/RlEYEWikK2zPslmX7Bipv52USicHRxjZS8xM=",
+                          "serverInfo": [],
+                          "success": false,
+                          "wasProcessed": true
+                        }
+                      ],
+                      "retryCount": 0,
+                      "progress": 33,
+                      "priority": "High",
+                      "verificationId": "6780bd8d3f4f95050f92fb6f"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/verifications/{verificationId}/products/identity-verification/liveness-check": {
+      "post": {
+        "tags": ["Identity Verification"],
         "summary": "Check liveness",
         "requestBody": {
           "content": {
@@ -175,7 +454,7 @@
                   "faceScan": "jnvqwoviqnn",
                   "auditTrailImage": "ionwdiovnwinviwn",
                   "lowQualityAuditTrailImage": "invowionviweonio",
-                  "verificationId": "iwnervionwivnwio"
+                  "workflowId": "iwnervionwivnwio"
                 }
               }
             }
@@ -183,7 +462,7 @@
         },
         "parameters": [
           {
-            "name": "workflowId",
+            "name": "verificationId",
             "in": "path",
             "schema": {
               "type": "string"
@@ -202,11 +481,9 @@
         }
       }
     },
-    "/v1/workflows/{workflowId}/verifications/products/identity-verification/enrollment": {
+    "/api/v1/verifications/{verificationId}/products/identity-verification/enrollment": {
       "post": {
-        "tags": [
-          "Identity Verification"
-        ],
+        "tags": ["Identity Verification"],
         "summary": "Enroll user",
         "requestBody": {
           "content": {
@@ -227,7 +504,7 @@
         },
         "parameters": [
           {
-            "name": "workflowId",
+            "name": "verificationId",
             "in": "path",
             "schema": {
               "type": "string"
@@ -246,15 +523,13 @@
         }
       }
     },
-    "/v1/workflows/{workflowId}/verifications/products/identity-verification/enrollment/{externalDatabaseRefID}": {
+    "/api/v1/verifications/{verificationId}/products/identity-verification/enrollment/{externalDatabaseRefID}": {
       "get": {
-        "tags": [
-          "Identity Verification"
-        ],
+        "tags": ["Identity Verification"],
         "summary": "Get enrolled user",
         "parameters": [
           {
-            "name": "workflowId",
+            "name": "verificationId",
             "in": "path",
             "schema": {
               "type": "string"
@@ -282,11 +557,9 @@
         }
       }
     },
-    "/v1/workflows/{workflowId}/verifications/products/identity-verification/photo-id-match": {
+    "/api/v1/verifications/{verificationId}/products/identity-verification/photo-id-match": {
       "post": {
-        "tags": [
-          "Identity Verification"
-        ],
+        "tags": ["Identity Verification"],
         "summary": "Scan ID for photo Id Match",
         "requestBody": {
           "content": {
@@ -299,7 +572,7 @@
                   "idScanBackImage": "jdjsndvnsoios",
                   "externalDatabaseRefID": "fsiononsfiovnionvoiniwnoiwrhihi",
                   "minMatchLevel": "jsfbvijsbvisbuivbuisb",
-                  "verificationId": "sdjvisdvoishgihweufoh"
+                  "workflowId": "sdjvisdvoishgihweufoh"
                 }
               }
             }
@@ -326,11 +599,9 @@
         }
       }
     },
-    "/v1/workflows/{workflowId}/verifications/products/identity-verification/face-scan": {
+    "/api/v1/verifications/{verificationId}/products/identity-verification/face-scan": {
       "post": {
-        "tags": [
-          "Identity Verification"
-        ],
+        "tags": ["Identity Verification"],
         "summary": "Facescan for photo and ID Match",
         "requestBody": {
           "content": {
@@ -369,11 +640,9 @@
         }
       }
     },
-    "/v1/workflows/{workflowId}/verifications/products/identity-verification/id-scan": {
+    "/api/v1/verifications/{verificationId}/products/identity-verification/id-scan": {
       "post": {
-        "tags": [
-          "Identity Verification"
-        ],
+        "tags": ["Identity Verification"],
         "summary": "ID Scan only",
         "requestBody": {
           "content": {
@@ -411,11 +680,9 @@
         }
       }
     },
-    "/v1/workflows/{workflowId}/verifications/products/watchlist/cases": {
+    "/api/v1/verifications/{verificationId}/products/watchlist/cases": {
       "post": {
-        "tags": [
-          "Watchlist"
-        ],
+        "tags": ["Watchlist"],
         "summary": "Get individual criminal information",
         "requestBody": {
           "content": {
@@ -456,11 +723,9 @@
         }
       }
     },
-    "/v1/workflows/{workflowId}/verifications/products/watchlist/cases/{worldcheckID}/details": {
+    "/api/v1/verifications/{verificationId}/products/watchlist/cases/{worldcheckID}/details": {
       "post": {
-        "tags": [
-          "Watchlist"
-        ],
+        "tags": ["Watchlist"],
         "summary": "Get more details about one's criminal information",
         "requestBody": {
           "content": {
@@ -511,11 +776,9 @@
         }
       }
     },
-    "/v1/workflows/{workflowId}/verifications/products/watchlist/cases/cpf/{ni}": {
+    "/api/v1/verifications/{verificationId}/products/watchlist/cases/cpf/{ni}": {
       "post": {
-        "tags": [
-          "Watchlist"
-        ],
+        "tags": ["Watchlist"],
         "summary": "CPF search",
         "requestBody": {
           "content": {
@@ -568,3 +831,57 @@
     }
   }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

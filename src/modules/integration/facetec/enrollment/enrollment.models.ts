@@ -4,6 +4,7 @@ interface EnrollmentRequestBody {
   lowQualityAuditTrailImage: string;
   externalDatabaseRefID: String;
   storeAsFaceVector?: Boolean;
+  sessionId: string;
   workflowId: string
 }
 

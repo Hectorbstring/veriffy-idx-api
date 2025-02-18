@@ -4,16 +4,16 @@ import { CreateVerificationRequestBody } from "./verification.model";
 
 class VerificationService {
 
-    constructor(private readonly workflowService: WorkflowService) {}
+  constructor(private readonly workflowService: WorkflowService) {}
     
   async generateVerification(data: CreateVerificationRequestBody){
 
     try{
-        const workflowId = await this.workflowService.findById(data.workflowId);
+       const workflow = await this.workflowService.findById(data.workflowId);
 
         const today = new Date();
-        const twoDaysLater = new Date(today);
-        twoDaysLater.setDate(today.getDate() + 2);
+        const threeDaysLater = new Date(today);
+        threeDaysLater.setDate(today.getDate() + 3);
 
         const newVerification = await prisma.verification.create({
             data: {
@@ -23,12 +23,12 @@ class VerificationService {
               hasError: false,
               errorDetails: "null",
               priority: "High",
-              dueDate: twoDaysLater,
+              dueDate: threeDaysLater,
               initiatedBy: "niwnvioewnoi",
               identity_verification: {
                 create: {
                   status: "Pending",
-                  steps: [],
+                  steps: ["idscanOnly"],
                   results: [],
                   startedAt: new Date(),
                   retryCount: 0,
@@ -40,13 +40,12 @@ class VerificationService {
         });
         return {verificationId: newVerification.verificationId};
     }catch(err){
-
+      throw new Error("Verification ID could not be generated.")
     }
   }
 
   async findById(verificationId: string){
 
-    try{
       const verification = await prisma.verification.findUnique({
         where:{verificationId},
         include: {
@@ -68,7 +67,7 @@ class VerificationService {
         throw new Error("Verification not found");
       }
 
-      const transformedVerification = {
+      return {
           verificationId: verification.verificationId,
           workflowId: verification.workflowId,
           thirdPartyReference: verification.thirdPartyReference,
@@ -92,14 +91,6 @@ class VerificationService {
             identity_verification: verification.identity_verification,
           },
       };
-
-      return {transformedVerification};
-    } catch(err){
-      return new Error("Verification was not found")
-    }
-    
-
-
   }
   
 }

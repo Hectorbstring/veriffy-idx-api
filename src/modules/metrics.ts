@@ -7,6 +7,7 @@ enum Status{
     Pending = "Pending",
     Unassigned = "Unassigned",
     Cancelled = "Cancelled",
+    Approved = "Approved",
     Completed = "Completed"
 }
 

@@ -24,8 +24,6 @@ class WorkflowService {
       data: {
         workflowName: input.workflowName,
         apiVersion: process.env.API_VERSION || "v1",
-        // priority: input.priority,
-        // initiatedBy: input.initiatedBy,
         clientId: input.clientId,
         tenantId: input.tenantId,
         requiredProducts: input.requiredProducts,
@@ -39,8 +37,6 @@ class WorkflowService {
       apiVersion: newWorkflow.apiVersion,
       createdAt: newWorkflow.createdAt,
       updatedAt: newWorkflow.updatedAt,
-      // priority: newWorkflow.priority,
-      // initiatedBy: newWorkflow.initiatedBy,
       clientId: newWorkflow.clientId,
       tenantId: newWorkflow.tenantId,
       requiredProducts: newWorkflow.requiredProducts,
@@ -114,6 +110,7 @@ class WorkflowService {
   }*/
 
   async findById(workflowId: string) {
+
     const workflow = await prisma.workflow.findUnique({
       where: { id: workflowId },
       include: {
@@ -172,8 +169,6 @@ class WorkflowService {
       apiVersion: workflow.apiVersion,
       createdAt: workflow.createdAt,
       updatedAt: workflow.updatedAt,
-      // priority: workflow.priority,
-      // initiatedBy: workflow.initiatedBy,
       clientId: workflow.clientId,
       tenantId: workflow.tenantId,
       requiredProducts: workflow.requiredProducts,

@@ -23,17 +23,18 @@ class LivenessCheckController {
         `https://api.facetec.com/api/v3.1/biometrics/status`,
         {
           headers: {
-            "X-Device-Key": headers["X-Device-Key"],
-            "Content-Type": headers["Content-Type"],
+            "X-Device-Key": request.headers["x-device-key"],
+            "Content-Type": request.headers["content-type"],
+            "X-User-Agent": request.headers["x-user-agent"],
+            "User-Agent": request.headers["user-agent"],
+            "X-FT-IPAddress": ipAddress.split(":")[0],
           },
         }
       );
 
-      // console.log({responseBody})
       return responseBody.data;
     } catch (err) {
       const error = err as any;
-      console.error(error + "kofanoioba");
       return (
         reply.status(400).send(error.response?.message) ||
         reply.status(400).send(error.data)
@@ -45,31 +46,34 @@ class LivenessCheckController {
     request: FastifyRequest<{ Body: LivenessRequestBody }>
   ): Promise<AxiosResponse> {
     try {
-      const { faceScan, auditTrailImage, lowQualityAuditTrailImage } =
-        request.body;
+      const {
+        faceScan,
+        auditTrailImage,
+        lowQualityAuditTrailImage,
+        sessionId,
+      } = request.body;
       const ipAddress: string = request.ip;
       const userAgent = request.headers["user-agent"] || "";
 
-      const headers: FacetecAuthorizationHeaders = generateAuthorizationHeaders(
-        ipAddress,
-        userAgent
-      );
+      // const headers: FacetecAuthorizationHeaders = generateAuthorizationHeaders(
+      //   ipAddress,
+      //   userAgent
+      // );
 
-      console.log(request.headers);
       const response: AxiosResponse = await axios.post(
         `${process.env.FACETEC_BASE_URL}/liveness-3d`,
-        { faceScan, auditTrailImage, lowQualityAuditTrailImage },
+        { faceScan, auditTrailImage, lowQualityAuditTrailImage, sessionId },
         {
           headers: {
-            "X-Device-Key": headers["X-Device-Key"],
-            "X-User-Agent": headers["X-User-Agent"],
-            "Content-Type": headers["Content-Type"],
-            "X-FT-IPAddress": headers["X-Forwarded-For"],
+            "X-Device-Key": request.headers["x-device-key"],
+            "Content-Type": request.headers["content-type"],
+            "X-User-Agent": request.headers["x-user-agent"],
+            "User-Agent": request.headers["user-agent"],
+            "X-FT-IPAddress": ipAddress.split(":")[0],
           },
         }
       );
 
-      console.log(response.headers)
       return response;
     } catch (error: any) {
       console.error(error);
