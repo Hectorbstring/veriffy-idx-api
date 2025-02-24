@@ -30,7 +30,7 @@ deploy:
   stage: deploy
   script:
     - ssh $SSH_USER@$SSH_HOST << 'EOF'
-      sudo docker load -i /home/$SSH_USER/verify-idx-api.tar
+      sudo docker load < /home/$SSH_USER/verify-idx-api.tar
       sudo docker stop verify-idx-api || true
       sudo docker rm verify-idx-api || true
       sudo docker run -d --name verify-idx-api -p 3333:3333 verify-idx-api
