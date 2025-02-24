@@ -64,7 +64,7 @@ class VerificationService {
       });
 
       if (!verification) {
-        throw new Error("Verification not found");
+        throw new Error(`Verification not found`);
       }
 
       return {

@@ -7,6 +7,7 @@ import fs from "fs/promises";
 const app = fastify({
   bodyLimit: 10485760,
   trustProxy: true,
+  logger: true
 });
 
 const start = async () => {
