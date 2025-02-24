@@ -22,16 +22,16 @@ build:
   services:
     - docker:dind
   script:
-    - sudo docker build -t $DOCKER_IMAGE .
-    - sudo docker save -o verify-idx-api.tar $DOCKER_IMAGE
-    - sudo scp verify-idx-api.tar $SSH_USER@$SSH_HOST:/home/$SSH_USER/
+    - docker build -t $DOCKER_IMAGE .
+    - docker save -o verify-idx-api.tar $DOCKER_IMAGE
+    - scp verify-idx-api.tar $SSH_USER@$SSH_HOST:/home/$SSH_USER/
 
 deploy:
   stage: deploy
   script:
     - ssh $SSH_USER@$SSH_HOST << 'EOF'
-      sudo docker load -i /home/$SSH_USER/verify-idx-api.tar
-      sudo docker stop verify-idx-api || true
-      sudo docker rm verify-idx-api || true
-      sudo docker run -d --name verify-idx-api -p 3333:3333 verify-idx-api
+      docker load -i /home/$SSH_USER/verify-idx-api.tar
+      docker stop verify-idx-api || true
+      docker rm verify-idx-api || true
+      docker run -d --name verify-idx-api -p 3333:3333 verify-idx-api
       EOF
