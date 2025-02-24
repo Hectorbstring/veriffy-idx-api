@@ -29,7 +29,7 @@ build:
 deploy:
   stage: deploy
   script:
-    - ssh $SSH_USER@$SSH_HOST << 'EOF'
+    - ssh -i $SSH_PRIVATE_KEY $SSH_USER@$SSH_HOST << 'EOF'
       sudo docker load < /home/$SSH_USER/verify-idx-api.tar
       sudo docker stop verify-idx-api || true
       sudo docker rm verify-idx-api || true
