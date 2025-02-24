@@ -1,3 +1,7 @@
 {
-    "svg.preview.background": "white"
+    "svg.preview.background": "white",
+    "appService.zipIgnorePattern": [
+        "node_modules{,/**}",
+        ".vscode{,/**}"
+    ]
 }

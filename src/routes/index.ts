@@ -1,12 +1,64 @@
-import { FastifyInstance } from "fastify";
+import {
+  FastifyError,
+  FastifyInstance,
+  FastifyReply,
+  FastifyRequest,
+} from "fastify";
 import { WorkflowRoutes } from "../modules/workflow/workflow.route";
 import { WatchlistRoutes } from "../modules/products/watchlist/watchlist.routes";
 import { IdentityVerificationRoutes } from "../modules/products/identityVerification/identityVerification.route";
 import { facetecRoutes } from "../modules/integration/facetec/facetec.route";
+import { VerificationRoutes } from "../modules/verification/verification.route";
+import { ZodError } from "zod";
+import { NotFoundException } from "../modules/error/common/exceptions";
 
 export async function routes(fastify: FastifyInstance) {
   fastify.register(WorkflowRoutes);
   fastify.register(IdentityVerificationRoutes);
   fastify.register(WatchlistRoutes);
   fastify.register(facetecRoutes);
+  fastify.register(VerificationRoutes);
+
+  fastify.setErrorHandler(function (
+    error: FastifyError,
+    request: FastifyRequest,
+    reply: FastifyReply
+  ) {
+
+    console.error({
+      error: error,
+      method: request.method,
+      url: request.url,
+      body: request.body,
+    });
+    
+    if (error instanceof ZodError) {
+      const zodErrors = error.errors.map((err) => ({
+        path: err.path.join("."),
+        message: err.message,
+      }));
+
+      return reply.status(400).send({
+        status: "error",
+        error: "Parameters Error",
+        message: zodErrors,
+      });
+
+    } else if (error instanceof NotFoundException) {
+
+      return reply.status(404).send({
+        status: "error",
+        error: "Not Found",
+        message: error.message,
+      });
+
+    }
+    
+    return reply.status(500).send({
+      status: "error",
+      error: "Internal Server Error",
+      message: "An error has ocurred!",
+      code: error.statusCode,
+    });
+  });
 }

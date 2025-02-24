@@ -5,7 +5,7 @@ const RequiredProduct = z.enum([
   "ai_recommendation_assistant",
   "credit_score",
   "deceased_api",
-  "digital_signature_certificate",
+  "digital_signature",
   "governemnt_database",
   "identity_verification",
   "watchlist",
@@ -17,30 +17,14 @@ const renameWorkflowSchema = z.object({
       message: "Name is required and must be a string",
     })
     .min(1, { message: "workflowName cannot be empty" })
-    .regex(/^[a-zA-Z0-9]+$/, {
+    .regex(/^[a-zA-Z0-9 ]+$/, {
       message:
-        "workflowName can only contain letters and numbers (no spaces or symbols)",
+        "workflowName can only contain letters, spaces and numbers (no symbols)",
     }),
 });
 
 const createWorkflowSchema = z.object({
   ...renameWorkflowSchema.shape,
-
-  // thirdPartyReference: z.string({
-  //   message: "thirdPartyReference is required and must be a string Object id",
-  // }),
-
-  priority: z.enum(["Low", "Medium", "High"], {
-    message: "Priority must be one of 'Low', 'Medium', or 'High'",
-  }),
-
-  dueDate: z.string().refine((date) => !isNaN(Date.parse(date)), {
-    message: "dueDate must be a valid date string",
-  }),
-
-  initiatedBy: z.string({
-    message: "initiatedBy must be a valid string",
-  }),
 
   clientId: z.string({
     message: "clientId must be a valid UUID",
@@ -49,6 +33,7 @@ const createWorkflowSchema = z.object({
   tenantId: z.string({
     message: "tenantId must be a valid UUID",
   }),
+  
   requiredProducts: z.array(RequiredProduct).refine(
     (products) => {
       const uniqueProducts = new Set(products);

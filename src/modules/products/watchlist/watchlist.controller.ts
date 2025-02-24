@@ -1,19 +1,12 @@
 import {
   FastifyRequest,
-  FastifyReply,
-  FastifyBaseLogger,
-  FastifySchema,
-  FastifyTypeProviderDefault,
-  RawServerDefault,
-  RouteGenericInterface,
+  FastifyReply
 } from "fastify";
 import { RefinitivController } from "../../integration/refinitiv/refinitiv.controller";
 import { ScreeningCaseRequest } from "../../integration/refinitiv/refinitiv.models";
 import { WatchlistService } from "./watchlist.service";
 import { AxiosResponse } from "axios";
 import { WorkflowService } from "../../workflow/workflow.service";
-import { ResolveFastifyRequestType } from "fastify/types/type-provider";
-import { IncomingMessage, ServerResponse } from "http";
 import { SerproController } from "../../integration/serpro/serpro.controller";
 
 class WatchlistController {
@@ -24,9 +17,6 @@ class WatchlistController {
 
   async getCPF(request: FastifyRequest, reply: FastifyReply) {
     try {
-      // const { workflowId } = request.params as { workflowId: string };
-
-      // await this.workflowService.findById(workflowId);
 
       const response:AxiosResponse = await this.serproController.getCPF(request,reply);
 

@@ -1,5 +1,5 @@
 enum Priority{
-    Low = "Low", Medium = "Medium", High ="High"
+    Low = "Low", Medium = "Medium", High ="High", Critical="Critical"
 }
 
 enum Status{
@@ -7,6 +7,7 @@ enum Status{
     Pending = "Pending",
     Unassigned = "Unassigned",
     Cancelled = "Cancelled",
+    Approved = "Approved",
     Completed = "Completed"
 }
 

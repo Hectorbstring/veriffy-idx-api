@@ -21,6 +21,7 @@ class PhotoIDMatchController {
       idScanBackImage,
       idScanFrontImage,
       minMatchLevel,
+      sessionId
     } = request.body;
 
     const ipAddress: string = request.ip;
@@ -40,18 +41,19 @@ class PhotoIDMatchController {
           idScanBackImage,
           idScanFrontImage,
           minMatchLevel,
+          sessionId
         },
         {
           headers: {
-            "X-Device-Key": headers["X-Device-Key"],
-            "X-User-Agent": headers["X-User-Agent"],
-            "Content-Type": headers["Content-Type"],
-            "X-FT-IPAddress": headers["X-Forwarded-For"],
+            "X-Device-Key": request.headers["x-device-key"],
+            "Content-Type": request.headers["content-type"],
+            "X-User-Agent": request.headers["x-user-agent"],
+            "User-Agent": request.headers["user-agent"],
+            "X-FT-IPAddress": ipAddress.split(":")[0],
           },
         }
       );
 
-      console.log(response.data);
       return response;
     } catch (error) {
       console.log(error);
@@ -68,6 +70,7 @@ class PhotoIDMatchController {
       auditTrailImage,
       lowQualityAuditTrailImage,
       externalDatabaseRefID,
+      sessionId
     } = request.body;
 
     const ipAddress: string = request.ip;
@@ -86,18 +89,18 @@ class PhotoIDMatchController {
           auditTrailImage,
           lowQualityAuditTrailImage,
           externalDatabaseRefID,
+          sessionId
         },
         {
           headers: {
-            "X-Device-Key": headers["X-Device-Key"],
-            "X-User-Agent": headers["X-User-Agent"],
-            "Content-Type": headers["Content-Type"],
-            "X-FT-IPAddress": headers["X-Forwarded-For"],
+            "X-Device-Key": request.headers["x-device-key"],
+            "Content-Type": request.headers["content-type"],
+            "X-User-Agent": request.headers["x-user-agent"],
+            "User-Agent": request.headers["user-agent"],
+            "X-FT-IPAddress": ipAddress.split(":")[0],
           },
         }
       );
-
-      console.log(response.data);
 
       return response;
     } catch (error) {
@@ -110,7 +113,7 @@ class PhotoIDMatchController {
     request: FastifyRequest<{ Body: IDScanRequestBody }>,
     reply: FastifyReply
   ): Promise<AxiosResponse> {
-    const { idScan, idScanBackImage, idScanFrontImage } = request.body;
+    const { idScan, idScanBackImage, idScanFrontImage, sessionId} = request.body;
 
     const ipAddress: string = request.ip;
     const userAgent: string = request.headers["user-agent"] || "";
@@ -127,18 +130,18 @@ class PhotoIDMatchController {
           idScan,
           idScanBackImage,
           idScanFrontImage,
+          sessionId
         },
         {
           headers: {
-            "X-Device-Key": headers["X-Device-Key"],
-            "X-User-Agent": headers["X-User-Agent"],
-            "Content-Type": headers["Content-Type"],
-            "X-FT-IPAddress": headers["X-Forwarded-For"],
+            "X-Device-Key": request.headers["x-device-key"],
+            "Content-Type": request.headers["content-type"],
+            "X-User-Agent": request.headers["x-user-agent"],
+            "User-Agent": request.headers["user-agent"],
+            "X-FT-IPAddress": ipAddress.split(":")[0],
           },
         }
       );
-
-      console.log(response.data);
 
       return response;
     } catch (error) {

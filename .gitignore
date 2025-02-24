@@ -3,5 +3,5 @@ node_modules/
 data/
 .env
 httpcalls
-Dockerfile
 .dockerignore
+.deployment

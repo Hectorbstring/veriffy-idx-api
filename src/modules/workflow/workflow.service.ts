@@ -1,31 +1,32 @@
 import prisma from "../../database";
 import { CreateWorkflowInput } from "./workflow.schema";
 import { UpdateWorkflowNameProps } from "./workflow.models";
+import { NotFoundException } from "../error/common/exceptions";
+import { HttpStatusCode } from "axios";
+import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
 
 class WorkflowService {
   async renameWorklflow({ id, workflowName }: UpdateWorkflowNameProps) {
-    try {
-      const updatedWorkflow = await prisma.workflow.update({
-        where: { id },
-        data: {
-          workflowName: workflowName,
-        },
-      });
-      return updatedWorkflow;
-    } catch (error) {
-      console.error("Failed to push data:", error);
-      throw error;
-    }
+
+    await this.findById(id);
+
+    const updatedWorkflow = await prisma.workflow.update({
+      where: { id },
+      data: {
+        workflowName: workflowName,
+      },
+    });
+
+    return updatedWorkflow;
   }
 
   async create(input: CreateWorkflowInput) {
+
     const newWorkflow = await prisma.workflow.create({
       include: { verification: true },
       data: {
         workflowName: input.workflowName,
         apiVersion: process.env.API_VERSION || "v1",
-        priority: input.priority,
-        initiatedBy: input.initiatedBy,
         clientId: input.clientId,
         tenantId: input.tenantId,
         requiredProducts: input.requiredProducts,
@@ -39,8 +40,6 @@ class WorkflowService {
       apiVersion: newWorkflow.apiVersion,
       createdAt: newWorkflow.createdAt,
       updatedAt: newWorkflow.updatedAt,
-      priority: newWorkflow.priority,
-      initiatedBy: newWorkflow.initiatedBy,
       clientId: newWorkflow.clientId,
       tenantId: newWorkflow.tenantId,
       requiredProducts: newWorkflow.requiredProducts,
@@ -136,9 +135,12 @@ class WorkflowService {
     });
 
     if (!workflow) {
-      throw new Error("Workflow not found");
+      throw new NotFoundException(
+        HttpStatusCode.NotFound,
+        `Workflow with ID ${workflowId} was not found!`
+      );
     }
-
+    
     const transformedVerifications = workflow.verification.map(
       (verification) => ({
         verificationId: verification.verificationId,
@@ -172,8 +174,6 @@ class WorkflowService {
       apiVersion: workflow.apiVersion,
       createdAt: workflow.createdAt,
       updatedAt: workflow.updatedAt,
-      priority: workflow.priority,
-      initiatedBy: workflow.initiatedBy,
       clientId: workflow.clientId,
       tenantId: workflow.tenantId,
       requiredProducts: workflow.requiredProducts,
@@ -182,13 +182,28 @@ class WorkflowService {
     };
   }
 
-  async deleteById(id: string) {
-    await prisma.workflow.delete({
-      where: {
-        id: id,
-      },
-    });
-    return { message: "Successfully deleted!" };
+  async deleteById(id: string): Promise<{message: string}>  {
+    try {
+      await prisma.workflow.delete({
+        where: {
+          id: id,
+        },
+      });
+      return { message: "Successfully deleted!" };
+    } catch (error) {
+
+      if (
+        error instanceof PrismaClientKnownRequestError &&
+        error.code === "P2025"
+      ) {
+        throw new NotFoundException(
+          HttpStatusCode.NotFound,
+          `Workflow with ID ${id} was not found!`
+        );
+      }
+
+      throw new Error("An unexpected error occurred while deleting the workflow.");
+    }
   }
 }
 
