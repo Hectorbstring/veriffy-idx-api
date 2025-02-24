@@ -30,8 +30,8 @@ deploy:
   stage: deploy
   script:
     - echo "$SSH_PRIVATE_KEY"
-    - ssh -i $SSH_PRIVATE_KEY $SSH_USER@$SSH_HOST ls -l
-    - ssh -i $SSH_PRIVATE_KEY $SSH_USER@$SSH_HOST "sudo docker stop verify-idx-api || true"
-    - ssh -i $SSH_PRIVATE_KEY $SSH_USER@$SSH_HOST "sudo docker load < /home/$SSH_USER/verify-idx-api.tar"
-    - ssh -i $SSH_PRIVATE_KEY $SSH_USER@$SSH_HOST "sudo docker rm verify-idx-api || true"
-    - ssh -i $SSH_PRIVATE_KEY $SSH_USER@$SSH_HOST "sudo docker run -d --name verify-idx-api -p 3333:3333 verify-idx-api"
+    - ssh $SSH_USER@$SSH_HOST "ls -l"
+    - ssh $SSH_USER@$SSH_HOST "sudo docker stop verify-idx-api || true"
+    - ssh $SSH_USER@$SSH_HOST "sudo docker load < /home/$SSH_USER/verify-idx-api.tar"
+    - ssh $SSH_USER@$SSH_HOST "sudo docker rm verify-idx-api || true"
+    - ssh $SSH_USER@$SSH_HOST "sudo docker run -d --name verify-idx-api -p 3333:3333 verify-idx-api"
