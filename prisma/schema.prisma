@@ -15,8 +15,7 @@ model Workflow {
     updatedAt        DateTime       @updatedAt
     clientId         String
     tenantId         String
-    requiredProducts String[]
-    // requiredProducts Json 
+    requiredProducts Json[] 
     verification     Verification[]
     tags             String[]
 }

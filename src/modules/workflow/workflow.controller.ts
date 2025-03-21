@@ -22,13 +22,9 @@ class WorkflowController {
   async getWorkflow(request: FastifyRequest, reply: FastifyReply) {
     const { id: id } = request.params as { id: string };
 
-    // try {
     const workflow = await this.workflowService.findById(id);
 
     return reply.send(workflow);
-    // } catch (error) {
-    //   reply.status(404).send({ error });
-    // }
   }
 
   async renameWorkflow(
