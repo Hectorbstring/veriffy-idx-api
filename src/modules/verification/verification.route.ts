@@ -33,4 +33,11 @@ export async function VerificationRoutes(fastify: FastifyInstance) {
       return verificationsController.getVerificationHandler(request, reply);
     }
   );
+
+  fastify.get(
+    "/verifications",
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      return verificationsController.getVerificationsHandler(request, reply);
+    }
+  );
 }

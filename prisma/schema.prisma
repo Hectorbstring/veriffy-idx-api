@@ -16,6 +16,7 @@ model Workflow {
     clientId         String
     tenantId         String
     requiredProducts String[]
+    // requiredProducts Json 
     verification     Verification[]
     tags             String[]
 }

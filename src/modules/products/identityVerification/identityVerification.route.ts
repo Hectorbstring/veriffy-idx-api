@@ -35,6 +35,7 @@ export async function IdentityVerificationRoutes(fastify: FastifyInstance) {
       request: FastifyRequest<{ Body: LivenessRequestBody }>,
       reply: FastifyReply
     ) => {
+      console.log("reading something");
       return identityVerificationController.checkLiveness(request, reply);
     }
   );

@@ -12,7 +12,14 @@ import {
 import { PhotoIDMatchController } from "../../integration/facetec/PhotoIDMatch/photoIDMatch.controller";
 import { AxiosResponse } from "axios";
 import { WorkflowService } from "../../workflow/workflow.service";
-import { IDScanOnly, Liveness } from "./identityVerification.interface";
+import {
+  Enrollment,
+  IDScanOnly,
+  Liveness,
+  PhotoIDMatch,
+} from "./identityVerification.interface";
+import { verificationResults } from "../../verification/websocket/verification-pub-sub";
+import { VerificationService } from "../../verification/verification.service";
 
 class IdentityVerificationController {
   private identityVerificationService: IdentityVerificationService;
@@ -43,30 +50,36 @@ class IdentityVerificationController {
       const requestBody = request.body;
       if (
         (
-          await this.workflowService.findById(requestBody.workflowId))
-          .requiredProducts.includes("identity_verification")
+          await this.workflowService.findById(requestBody.workflowId)
+        ).requiredProducts.includes("identity_verification")
       ) {
+        console.log("got in");
         const response: AxiosResponse =
           await this.livenessCheckController.checkLiveness(request);
 
+          console.log("got out");
         const data = response.data;
 
         const { verificationId } = request.params as { verificationId: string };
-
+        console.log("Websocket works 1")
         const liveness: Liveness = {
-            date: data.callData.date,
-            faceScanSecurityChecks: data.faceScanSecurityChecks,
-            scanResultBlob: data.scanResultBlob,
-            success: data.success,
-            wasProcessed: data.wasProcessed,
-            auditTrailImage: requestBody.auditTrailImage,
+          date: data.callData.date,
+          faceScanSecurityChecks: data.faceScanSecurityChecks,
+          scanResultBlob: data.scanResultBlob,
+          success: data.success,
+          wasProcessed: data.wasProcessed,
+          auditTrailImage: requestBody.auditTrailImage,
         };
-
+        console.log("Websocket works 2")
         await this.identityVerificationService.updateLivenessDataVerification({
           verificationId,
-          facetecData: JSON.stringify(liveness),
+          facetecData: JSON.stringify({liveness}),
         });
 
+        const updatedVerification = await new VerificationService(this.workflowService).findById(verificationId)
+
+        verificationResults.publish(verificationId, {message: "Liveness Altered!"});
+        console.log("Websocket works for real")
         return reply.status(201).send(data);
       }
 
@@ -102,9 +115,19 @@ class IdentityVerificationController {
 
         const { verificationId } = request.params as { verificationId: string };
 
-        await this.identityVerificationService.updateLivenessDataVerification({
+        const enrollment: Enrollment = {
+          externalDatabaseRefID: data.externalDatabaseRefID,
+          date: data.callData.date,
+          faceScanSecurityChecks: data.faceScanSecurityChecks,
+          scanResultBlob: data.scanResultBlob,
+          success: data.success,
+          wasProcessed: data.wasProcessed,
+          auditTrailImage: requestBody.auditTrailImage,
+        };
+
+        await this.identityVerificationService.updateEnrollmentVerification({
           verificationId,
-          facetecData: JSON.stringify(response.data),
+          facetecData: JSON.stringify({enrollment}),
         });
 
         return reply.status(201).send(data);
@@ -157,12 +180,65 @@ class IdentityVerificationController {
         await this.photoIDMatchController.matchIDWithThePhoto(request, reply);
 
       const data = response.data;
+
+      const photoIdMatchData: PhotoIDMatch = {
+        didCompleteIDScanWithoutMatching: data.didCompleteIDScanWithoutMatching,
+        matchLevel: data.matchLevel,
+        matchLevelNFCToFaceMap: data.matchLevelNFCToFaceMap,
+        didCompleteIDScanWithUnexpectedMedia:
+          data.didCompleteIDScanWithUnexpectedMedia,
+        didCompleteIDScanWithoutMatchingOCRTemplate:
+          data.didCompleteIDScanWithoutMatchingOCRTemplate,
+        didMatchIDScanToOCRTemplate: data.didMatchIDScanToOCRTemplate,
+        digitalIDSpoofStatusEnumInt: data.digitalIDSpoofStatusEnumInt,
+        externalDatabaseRefID: data.externalDatabaseRefID,
+        documentData: data.documentData,
+        scannedIDPhotoFaceFoundWithMinimumQuality:
+          data.scannedIDPhotoFaceFoundWithMinimumQuality,
+        extractedNFCImage: data.extractedNFCImage,
+        extractedTextBase64JSON: data.extractedTextBase64JSON,
+        faceOnDocumentStatusEnumInt: data.faceOnDocumentStatusEnumInt,
+        fullIDStatusEnumInt: data.fullIDStatusEnumInt,
+        idScanAgeEstimateGroupEnumInt: data.idScanAgeEstimateGroupEnumInt,
+        idScanAgeEstimateGroupV2EnumInt: data.idScanAgeEstimateGroupV2EnumInt,
+        idScanAgeV2GroupEnumInt: data.idScanAgeV2GroupEnumInt,
+        faceMapAgeEstimateGroupV2: data.faceMapAgeEstimateGroupV2,
+        idScanSessionId: data.idScanSessionId,
+        isCompletelyDone: data.isCompletelyDone,
+        isIDScanIncomplete: data.isIDScanIncomplete,
+        isReadyForUserConfirmation: data.isReadyForUserConfirmation,
+        mrzStatusEnumInt: data.mrzStatusEnumInt,
+        nfcAuthenticationStatusEnumInt: data.nfcAuthenticationStatusEnumInt,
+        nfcStatusEnumInt: data.nfcStatusEnumInt,
+        ocrResults: data.ocrResults,
+        photoIDFaceCrop: data.photoIDFaceCrop,
+        photoIDBackCrop: data.photoIDBackCrop,
+        photoIDFrontCrop: data.photoIDFrontCrop,
+        photoIDNextStepEnumInt: data.photoIDNextStepEnumInt,
+        photoIDPrimarySignatureCrop: data.photoIDPrimarySignatureCrop,
+        photoIDSecondarySignatureCrop: data.photoIDSecondarySignatureCrop,
+        photoIDTamperingEvidenceBackImage:
+          data.photoIDTamperingEvidenceBackImage,
+        photoIDTamperingEvidenceFrontImage:
+          data.photoIDTamperingEvidenceFrontImage,
+        scanResultBlob: data.scanResultBlob,
+        success: data.success,
+        textOnDocumentStatusEnumInt: data.textOnDocumentStatusEnumInt,
+        unexpectedMediaEncounteredAtLeastOnce:
+          data.unexpectedMediaEncounteredAtLeastOnce,
+        wasProcessed: data.wasProcessed,
+        watermarkAndHologramStatusEnumInt:
+          data.watermarkAndHologramStatusEnumInt,
+      };
+
       const { verificationId } = request.params as { verificationId: string };
 
-      await this.identityVerificationService.updateLivenessDataVerification({
-        verificationId,
-        facetecData: JSON.stringify(data),
-      });
+      await this.identityVerificationService.updatePhotoIdMatchDataVerification(
+        {
+          verificationId,
+          facetecData: JSON.stringify({photoIdMatch: photoIdMatchData}),
+        }
+      );
       console.log("Data saved");
       return reply.status(201).send(data);
     } catch (err: any) {
@@ -214,64 +290,62 @@ class IdentityVerificationController {
       const data = response.data;
 
       const idscanOnly: IDScanOnly = {
-          didCompleteIDScanWithUnexpectedMedia:
-            data.didCompleteIDScanWithUnexpectedMedia,
-          didCompleteIDScanWithoutMatchingOCRTemplate:
-            data.didCompleteIDScanWithoutMatchingOCRTemplate,
-          didMatchIDScanToOCRTemplate: data.didMatchIDScanToOCRTemplate,
-          digitalIDSpoofStatusEnumInt: data.digitalIDSpoofStatusEnumInt,
-          externalDatabaseRefID: data.externalDatabaseRefID,
-          documentData: data.documentData,
-          scannedIDPhotoFaceFoundWithMinimumQuality:
-            data.scannedIDPhotoFaceFoundWithMinimumQuality,
-          extractedNFCImage: data.extractedNFCImage,
-          extractedTextBase64JSON: data.extractedTextBase64JSON,
-          faceOnDocumentStatusEnumInt: data.faceOnDocumentStatusEnumInt,
-          fullIDStatusEnumInt: data.fullIDStatusEnumInt,
-          idScanAgeEstimateGroupEnumInt: data.idScanAgeEstimateGroupEnumInt,
-          idScanAgeEstimateGroupV2EnumInt: data.idScanAgeEstimateGroupV2EnumInt,
-          idScanAgeV2GroupEnumInt: data.idScanAgeV2GroupEnumInt,
-          idScanSecurityChecks: {
-            frontAuditTrailVerificationCheckSucceeded:
-              data.idScanSecurityChecks
-                .frontAuditTrailVerificationCheckSucceeded,
-            replayCheckSucceeded:
-              data.idScanSecurityChecks.replayCheckSucceeded,
-            sessionTokenCheckSucceeded:
-              data.idScanSecurityChecks.replayCheckSucceeded,
-          },
-          isCompletelyDone: data.isCompletelyDone,
-          isIDScanIncomplete: data.isIDScanIncomplete,
-          isReadyForUserConfirmation: data.isReadyForUserConfirmation,
-          mrzStatusEnumInt: data.mrzStatusEnumInt,
-          nfcAuthenticationStatusEnumInt: data.nfcAuthenticationStatusEnumInt,
-          nfcStatusEnumInt: data.nfcStatusEnumInt,
-          ocrResults: data.ocrResults,
-          photoIDFaceCrop: data.photoIDFaceCrop,
-          photoIDBackCrop: data.photoIDBackCrop,
-          photoIDFrontCrop: data.photoIDFrontCrop,
-          photoIDNextStepEnumInt: data.photoIDNextStepEnumInt,
-          photoIDPrimarySignatureCrop: data.photoIDPrimarySignatureCrop,
-          photoIDSecondarySignatureCrop: data.photoIDSecondarySignatureCrop,
-          photoIDTamperingEvidenceBackImage:
-            data.photoIDTamperingEvidenceBackImage,
-          photoIDTamperingEvidenceFrontImage:
-            data.photoIDTamperingEvidenceFrontImage,
-          scanResultBlob: data.scanResultBlob,
-          success: data.success,
-          textOnDocumentStatusEnumInt: data.textOnDocumentStatusEnumInt,
-          unexpectedMediaEncounteredAtLeastOnce:
-            data.unexpectedMediaEncounteredAtLeastOnce,
-          wasProcessed: data.wasProcessed,
-          watermarkAndHologramStatusEnumInt:
-            data.watermarkAndHologramStatusEnumInt,
+        didCompleteIDScanWithUnexpectedMedia:
+          data.didCompleteIDScanWithUnexpectedMedia,
+        didCompleteIDScanWithoutMatchingOCRTemplate:
+          data.didCompleteIDScanWithoutMatchingOCRTemplate,
+        didMatchIDScanToOCRTemplate: data.didMatchIDScanToOCRTemplate,
+        digitalIDSpoofStatusEnumInt: data.digitalIDSpoofStatusEnumInt,
+        externalDatabaseRefID: data.externalDatabaseRefID,
+        documentData: data.documentData,
+        scannedIDPhotoFaceFoundWithMinimumQuality:
+          data.scannedIDPhotoFaceFoundWithMinimumQuality,
+        extractedNFCImage: data.extractedNFCImage,
+        extractedTextBase64JSON: data.extractedTextBase64JSON,
+        faceOnDocumentStatusEnumInt: data.faceOnDocumentStatusEnumInt,
+        fullIDStatusEnumInt: data.fullIDStatusEnumInt,
+        idScanAgeEstimateGroupEnumInt: data.idScanAgeEstimateGroupEnumInt,
+        idScanAgeEstimateGroupV2EnumInt: data.idScanAgeEstimateGroupV2EnumInt,
+        idScanAgeV2GroupEnumInt: data.idScanAgeV2GroupEnumInt,
+        idScanSecurityChecks: {
+          frontAuditTrailVerificationCheckSucceeded:
+            data.idScanSecurityChecks.frontAuditTrailVerificationCheckSucceeded,
+          replayCheckSucceeded: data.idScanSecurityChecks.replayCheckSucceeded,
+          sessionTokenCheckSucceeded:
+            data.idScanSecurityChecks.replayCheckSucceeded,
+        },
+        isCompletelyDone: data.isCompletelyDone,
+        isIDScanIncomplete: data.isIDScanIncomplete,
+        isReadyForUserConfirmation: data.isReadyForUserConfirmation,
+        mrzStatusEnumInt: data.mrzStatusEnumInt,
+        nfcAuthenticationStatusEnumInt: data.nfcAuthenticationStatusEnumInt,
+        nfcStatusEnumInt: data.nfcStatusEnumInt,
+        ocrResults: data.ocrResults,
+        photoIDFaceCrop: data.photoIDFaceCrop,
+        photoIDBackCrop: data.photoIDBackCrop,
+        photoIDFrontCrop: data.photoIDFrontCrop,
+        photoIDNextStepEnumInt: data.photoIDNextStepEnumInt,
+        photoIDPrimarySignatureCrop: data.photoIDPrimarySignatureCrop,
+        photoIDSecondarySignatureCrop: data.photoIDSecondarySignatureCrop,
+        photoIDTamperingEvidenceBackImage:
+          data.photoIDTamperingEvidenceBackImage,
+        photoIDTamperingEvidenceFrontImage:
+          data.photoIDTamperingEvidenceFrontImage,
+        scanResultBlob: data.scanResultBlob,
+        success: data.success,
+        textOnDocumentStatusEnumInt: data.textOnDocumentStatusEnumInt,
+        unexpectedMediaEncounteredAtLeastOnce:
+          data.unexpectedMediaEncounteredAtLeastOnce,
+        wasProcessed: data.wasProcessed,
+        watermarkAndHologramStatusEnumInt:
+          data.watermarkAndHologramStatusEnumInt,
       };
 
       const { verificationId } = request.params as { verificationId: string };
 
       await this.identityVerificationService.updateIDScanDataVerification({
         verificationId,
-        facetecData: JSON.stringify(idscanOnly),
+        facetecData: JSON.stringify({idscanOnly}),
       });
 
       return reply.status(201).send(data);

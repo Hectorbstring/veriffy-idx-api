@@ -114,23 +114,14 @@ class WorkflowService {
 
   async findById(workflowId: string) {
     const workflow = await prisma.workflow.findUnique({
-      where: { id: workflowId },
+      where: { id: workflowId }
+      ,
       include: {
         verification: {
           include: {
-            comment: true,
-            auditTrail: true,
-            notification: true,
-            credit_score: true,
-            ai_recommendation_assistant: true,
-            deceased_api: true,
-            address_lookup: true,
-            digital_signature_certificate: true,
-            government_database: true,
-            watchlist: true,
-            identity_verification: true,
-          },
-        },
+            
+          }
+        }
       },
     });
 
@@ -144,7 +135,7 @@ class WorkflowService {
     const transformedVerifications = workflow.verification.map(
       (verification) => ({
         verificationId: verification.verificationId,
-        workflowId: verification.workflowId,
+        /*workflowId: verification.workflowId,
         thirdPartyReference: verification.thirdPartyReference,
         isComplete: verification.isComplete,
         hasError: verification.hasError,
@@ -164,7 +155,7 @@ class WorkflowService {
           government_database: verification.government_database,
           watchlist: verification.watchlist,
           identity_verification: verification.identity_verification,
-        },
+        },*/
       })
     );
 

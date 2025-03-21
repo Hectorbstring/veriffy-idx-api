@@ -3,15 +3,20 @@ import { routes } from "./routes/index";
 import cors from "@fastify/cors";
 import path from "path";
 import fs from "fs/promises";
+import fastifyWebSockets from "@fastify/websocket";
+import { VerificationResults} from "./modules/verification/websocket/verification-results";
+import { verificationResults } from "./modules/verification/websocket/verification-pub-sub";
 
 const app = fastify({
   bodyLimit: 10485760,
   trustProxy: true,
-  logger: true
+  logger: true,
 });
 
 const start = async () => {
   await app.register(routes, { prefix: "/api/v1" });
+  await app.register(fastifyWebSockets);
+  await app.register(VerificationResults)
 
   const openApiSpecPath = path.join("./openapi.json");
   const openApiSpec = JSON.parse(await fs.readFile(openApiSpecPath, "utf-8"));
@@ -19,25 +24,13 @@ const start = async () => {
   await app.register(import("@fastify/swagger"), {
     mode: "static",
     specification: {
-      document: openApiSpec, // Use the OpenAPI JSON specification
+      document: openApiSpec,
     },
   });
-  
-  await app.register(import('@fastify/swagger-ui'), {
-    routePrefix: '/api/v1/api-docs',
-    uiConfig: {
-      docExpansion: 'full',
-      deepLinking: false
-    },
-    uiHooks: {
-      onRequest: function (request, reply, next) { next() },
-      preHandler: function (request, reply, next) { next() }
-    },
-    staticCSP: true,
-    transformStaticCSP: (header) => header,
-    transformSpecification: (swaggerObject, request, reply) => { return swaggerObject },
-    transformSpecificationClone: true
-  })
+
+  await app.register(import("@fastify/swagger-ui"), {
+    routePrefix: "/docs",
+  });
 
   await app.register(cors, {
     origin: true,
@@ -47,6 +40,7 @@ const start = async () => {
   });
 
   app.get("/", async (request: FastifyRequest, reply: FastifyReply) => {
+    console.log("ffajsbuifa")
     return reply.status(200).send({ message: "Hello to Verify IDX API" });
   });
 
@@ -55,8 +49,6 @@ const start = async () => {
     console.log("X-Forwarded-For:", forwardedFor);
     return { clientIp: request.ip };
   });
-
-
 
   try {
     await app.listen({
