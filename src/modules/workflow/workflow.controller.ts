@@ -1,7 +1,6 @@
 import { FastifyRequest, FastifyReply } from "fastify";
 import { WorkflowService } from "./workflow.service";
 import { workflowSchema } from "./workflow.schema";
-import { ZodError } from "zod";
 
 class WorkflowController {
   constructor(private readonly workflowService: WorkflowService) {}

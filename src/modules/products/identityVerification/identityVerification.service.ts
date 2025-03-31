@@ -1,3 +1,4 @@
+import { access } from "fs";
 import prismaClient from "../../../database";
 import { VerificationService } from "../../verification/verification.service";
 import { WorkflowService } from "../../workflow/workflow.service";
@@ -8,8 +9,14 @@ import {
   Liveness,
   PhotoIDMatch,
 } from "./identityVerification.interface";
+import { Status } from "../../metrics";
 
 class IdentityVerificationService {
+  constructor(
+    private readonly workflowService: WorkflowService,
+    // private readonly verificationService: VerificationService
+  ) {}
+
   async updateLivenessDataVerification({
     verificationId,
     facetecData,
@@ -33,8 +40,7 @@ class IdentityVerificationService {
 
     console.log("After Update:", currentResults);
 
-    const progressPercentage: number = await this.calculateProgress();
-
+    
     const newIdentityVerification = await prismaClient.verification.update({
       where: { verificationId },
       data: {
@@ -44,12 +50,18 @@ class IdentityVerificationService {
             results: [currentResults],
             startedAt: new Date(),
             retryCount: { increment: 1 },
-            progress: progressPercentage,
           },
         },
       },
     });
+    
+    console.log(" access")
+    const progressPercentage: number = await this.calculateProgress(
+      verificationId
+    );
 
+    console.log("got out")
+    // new VerificationService(this.workflowService).updateVerification(verificationId);
     return newIdentityVerification;
   }
 
@@ -76,7 +88,9 @@ class IdentityVerificationService {
 
     console.log("After Update:", currentResults);
 
-    const progressPercentage: number = await this.calculateProgress();
+    const progressPercentage: number = await this.calculateProgress(
+      verificationId
+    );
 
     const newIdentityVerification = await prismaClient.verification.update({
       where: { verificationId },
@@ -87,7 +101,6 @@ class IdentityVerificationService {
             results: [currentResults],
             startedAt: new Date(),
             retryCount: { increment: 1 },
-            progress: progressPercentage,
           },
         },
       },
@@ -100,7 +113,6 @@ class IdentityVerificationService {
     verificationId,
     facetecData,
   }: IdentityVerificationProps) {
-
     const photoIdMatchData: PhotoIDMatch = JSON.parse(facetecData).photoIdMatch;
 
     const verification = await new VerificationService(
@@ -109,9 +121,11 @@ class IdentityVerificationService {
 
     console.log(photoIdMatchData.photoIDNextStepEnumInt);
 
+    // let resultsObject: PhotoIDMatch =
+    // verification.products.identity_verification?.results[0]?.photoIdMatch ?? {};
     let resultsObject: PhotoIDMatch =
-      verification.products.identity_verification?.results[0]?.photoIdMatch ?? {};
-
+      (verification.products.identity_verification?.results[0] as any)
+        ?.photoIdMatch ?? {};
     if (
       photoIdMatchData.photoIDNextStepEnumInt === 0 ||
       photoIdMatchData.photoIDNextStepEnumInt === 2
@@ -129,21 +143,10 @@ class IdentityVerificationService {
       photoIdMatchData.photoIDPrimarySignatureCrop =
         resultsObject.photoIDPrimarySignatureCrop;
     }
-
-    let progress: number =
-      verification.products.identity_verification?.progress ?? 0;
-    let isComplete: boolean = verification.isComplete;
-
-    if (photoIdMatchData.isCompletelyDone) {
-      isComplete = photoIdMatchData.isCompletelyDone;
-
-      if (photoIdMatchData.success) {
-        //  Gotta find a way to calculate progress
-        // progress = this.calculateProgress()
-
-        progress = 100;
-      }
-    }
+    
+    let progress: number;
+      // verification.products.identity_verification?.progress ?? 0;
+    // let isComplete: boolean = verification.isComplete;
 
     let newResult =
       (verification.products.identity_verification?.results?.[0] as Record<
@@ -155,6 +158,7 @@ class IdentityVerificationService {
       ...newResult,
       photoIdMatch: { ...photoIdMatchData },
     };
+
     const newIdentityVerification = await prismaClient.verification.update({
       where: { verificationId },
       data: {
@@ -164,11 +168,22 @@ class IdentityVerificationService {
             results: [newResult],
             startedAt: new Date(),
             retryCount: { increment: 1 },
-            progress: progress,
+            // progress: progress,
           },
         },
       },
     });
+
+    if (photoIdMatchData.isCompletelyDone) {
+      // isComplete = photoIdMatchData.isCompletelyDone;
+
+      if (photoIdMatchData.success) {
+        //  Gotta find a way to calculate progress
+        progress = await this.calculateProgress(verificationId);
+
+        // progress = 100;
+      }
+    }
 
     return newIdentityVerification;
   }
@@ -185,9 +200,11 @@ class IdentityVerificationService {
 
     console.log(idScanData.photoIDNextStepEnumInt);
 
+    // let resultsObject: IDScanOnly =
+    // verification.products.identity_verification?.results[0]?.idscanOnly ?? {};
     let resultsObject: IDScanOnly =
-      verification.products.identity_verification?.results[0]?.idscanOnly ?? {};
-
+      (verification.products.identity_verification?.results[0] as any)
+        ?.idscanOnly ?? {};
     if (
       idScanData.photoIDNextStepEnumInt === 0 ||
       idScanData.photoIDNextStepEnumInt === 2
@@ -206,20 +223,9 @@ class IdentityVerificationService {
         resultsObject.photoIDPrimarySignatureCrop;
     }
 
-    let progress: number =
-      verification.products.identity_verification?.progress ?? 0;
-    let isComplete: boolean = verification.isComplete;
-
-    if (idScanData.isCompletelyDone) {
-      isComplete = idScanData.isCompletelyDone;
-
-      if (idScanData.success) {
-        //  Gotta find a way to calculate progress
-        // progress = this.calculateProgress()
-
-        progress = 100;
-      }
-    }
+    let progress: number;
+      // verification.products.identity_verification?.progress ?? 0;
+    // let isComplete: boolean = verification.isComplete;
 
     let newResult =
       (verification.products.identity_verification?.results?.[0] as Record<
@@ -236,30 +242,103 @@ class IdentityVerificationService {
       where: { verificationId },
       data: {
         attempts: { increment: 1 },
-        isComplete: isComplete,
         identity_verification: {
           update: {
             results: [newResult],
             startedAt: new Date(),
             retryCount: { increment: 1 },
-            progress: progress,
           },
         },
       },
     });
 
+    if (idScanData.isCompletelyDone) {
+      // isComplete = photoIdMatchData.isCompletelyDone;
+
+      if (idScanData.success) {
+        //  Gotta find a way to calculate progress
+        progress = await this.calculateProgress(verificationId);
+
+        // progress = 100;
+      }
+    }
+
     return newIdentityVerification;
   }
 
-  async calculateProgress(): Promise<number> {
+  async calculateProgress(verificationId: string): Promise<number> {
+
+    console.log("got in the calculator")
     // Check how many steps are on the vector
+    const verification = await new VerificationService(
+      this.workflowService
+    ).findById(verificationId);
+
+    const nrOfSteps =
+      verification.products.identity_verification?.steps.length || 0;
+
+    let success = 0;
 
     // Check how many of them have the attribute "success" as "true"
+    let idScanResults: IDScanOnly = (
+      verification.products.identity_verification?.results[0] as any
+    )?.idscanOnly;
+
+    let LivenessResults: Liveness = (
+      verification.products.identity_verification?.results[0] as any
+    )?.liveness;
+
+    let photoIdMatchResults: PhotoIDMatch = (
+      verification.products.identity_verification?.results[0] as any
+    )?.photoIdMatch;
+
+    if (photoIdMatchResults) {
+      if (photoIdMatchResults.success) {
+        success++;
+      }
+    }
+    if (LivenessResults) {
+      if (LivenessResults.success) {
+        success++;
+      }
+    }
+    if (idScanResults) {
+      if (idScanResults.success) {
+        success++;
+      }
+    }
 
     // According to that calculate the percentage
 
-    // Return the percentage
-    return 100;
+    console.log(success);
+    console.log(nrOfSteps);
+
+    const progress: number = (success / nrOfSteps) * 100;
+    let status: Status = Status.Pending;
+
+    // updating isCmoplete if verification is at 100%
+    if(progress == 100){
+      verification.isComplete=true;
+      status = Status.Completed
+    }
+
+    await prismaClient.verification.update({
+      where: { verificationId },
+      data: {
+        isComplete: verification.isComplete,
+        identity_verification: {
+          update: {
+            progress: progress,
+            status: status
+          }
+        }
+      }
+    })
+
+    console.log(`Progress percentage is ${progress}%`)
+
+    return progress;
+    // return 100;
   }
 }
 export { IdentityVerificationService };

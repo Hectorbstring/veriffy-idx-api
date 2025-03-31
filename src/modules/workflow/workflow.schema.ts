@@ -1,6 +1,6 @@
 import * as z from "zod";
 
-/*const RequiredProduct = z.enum([
+const products = z.enum([
   "address_lookup",
   "ai_recommendation_assistant",
   "credit_score",
@@ -9,7 +9,7 @@ import * as z from "zod";
   "governemnt_database",
   "identity_verification",
   "watchlist",
-]);*/
+]);
 
 const renameWorkflowSchema = z.object({
   workflowName: z
@@ -26,7 +26,7 @@ const renameWorkflowSchema = z.object({
 const requiredProductsSchema = z.array(
   z.object({
     order: z.number(),
-    product: z.string(),
+    product: products,
     services: z.array(
       z.object({
         name: z.string(),
@@ -68,7 +68,7 @@ export const workflowSchema = {
   create: createWorkflowSchema,
   rename: renameWorkflowSchema,
   requiredProducts: requiredProductsSchema,
-  // RequiredProduct,
+  products,
 };
 
 export type CreateWorkflowInput = z.infer<typeof createWorkflowSchema>;

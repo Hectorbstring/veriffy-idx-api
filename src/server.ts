@@ -6,6 +6,10 @@ import fs from "fs/promises";
 import fastifyWebSockets from "@fastify/websocket";
 import { VerificationResults} from "./modules/verification/websocket/verification-results";
 import { verificationResults } from "./modules/verification/websocket/verification-pub-sub";
+import { VerificationService } from "./modules/verification/verification.service";
+import { WorkflowController } from "./modules/workflow/workflow.controller";
+import { WorkflowService } from "./modules/workflow/workflow.service";
+import { IdentityVerificationService } from "./modules/products/identityVerification/identityVerification.service";
 
 const app = fastify({
   bodyLimit: 10485760,
@@ -39,9 +43,13 @@ const start = async () => {
     credentials: true,
   });
 
-  app.get("/", async (request: FastifyRequest, reply: FastifyReply) => {
+  app.get("/:id", async (request: FastifyRequest, reply: FastifyReply) => {
     console.log("ffajsbuifa")
-    return reply.status(200).send({ message: "Hello to Verify IDX API" });
+
+    const { id } = request.params as { id: string};
+    
+    return await new IdentityVerificationService(new WorkflowService()).calculateProgress(id)
+    // return reply.status(200).send({ message: "Hello to Verify IDX API" });
   });
 
   app.get("/ip/:test", async (request, reply) => {

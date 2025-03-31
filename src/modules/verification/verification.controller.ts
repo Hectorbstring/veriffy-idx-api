@@ -1,16 +1,18 @@
 import { FastifyReply, FastifyRequest } from "fastify";
-import { verificationSchema } from "./verification.model";
+import { CreateVerificationRequestBody, verificationSchema } from "./verification.model";
 import { VerificationService } from "./verification.service";
 import { WorkflowService } from "../workflow/workflow.service";
+import { workflowResults } from "./websocket/verification-pub-sub";
 
 class VerificationController {
   constructor(private readonly verificationService: VerificationService) {}
 
   async createVerificationHandler(
-    request: FastifyRequest,
+    request: FastifyRequest<{ Body: CreateVerificationRequestBody }>,
     reply: FastifyReply
   ) {
     const body = request.body;
+    const workflowId = body.workflowId;
 
     try {
       if (body === undefined) {
@@ -23,9 +25,22 @@ class VerificationController {
         validatedData
       );
 
+      workflowResults.publishWorkflow(workflowId,{id: workflowId,
+        status: "Verification Created.",
+        details: `A new Verification has been created. \nverificationId: ${verification.verificationId}`,
+        timestamp: new Date()
+      })
+
       return reply.status(201).send(verification);
     } catch (err) {
       const error = err as any;
+
+      workflowResults.publishWorkflow(workflowId,{id: workflowId,
+        status: "Verification Failed.",
+        details: `Failed to create a new Verification.`,
+        timestamp: new Date()
+      })
+
       return reply.status(400).send({ message: error.message });
     }
   }
@@ -38,43 +53,11 @@ class VerificationController {
         verificationId
       );
 
-      // new WorkflowService().findById(verificationId)
-
       return reply.status(200).send(verification);
     } catch (error) {
       return reply.status(400).send({ message: "Verification Was not found!" });
     }
   }
-
-  /*subscribeToVerification(connection: FastifyWebsocketConnection, verificationId: string) {
-    this.verificationService.subscribe(verificationId, connection);
-    
-    connection.socket.on('close', () => {
-      this.verificationService.unsubscribe(verificationId, connection);
-    });
-  }
-
-  subscribe(verificationId: string, connection: FastifyWebsocketConnection) {
-    if (!this.subscribers.has(verificationId)) {
-      this.subscribers.set(verificationId, new Set());
-    }
-    this.subscribers.get(verificationId)?.add(connection);
-  }
-
-  unsubscribe(verificationId: string, connection: SocketStream) {
-    this.subscribers.get(verificationId)?.delete(connection);
-  }
-
-  async notifySubscribers(verificationId: string, data: any) {
-    const connections = this.subscribers.get(verificationId);
-    
-    if (connections) {
-      for (const conn of connections) {
-        conn.socket.send(JSON.stringify(data));
-      }
-    }
-  }*/
-  
 
   //list of verifications with filters
   async getVerificationsHandler(request: FastifyRequest, reply: FastifyReply) {
@@ -84,9 +67,13 @@ class VerificationController {
     };
     const { isComplete } = request.query as { isComplete?: string };
     const { initiatedBy } = request.query as { initiatedBy?: string };
+    const { hasError } = request.query as { hasError?: string };
     const { priority } = request.query as { priority?: string };
     const { dueDate } = request.query as { dueDate?: string };
-    const isCompleteBoolean = isComplete === "true" ? true : isComplete === "false" ? false : undefined;
+    const isCompleteBoolean =
+      isComplete === "true" ? true : isComplete === "false" ? false : undefined;
+    const hasErrorBoolean =
+      hasError === "true" ? true : hasError === "false" ? false : undefined;
 
     if (!workflowId) {
       return reply
@@ -95,14 +82,15 @@ class VerificationController {
     }
 
     const verifications =
-      await this.verificationService.listVerificationsPerWorkflow(
+      await this.verificationService.listVerificationsPerWorkflow({
         workflowId,
         thirdPartyReference,
-        isCompleteBoolean,
+        isComplete: isCompleteBoolean,
         initiatedBy,
+        hasError: hasErrorBoolean,
         priority,
-        dueDate
-      );
+        dueDate,
+      });
 
     if (!verifications || verifications.length === 0) {
       return reply

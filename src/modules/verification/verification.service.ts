@@ -1,6 +1,19 @@
 import { WorkflowService } from "../workflow/workflow.service";
 import prisma from "../../database";
 import { CreateVerificationRequestBody } from "./verification.model";
+import { RequiredProducts, workflowSchema } from "../workflow/workflow.schema";
+import { IdentityVerificationService } from "../products/identityVerification/identityVerification.service";
+import { Message, verificationResults, workflowResults } from "./websocket/verification-pub-sub";
+
+interface VerificationFilterProps {
+  workflowId: string;
+  thirdPartyReference?: string;
+  isComplete?: boolean;
+  hasError?: boolean;
+  initiatedBy?: string;
+  priority?: string;
+  dueDate?: string;
+}
 
 class VerificationService {
   constructor(private readonly workflowService: WorkflowService) {}
@@ -8,6 +21,9 @@ class VerificationService {
   async generateVerification(data: CreateVerificationRequestBody) {
     try {
       const workflow = await this.workflowService.findById(data.workflowId);
+
+      const requiredProducts: RequiredProducts =
+        workflow.requiredProducts as RequiredProducts;
 
       const today = new Date();
       const threeDaysLater = new Date(today);
@@ -22,8 +38,8 @@ class VerificationService {
           errorDetails: "null",
           priority: "High",
           dueDate: threeDaysLater,
-          initiatedBy: "niwnvioewnoi",
-          identity_verification: {
+          initiatedBy: "808mafia",
+          /*identity_verification: {
             create: {
               status: "Pending",
               steps: ["idscanOnly"],
@@ -33,9 +49,37 @@ class VerificationService {
               progress: 0,
               priority: "High",
             },
-          },
+          },*/
         },
       });
+
+      for (const element of requiredProducts) {
+        if (
+          element.product.includes(
+            workflowSchema.products.Enum.identity_verification
+          )
+        ) {
+          let identityVerificationSteps = [];
+
+          for (const service of element.services) {
+            identityVerificationSteps.push(service.name);
+          }
+
+          await prisma.identity_Verification.create({
+            data: {
+              status: "Pending",
+              steps: identityVerificationSteps,
+              results: [],
+              startedAt: new Date(),
+              retryCount: 0,
+              progress: 0,
+              priority: "High",
+              verificationId: newVerification.verificationId,
+            },
+          });
+        }
+      }
+
       return { verificationId: newVerification.verificationId };
     } catch (err) {
       throw new Error("Verification ID could not be generated.");
@@ -76,6 +120,7 @@ class VerificationService {
       comment: verification.comment,
       auditTrail: verification.auditTrail,
       notification: verification.notification,
+      initiatedBy: verification.initiatedBy,
       products: {
         credit_score: verification.credit_score,
         ai_recommendation_assistant: verification.ai_recommendation_assistant,
@@ -90,15 +135,27 @@ class VerificationService {
     };
   }
 
-  async listVerificationsPerWorkflow(
-    workflowId: string,
-    thirdPartyReference?: string,
-    isComplete?: boolean,
-    initiatedBy?: string,
-    priority?: string,
-    dueDate?: string
-  ) {
-    
+  async listVerificationsPerWorkflow({
+    workflowId,
+    thirdPartyReference,
+    isComplete,
+    hasError,
+    initiatedBy,
+    priority,
+    dueDate,
+  }: VerificationFilterProps) {
+    let dueDateFilter = undefined;
+
+    if (dueDate) {
+      const startOfDay = new Date(dueDate);
+      startOfDay.setUTCHours(0, 0, 0, 0);
+
+      const endOfDay = new Date(dueDate);
+      endOfDay.setUTCHours(23, 59, 59, 999);
+
+      dueDateFilter = { gte: startOfDay, lte: endOfDay };
+    }
+
     const verifications = await prisma.verification.findMany({
       where: {
         workflowId,
@@ -106,7 +163,8 @@ class VerificationService {
         isComplete,
         initiatedBy,
         priority,
-        dueDate,
+        hasError,
+        dueDate: dueDateFilter,
       },
       include: {
         comment: true,
@@ -124,6 +182,57 @@ class VerificationService {
     });
 
     return verifications;
+  }
+
+  async updateVerification(verificationId: string) {
+    
+    const verification = await new VerificationService(
+      this.workflowService
+    ).findById(verificationId);
+
+    const workflow = await this.workflowService.findById(
+      verification.workflowId
+    );
+
+    const progress = await new IdentityVerificationService(
+      this.workflowService
+    ).calculateProgress(verificationId);
+
+    let isComplete: boolean = progress == 100;
+
+    let message: Message;
+
+    const updatedVerification = await prisma.verification.update({
+      where: { verificationId },
+      data: {
+        isComplete: isComplete,
+        identity_verification: {
+          update: {
+            progress: progress,
+          },
+        },
+      },
+    });
+
+    if (isComplete) {
+      message = {
+        id: verification.workflowId,
+          status: "Verification Complete.",
+        details: `Verification is complete`,
+        timestamp: new Date(),
+      };
+      verificationResults.publishVerification(verificationId, message);
+
+      workflowResults.publishWorkflow(verification.workflowId, message);
+    }
+
+
+    /*const requiredProducts: RequiredProducts =
+      workflow.requiredProducts as RequiredProducts;*/
+
+    /*for (const element of requiredProducts) {
+      element.product
+    }*/
   }
 }
 
