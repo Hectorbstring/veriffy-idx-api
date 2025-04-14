@@ -18,13 +18,12 @@ import {
   Liveness,
   PhotoIDMatch,
 } from "./identityVerification.interface";
-import { verificationResults } from "../../verification/websocket/verification-pub-sub";
-import { VerificationService } from "../../verification/verification.service";
 import {
   RequiredProducts,
   workflowSchema,
 } from "../../workflow/workflow.schema";
 import { NotFoundException } from "../../error/common/exceptions";
+import { verificationResults } from "../../verification/websocket/verification-pub-sub";
 
 class IdentityVerificationController {
   private identityVerificationService: IdentityVerificationService;
@@ -92,10 +91,6 @@ class IdentityVerificationController {
             }
           );
 
-          /*await new VerificationService(this.workflowService).findById(
-            verificationId
-          );*/
-
           if (liveness.success) {
             details = "Liveness was processed successfully!";
           } else {
@@ -124,21 +119,7 @@ class IdentityVerificationController {
         message: `Workflow ${requestBody.workflowId} is not allowed to use the Identity Verification Product!`,
       });
 
-      // console.log(requiredProducts);
-      // if (
-      // productExists
-      // (
-      //   await this.workflowService.findById(requestBody.workflowId)
-      // ).requiredProducts.includes("identity_verification")
-      // ) {
-      // }
     } catch (err: any) {
-      // const error = err as any;
-      // console.error(error);
-      // return (
-      // reply.status(400).send(error.response?.message) ||
-      // reply.status(400).send(error.data)
-      // );
 
       verificationResults.publishVerification(verificationId, {
         id: verificationId,
@@ -390,82 +371,6 @@ class IdentityVerificationController {
         `Workflow ${requestBody.workflowId} was not found!`
       );
     }
-
-    // Old method
-    /*try {
-      const response: AxiosResponse =
-        await this.photoIDMatchController.matchIDWithThePhoto(request, reply);
-
-      const data = response.data;
-
-      const photoIdMatchData: PhotoIDMatch = {
-        didCompleteIDScanWithoutMatching: data.didCompleteIDScanWithoutMatching,
-        matchLevel: data.matchLevel,
-        matchLevelNFCToFaceMap: data.matchLevelNFCToFaceMap,
-        didCompleteIDScanWithUnexpectedMedia:
-          data.didCompleteIDScanWithUnexpectedMedia,
-        didCompleteIDScanWithoutMatchingOCRTemplate:
-          data.didCompleteIDScanWithoutMatchingOCRTemplate,
-        didMatchIDScanToOCRTemplate: data.didMatchIDScanToOCRTemplate,
-        digitalIDSpoofStatusEnumInt: data.digitalIDSpoofStatusEnumInt,
-        externalDatabaseRefID: data.externalDatabaseRefID,
-        documentData: data.documentData,
-        scannedIDPhotoFaceFoundWithMinimumQuality:
-          data.scannedIDPhotoFaceFoundWithMinimumQuality,
-        extractedNFCImage: data.extractedNFCImage,
-        extractedTextBase64JSON: data.extractedTextBase64JSON,
-        faceOnDocumentStatusEnumInt: data.faceOnDocumentStatusEnumInt,
-        fullIDStatusEnumInt: data.fullIDStatusEnumInt,
-        idScanAgeEstimateGroupEnumInt: data.idScanAgeEstimateGroupEnumInt,
-        idScanAgeEstimateGroupV2EnumInt: data.idScanAgeEstimateGroupV2EnumInt,
-        idScanAgeV2GroupEnumInt: data.idScanAgeV2GroupEnumInt,
-        faceMapAgeEstimateGroupV2: data.faceMapAgeEstimateGroupV2,
-        idScanSessionId: data.idScanSessionId,
-        isCompletelyDone: data.isCompletelyDone,
-        isIDScanIncomplete: data.isIDScanIncomplete,
-        isReadyForUserConfirmation: data.isReadyForUserConfirmation,
-        mrzStatusEnumInt: data.mrzStatusEnumInt,
-        nfcAuthenticationStatusEnumInt: data.nfcAuthenticationStatusEnumInt,
-        nfcStatusEnumInt: data.nfcStatusEnumInt,
-        ocrResults: data.ocrResults,
-        photoIDFaceCrop: data.photoIDFaceCrop,
-        photoIDBackCrop: data.photoIDBackCrop,
-        photoIDFrontCrop: data.photoIDFrontCrop,
-        photoIDNextStepEnumInt: data.photoIDNextStepEnumInt,
-        photoIDPrimarySignatureCrop: data.photoIDPrimarySignatureCrop,
-        photoIDSecondarySignatureCrop: data.photoIDSecondarySignatureCrop,
-        photoIDTamperingEvidenceBackImage:
-          data.photoIDTamperingEvidenceBackImage,
-        photoIDTamperingEvidenceFrontImage:
-          data.photoIDTamperingEvidenceFrontImage,
-        scanResultBlob: data.scanResultBlob,
-        success: data.success,
-        textOnDocumentStatusEnumInt: data.textOnDocumentStatusEnumInt,
-        unexpectedMediaEncounteredAtLeastOnce:
-          data.unexpectedMediaEncounteredAtLeastOnce,
-        wasProcessed: data.wasProcessed,
-        watermarkAndHologramStatusEnumInt:
-          data.watermarkAndHologramStatusEnumInt,
-      };
-
-      const { verificationId } = request.params as { verificationId: string };
-
-      await this.identityVerificationService.updatePhotoIdMatchDataVerification(
-        {
-          verificationId,
-          facetecData: JSON.stringify({ photoIdMatch: photoIdMatchData }),
-        }
-      );
-      console.log("Data saved");
-      return reply.status(201).send(data);
-    } catch (err: any) {
-      const error = err as any;
-      console.error(error);
-      return (
-        reply.status(400).send(error.response?.message) ||
-        reply.status(400).send(error.data)
-      );
-    }*/
   }
 
   async postMatchFaceScans(

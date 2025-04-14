@@ -15,7 +15,7 @@ import { WorkflowService } from "../../workflow/workflow.service";
 
 export async function IdentityVerificationRoutes(fastify: FastifyInstance) {
   const identityVerificationController = new IdentityVerificationController(
-    new IdentityVerificationService(),
+    new IdentityVerificationService(new WorkflowService()),
     new LivenessCheckController(),
     new EnrollmentController(),
     new PhotoIDMatchController(),

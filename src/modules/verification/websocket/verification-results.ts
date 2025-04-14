@@ -1,16 +1,12 @@
 import { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { verificationResults, workflowResults } from "./verification-pub-sub";
 import { WorkflowService } from "../../workflow/workflow.service";
-import { VerificationController } from "../verification.controller";
 import { VerificationService } from "../verification.service";
+import { verificationResults, workflowResults } from "./verification-pub-sub";
 
 export async function VerificationResults(app: FastifyInstance) {
   const workflowService = new WorkflowService()
   const verificationService = new VerificationService(workflowService);
-  const verificationsController = new VerificationController(
-    verificationService
-  );
 
   app.get(
     "/api/v1/verifications/:verificationId/results",

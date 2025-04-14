@@ -183,57 +183,6 @@ class VerificationService {
 
     return verifications;
   }
-
-  async updateVerification(verificationId: string) {
-    
-    const verification = await new VerificationService(
-      this.workflowService
-    ).findById(verificationId);
-
-    const workflow = await this.workflowService.findById(
-      verification.workflowId
-    );
-
-    const progress = await new IdentityVerificationService(
-      this.workflowService
-    ).calculateProgress(verificationId);
-
-    let isComplete: boolean = progress == 100;
-
-    let message: Message;
-
-    const updatedVerification = await prisma.verification.update({
-      where: { verificationId },
-      data: {
-        isComplete: isComplete,
-        identity_verification: {
-          update: {
-            progress: progress,
-          },
-        },
-      },
-    });
-
-    if (isComplete) {
-      message = {
-        id: verification.workflowId,
-          status: "Verification Complete.",
-        details: `Verification is complete`,
-        timestamp: new Date(),
-      };
-      verificationResults.publishVerification(verificationId, message);
-
-      workflowResults.publishWorkflow(verification.workflowId, message);
-    }
-
-
-    /*const requiredProducts: RequiredProducts =
-      workflow.requiredProducts as RequiredProducts;*/
-
-    /*for (const element of requiredProducts) {
-      element.product
-    }*/
-  }
 }
 
 export { VerificationService };
