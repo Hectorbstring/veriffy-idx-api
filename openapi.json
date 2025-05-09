@@ -7,7 +7,7 @@
   },
   "servers": [
     {
-      "url": "https://verify-idx-api-c2aaegctbxavbac8.southafricanorth-01.azurewebsites.net"
+      "url": "https://api.verify-idx.com"
     }
   ],
   "tags": [
@@ -150,6 +150,15 @@
                     "updatedAt": { "type": "string", "format": "date-time" },
                     "clientId": { "type": "string" },
                     "tenantId": { "type": "string" },
+                    "verifications": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "verificationId": { "type": "string" }
+                        }
+                      }
+                    },
                     "requiredProducts": {
                       "type": "string",
                       "enum": [
@@ -178,7 +187,9 @@
                   "clientId": "client123",
                   "tenantId": "tenant456",
                   "requiredProducts": ["identity_verification"],
-                  "verifications": [],
+                  "verifications": [
+                    { "verificationId": "67b87527f585e7d155e81b93" }
+                  ],
                   "tags": ["TestTag"]
                 }
               }
@@ -229,7 +240,9 @@
                   "clientId": "client123",
                   "tenantId": "tenant456",
                   "requiredProducts": ["identity_verification"],
-                  "verifications": [],
+                  "verifications": [
+                    { "verificationId": "67b87527f585e7d155e81b93" }
+                  ],
                   "tags": ["TestTag"]
                 }
               }
@@ -831,57 +844,3 @@
     }
   }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

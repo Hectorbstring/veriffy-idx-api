@@ -4,7 +4,6 @@ import cors from "@fastify/cors";
 import path from "path";
 import fs from "fs/promises";
 import fastifyWebSockets from "@fastify/websocket";
-import fjwt, { FastifyJWT, JWT } from "@fastify/jwt";
 import { VerificationResults } from "./modules/verification/websocket/verification-results";
 import axios from "axios";
 
@@ -26,71 +25,35 @@ const start = async () => {
   await app.register(fastifyWebSockets);
   await app.register(VerificationResults);
 
-  /*app.decorate("authenticate", async function (request: FastifyRequest, reply: FastifyReply) {
-    try {
-      const authHeader = request.headers.authorization;
-      if (!authHeader) throw new Error("No token provided");
-  
-      const token = authHeader.split(" ")[1]; // Extract token from "Bearer <token>"
-      const introspectUrl = `${KEYCLOAK_CONFIG.authServerUrl}/realms/${KEYCLOAK_CONFIG.realm}/protocol/openid-connect/token/introspect`;
-  
-      // Verify token with Keycloak
-      const { data } = await axios.post(introspectUrl, new URLSearchParams({
-        token,
-        client_id: KEYCLOAK_CONFIG.clientId,
-        client_secret: KEYCLOAK_CONFIG.clientSecret,
-      }));
-      
-      console.log( "juidaabofba oau voau ")
-      if (!data.active) throw new Error("Invalid or expired token");
-
-    } catch (error) {
-      reply.code(401).send({ error: "Unauthorized" });
-    }
-  });*/
-  app.register(fjwt, {
-    secret: KEYCLOAK_CONFIG.clientSecret,
-    // secret: "EwA8NovOrHFDi2NcqPfNs9HEXuxawhEp",
-  });
-  /*await app.register(import('fastify-auth0-verify'), {
-    // jwksUrl: '<JWKS url>',
-    audience: true,
-    secret: KEYCLOAK_CONFIG.clientSecret 
-  })*/
-
-  /*app.addHook("preHandler", (req, res, next) => {
-    req.jwt = app.jwt;
-    return next();
-  });*/
-
   app.decorate(
     "authenticate",
     async function (request: FastifyRequest, reply: FastifyReply) {
       try {
-        const authHeader = request.headers.authorization;
+        const apikey = request.headers["x-api-key"];
+        const tenant = request.headers["tenant"];
 
-        if (!authHeader) throw new Error("No token provided");
 
-        const token = authHeader.split(" ")[1]; // Extract token from "Bearer <token>
-        const jwk = await request.jwtDecode();
+        if (!apikey)
+          return reply.code(401).send({ error: "No API key provided" });
+        if (!tenant)
+          return reply.code(401).send({ error: "No tenant provided" });
 
-        const introspectUrl = `${KEYCLOAK_CONFIG.authServerUrl}/realms/${KEYCLOAK_CONFIG.realm}/protocol/openid-connect/token/introspect`;
-  
-      // Verify token with Keycloak
-      const { data } = await axios.post(introspectUrl, new URLSearchParams({
-        token,
-        client_id: KEYCLOAK_CONFIG.clientId,
-        client_secret: KEYCLOAK_CONFIG.clientSecret,
-      }));
+        const verifyToken: string = `http://localhost:3355/api/tenants/${tenant}/apikeys/verify`;
 
-      if(!data.active){
-        console.log(data)
-        reply.code(401).send({ error: "Token expired" });
-      }
-        // const response = await request.jwtVerify()
+        // Verify token with Keycloak
+        const response = await axios.get(verifyToken, {
+          headers: {
+            "X-API-Key": apikey,
+            "Content-Type": "application/json",
+          },
+        });
 
-        // const response = await app.authenticate(request,reply)
-
+        if (response.status === 200) {
+          console.log("Token verified successfully");
+        } else if (response.status === 401) {
+          console.log("Token verification failed");
+          return reply.code(401).send({ error: "Unauthorized" });
+        }
       } catch (error) {
         console.log(error);
         reply.code(401).send({ error: "Unauthorized" });
@@ -103,7 +66,7 @@ const start = async () => {
     "/protected",
     { preHandler: [app.authenticate] },
     async (request, reply) => {
-      return { message: "You have access!", user: request.user };
+      return { message: "You have access!"};
     }
   );
 

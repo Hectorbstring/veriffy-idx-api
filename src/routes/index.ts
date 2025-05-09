@@ -12,7 +12,7 @@ import { VerificationRoutes } from "../modules/verification/verification.route";
 import { ZodError } from "zod";
 import { NotFoundException } from "../modules/error/common/exceptions";
 import fastifyWebSockets from "@fastify/websocket";
-import { VerificationWSRoutes } from "../modules/verification/websocket/ws.verifications.handler";
+// import { VerificationWSRoutes } from "../modules/verification/websocket/ws.verifications.handler";
 import { VerificationResults } from "../modules/verification/websocket/verification-results";
 
 export async function routes(fastify: FastifyInstance) {
