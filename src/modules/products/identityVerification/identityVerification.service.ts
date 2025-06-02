@@ -21,7 +21,7 @@ class IdentityVerificationService {
   }: IdentityVerificationProps) {
     const verification = await new VerificationService(
       new WorkflowService()
-    ).findById(verificationId);
+    ).findByIdOnly({verificationId});
 
     let currentResults =
       (verification.products.identity_verification?.results?.[0] as Record<
@@ -65,7 +65,7 @@ class IdentityVerificationService {
   }: IdentityVerificationProps) {
     const verification = await new VerificationService(
       new WorkflowService()
-    ).findById(verificationId);
+    ).findByIdOnly({verificationId});
 
     let currentResults =
       (verification.products.identity_verification?.results?.[0] as Record<
@@ -107,7 +107,7 @@ class IdentityVerificationService {
 
     const verification = await new VerificationService(
       new WorkflowService()
-    ).findById(verificationId);
+    ).findByIdOnly({verificationId});
 
     console.log(photoIdMatchData.photoIDNextStepEnumInt);
 
@@ -174,7 +174,7 @@ class IdentityVerificationService {
 
     const verification = await new VerificationService(
       new WorkflowService()
-    ).findById(verificationId);
+    ).findByIdOnly({verificationId});
 
     console.log(idScanData.photoIDNextStepEnumInt);
 
@@ -238,7 +238,7 @@ class IdentityVerificationService {
     // Check how many steps are on the vector
     const verification = await new VerificationService(
       this.workflowService
-    ).findById(verificationId);
+    ).findByIdOnly({verificationId});
 
     const nrOfSteps =
       verification.products.identity_verification?.steps.length || 0;

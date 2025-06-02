@@ -64,7 +64,6 @@ const start = async () => {
           request.user = response.data;
 
           console.log("User authenticated:", request.user);
-          console.log("User body:", request.body);
           return;
         } else if (response.status === 401) {
           console.log("Token verification failed");
@@ -88,7 +87,7 @@ const start = async () => {
     }
   );
 
-  const openApiSpecPath = path.join("./openapi.json");
+  const openApiSpecPath = path.join("./verify-idx-openapi.json");
   const openApiSpec = JSON.parse(await fs.readFile(openApiSpecPath, "utf-8"));
 
   await app.register(import("@fastify/swagger"), {
