@@ -3,10 +3,6 @@ import fastify, {
   FastifyReply,
   FastifyRequest,
 } from "fastify";
-import {
-  CreateVerificationRequestBody,
-  verificationSchema,
-} from "./verification.model";
 import { VerificationController } from "./verification.controller";
 import { VerificationService } from "./verification.service";
 import { WorkflowService } from "../workflow/workflow.service";

@@ -1,10 +1,8 @@
 import { FastifyReply, FastifyRequest } from "fastify";
 import {
-  CreateVerificationRequestBody,
   verificationSchema,
 } from "./verification.model";
 import { VerificationService } from "./verification.service";
-import { WorkflowService } from "../workflow/workflow.service";
 import { workflowResults } from "./websocket/verification-pub-sub";
 
 class VerificationController {

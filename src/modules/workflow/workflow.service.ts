@@ -128,7 +128,6 @@ class WorkflowService {
     workflowId: string;
     tenantId: string;
   }) {
-    // to do: verificar se esse workflow pertence ao tenant
 
     const workflow = await prisma.workflow.findUnique({
       where: { id: workflowId, tenantId },
@@ -149,27 +148,6 @@ class WorkflowService {
     const transformedVerifications = workflow.verification.map(
       (verification) => ({
         verificationId: verification.verificationId,
-        /*workflowId: verification.workflowId,
-        thirdPartyReference: verification.thirdPartyReference,
-        isComplete: verification.isComplete,
-        hasError: verification.hasError,
-        errorDetails: verification.errorDetails,
-        priority: verification.priority,
-        dueDate: verification.dueDate,
-        comment: verification.comment,
-        auditTrail: verification.auditTrail,
-        notification: verification.notification,
-        products: {
-          credit_score: verification.credit_score,
-          ai_recommendation_assistant: verification.ai_recommendation_assistant,
-          deceased_api: verification.deceased_api,
-          address_lookup: verification.address_lookup,
-          digital_signature_certificate:
-            verification.digital_signature_certificate,
-          government_database: verification.government_database,
-          watchlist: verification.watchlist,
-          identity_verification: verification.identity_verification,
-        },*/
       })
     );
 
