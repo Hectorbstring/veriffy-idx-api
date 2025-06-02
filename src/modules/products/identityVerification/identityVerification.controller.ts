@@ -57,8 +57,12 @@ class IdentityVerificationController {
 
     try {
       const requiredProducts: RequiredProducts =
-        ((await this.workflowService.findById(requestBody.workflowId))
-          .requiredProducts as RequiredProducts) || [];
+        ((
+          await this.workflowService.findById({
+            workflowId: requestBody.workflowId,
+            tenantId: request.user.tenantId,
+          })
+        ).requiredProducts as RequiredProducts) || [];
 
       for (const element of requiredProducts) {
         let details: string;
@@ -118,9 +122,7 @@ class IdentityVerificationController {
       return reply.status(401).send({
         message: `Workflow ${requestBody.workflowId} is not allowed to use the Identity Verification Product!`,
       });
-
     } catch (err: any) {
-
       verificationResults.publishVerification(verificationId, {
         id: verificationId,
         status: "Liveness Performed",
@@ -145,8 +147,12 @@ class IdentityVerificationController {
 
     try {
       const requiredProducts: RequiredProducts =
-        ((await this.workflowService.findById(requestBody.workflowId))
-          .requiredProducts as RequiredProducts) || [];
+        ((
+          await this.workflowService.findById({
+            workflowId: requestBody.workflowId,
+            tenantId: request.user.tenantId,
+          })
+        ).requiredProducts as RequiredProducts) || [];
 
       for (const element of requiredProducts) {
         let details: string;
@@ -221,7 +227,10 @@ class IdentityVerificationController {
   ) {
     try {
       const { workflowId } = request.params as { workflowId: string };
-      await this.workflowService.findById(workflowId);
+      await this.workflowService.findById({
+        workflowId,
+        tenantId: request.user.tenantId,
+      });
 
       const response: AxiosResponse =
         await this.enrollmentController.getEnrolledUser(request, reply);
@@ -249,8 +258,12 @@ class IdentityVerificationController {
     // New Method
     try {
       const requiredProducts: RequiredProducts =
-        ((await this.workflowService.findById(requestBody.workflowId))
-          .requiredProducts as RequiredProducts) || [];
+        ((
+          await this.workflowService.findById({
+            workflowId: requestBody.workflowId,
+            tenantId: request.user.tenantId,
+          })
+        ).requiredProducts as RequiredProducts) || [];
 
       for (const element of requiredProducts) {
         let details: string;
@@ -412,8 +425,12 @@ class IdentityVerificationController {
     // New structure
     try {
       const requiredProducts: RequiredProducts =
-        ((await this.workflowService.findById(requestBody.workflowId))
-          .requiredProducts as RequiredProducts) || [];
+        ((
+          await this.workflowService.findById({
+            workflowId: requestBody.workflowId,
+            tenantId: request.user.tenantId,
+          })
+        ).requiredProducts as RequiredProducts) || [];
 
       for (const element of requiredProducts) {
         let details: string;

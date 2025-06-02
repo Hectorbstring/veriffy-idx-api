@@ -29,40 +29,84 @@
       "post": {
         "tags": ["Workflow"],
         "summary": "Create Workflow",
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": true,
+            "schema": { "type": "string" },
+            "description": "API key for authentication"
+          },
+          {
+            "name": "tenant",
+            "in": "header",
+            "required": true,
+            "schema": { "type": "string" },
+            "description": "Tenant identifier"
+          }
+        ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
                 "properties": {
                   "workflowName": { "type": "string" },
-                  "clientId": { "type": "string" },
-                  "tenantId": { "type": "string" },
                   "requiredProducts": {
-                    "type": "string",
-                    "enum": [
-                      "address_lookup",
-                      "ai_recommendation_assistant",
-                      "credit_score",
-                      "deceased_api",
-                      "digital_signature",
-                      "governemnt_database",
-                      "identity_verification",
-                      "watchlist"
-                    ],
-                    "description": "The list of required products for the specific workflow"
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "order": { "type": "integer" },
+                        "product": {
+                          "type": "string",
+                          "enum": [
+                            "address_lookup",
+                            "ai_recommendation_assistant",
+                            "credit_score",
+                            "deceased_api",
+                            "digital_signature",
+                            "government_database",
+                            "identity_verification",
+                            "watchlist"
+                          ]
+                        },
+                        "services": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "name": { "type": "string" }
+                            },
+                            "required": ["name"]
+                          }
+                        }
+                      },
+                      "required": ["order", "product", "services"]
+                    },
+                    "description": "List of required products with service details"
                   },
                   "tags": {
                     "type": "array",
+                    "items": { "type": "string" },
                     "description": "An array of strings"
                   }
                 },
+                "required": ["workflowName", "requiredProducts", "tags"],
                 "example": {
-                  "workflowName": "Account Opening",
-                  "clientId": "client123",
-                  "tenantId": "tenant456",
-                  "requiredProducts": ["identity_verification"],
-                  "tags": ["TestTag"]
+                  "workflowName": "Test 1212",
+                  "requiredProducts": [
+                    {
+                      "order": 1,
+                      "product": "identity_verification",
+                      "services": [
+                        { "name": "liveness" },
+                        { "name": "idscanOnly" }
+                      ]
+                    }
+                  ],
+                  "tags": ["test"]
                 }
               }
             }
@@ -70,11 +114,11 @@
         },
         "responses": {
           "201": {
-            "description": "Successful creation!",
+            "description": "Workflow successfully created",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "string",
+                  "type": "object",
                   "properties": {
                     "workflowId": { "type": "string" },
                     "workflowName": { "type": "string" },
@@ -84,35 +128,68 @@
                     "clientId": { "type": "string" },
                     "tenantId": { "type": "string" },
                     "requiredProducts": {
-                      "type": "string",
-                      "enum": [
-                        "address_lookup",
-                        "ai_recommendation_assistant",
-                        "credit_score",
-                        "deceased_api",
-                        "digital_signature",
-                        "governemnt_database",
-                        "identity_verification",
-                        "watchlist"
-                      ]
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "order": { "type": "integer" },
+                          "product": {
+                            "type": "string",
+                            "enum": [
+                              "address_lookup",
+                              "ai_recommendation_assistant",
+                              "credit_score",
+                              "deceased_api",
+                              "digital_signature",
+                              "government_database",
+                              "identity_verification",
+                              "watchlist"
+                            ]
+                          },
+                          "services": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": { "type": "string" }
+                              },
+                              "required": ["name"]
+                            }
+                          }
+                        },
+                        "required": ["order", "product", "services"]
+                      }
+                    },
+                    "verifications": {
+                      "type": "array",
+                      "items": {}
                     },
                     "tags": {
                       "type": "array",
-                      "description": "An array of strings"
+                      "items": { "type": "string" }
                     }
                   }
                 },
                 "example": {
-                  "workflowId": "678e7b604368c29f3ff55f49",
-                  "workflowName": "Test Vitxo",
+                  "workflowId": "683cd7005850da7ee6b1b1a3",
+                  "workflowName": "Test 1212",
                   "apiVersion": "v1",
-                  "createdAt": "2025-01-20T16:35:44.153Z",
-                  "updatedAt": "2025-01-20T16:35:44.153Z",
-                  "clientId": "client123",
-                  "tenantId": "tenant456",
-                  "requiredProducts": ["identity_verification"],
+                  "createdAt": "2025-06-01T22:41:04.418Z",
+                  "updatedAt": "2025-06-01T22:41:04.418Z",
+                  "clientId": "client_2f54e327-93c4-49e5-8962-306063c220ee",
+                  "tenantId": "tenant_8039f9f6-36ff-4792-b762-7fb5b3722974",
+                  "requiredProducts": [
+                    {
+                      "order": 1,
+                      "product": "identity_verification",
+                      "services": [
+                        { "name": "liveness" },
+                        { "name": "idscanOnly" }
+                      ]
+                    }
+                  ],
                   "verifications": [],
-                  "tags": ["TestTag"]
+                  "tags": ["test"]
                 }
               }
             }
@@ -125,6 +202,24 @@
         "tags": ["Workflow"],
         "summary": "Get Workflow",
         "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "API key for authentication"
+          },
+          {
+            "name": "tenant",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Tenant identifier"
+          },
           {
             "name": "id",
             "in": "path",
@@ -160,17 +255,38 @@
                       }
                     },
                     "requiredProducts": {
-                      "type": "string",
-                      "enum": [
-                        "address_lookup",
-                        "ai_recommendation_assistant",
-                        "credit_score",
-                        "deceased_api",
-                        "digital_signature",
-                        "governemnt_database",
-                        "identity_verification",
-                        "watchlist"
-                      ]
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "order": { "type": "integer" },
+                          "product": {
+                            "type": "string",
+                            "enum": [
+                              "address_lookup",
+                              "ai_recommendation_assistant",
+                              "credit_score",
+                              "deceased_api",
+                              "digital_signature",
+                              "government_database",
+                              "identity_verification",
+                              "watchlist"
+                            ]
+                          },
+                          "services": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": { "type": "string" }
+                              },
+                              "required": ["name"]
+                            }
+                          }
+                        },
+                        "required": ["order", "product", "services"]
+                      },
+                      "description": "List of required products with service details"
                     },
                     "tags": {
                       "type": "array",
@@ -186,7 +302,20 @@
                   "updatedAt": "2025-01-20T16:35:44.153Z",
                   "clientId": "client123",
                   "tenantId": "tenant456",
-                  "requiredProducts": ["identity_verification"],
+                  "requiredProducts": [
+                    {
+                      "order": 1,
+                      "product": "identity_verification",
+                      "services": [
+                        {
+                          "name": "liveness"
+                        },
+                        {
+                          "name": "idscanOnly"
+                        }
+                      ]
+                    }
+                  ],
                   "verifications": [
                     { "verificationId": "67b87527f585e7d155e81b93" }
                   ],
@@ -231,6 +360,65 @@
             "description": "Successful response",
             "content": {
               "application/json": {
+                "schema":{
+                  "type": "string",
+                  "properties": {
+                    "workflowId": { "type": "string" },
+                    "workflowName": { "type": "string" },
+                    "apiVersion": { "type": "string" },
+                    "createdAt": { "type": "string", "format": "date-time" },
+                    "updatedAt": { "type": "string", "format": "date-time" },
+                    "clientId": { "type": "string" },
+                    "tenantId": { "type": "string" },
+                    "verifications": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "verificationId": { "type": "string" }
+                        }
+                      }
+                    },
+                    "requiredProducts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "order": { "type": "integer" },
+                          "product": {
+                            "type": "string",
+                            "enum": [
+                              "address_lookup",
+                              "ai_recommendation_assistant",
+                              "credit_score",
+                              "deceased_api",
+                              "digital_signature",
+                              "government_database",
+                              "identity_verification",
+                              "watchlist"
+                            ]
+                          },
+                          "services": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": { "type": "string" }
+                              },
+                              "required": ["name"]
+                            }
+                          }
+                        },
+                        "required": ["order", "product", "services"]
+                      },
+                      "description": "List of required products with service details"
+                    },
+                    "tags": {
+                      "type": "array",
+                      "description": "An array of strings"
+                    }
+                  }
+                },
                 "example": {
                   "workflowId": "678e7b604368c29f3ff55f49",
                   "workflowName": "Test Vitxo New Name",
@@ -238,8 +426,21 @@
                   "createdAt": "2025-01-20T16:35:44.153Z",
                   "updatedAt": "2025-01-20T16:35:44.153Z",
                   "clientId": "client123",
-                  "tenantId": "tenant456",
-                  "requiredProducts": ["identity_verification"],
+                  "tenantId": "tenant456555",
+                  "requiredProducts": [
+                    {
+                      "order": 1,
+                      "product": "identity_verification",
+                      "services": [
+                        {
+                          "name": "liveness"
+                        },
+                        {
+                          "name": "idscanOnly"
+                        }
+                      ]
+                    }
+                  ],
                   "verifications": [
                     { "verificationId": "67b87527f585e7d155e81b93" }
                   ],
@@ -282,6 +483,26 @@
       "post": {
         "tags": ["Verification"],
         "summary": "Generate the verification ID",
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "API key for authentication"
+          },
+          {
+            "name": "tenant",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Tenant identifier"
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -324,6 +545,24 @@
         "tags": ["Verification"],
         "summary": "Get Workflow",
         "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "API key for authentication"
+          },
+          {
+            "name": "tenant",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Tenant identifier"
+          },
           {
             "name": "verificationId",
             "in": "path",
@@ -475,6 +714,24 @@
         },
         "parameters": [
           {
+            "name": "x-api-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "API key for authentication"
+          },
+          {
+            "name": "tenant",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Tenant identifier"
+          },
+          {
             "name": "verificationId",
             "in": "path",
             "schema": {
@@ -517,6 +774,24 @@
         },
         "parameters": [
           {
+            "name": "x-api-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "API key for authentication"
+          },
+          {
+            "name": "tenant",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Tenant identifier"
+          },
+          {
             "name": "verificationId",
             "in": "path",
             "schema": {
@@ -541,6 +816,24 @@
         "tags": ["Identity Verification"],
         "summary": "Get enrolled user",
         "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "API key for authentication"
+          },
+          {
+            "name": "tenant",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Tenant identifier"
+          },
           {
             "name": "verificationId",
             "in": "path",
@@ -593,6 +886,24 @@
         },
         "parameters": [
           {
+            "name": "x-api-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "API key for authentication"
+          },
+          {
+            "name": "tenant",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Tenant identifier"
+          },
+          {
             "name": "workflowId",
             "in": "path",
             "schema": {
@@ -634,6 +945,24 @@
         },
         "parameters": [
           {
+            "name": "x-api-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "API key for authentication"
+          },
+          {
+            "name": "tenant",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Tenant identifier"
+          },
+          {
             "name": "workflowId",
             "in": "path",
             "schema": {
@@ -673,6 +1002,24 @@
           }
         },
         "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "API key for authentication"
+          },
+          {
+            "name": "tenant",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Tenant identifier"
+          },
           {
             "name": "workflowId",
             "in": "path",

@@ -13,13 +13,6 @@ const app = fastify({
   logger: true,
 });
 
-const KEYCLOAK_CONFIG = {
-  realm: "verifyidx",
-  clientId: "api-client",
-  clientSecret: "3CeDOVULyKBRgsiYcXc4D5DAquHFji02",
-  authServerUrl: "http://localhost:8080",
-};
-
 const start = async () => {
   await app.register(routes, { prefix: "/api/v1" });
   await app.register(fastifyWebSockets);
@@ -28,17 +21,28 @@ const start = async () => {
   app.decorate(
     "authenticate",
     async function (request: FastifyRequest, reply: FastifyReply) {
+      const publicPaths = [
+        "/docs/",
+        "/api/v1/swagger.json",
+        "/api/v1/swagger-ui",
+        "/",
+      ];
+      console.log("Request URL:", request.url);
+      if (publicPaths.includes(request.url)) {
+        return;
+      }
+
       try {
         const apikey = request.headers["x-api-key"];
         const tenant = request.headers["tenant"];
-
+        const keycloakMiddleware = process.env.KEYKLOAK_MIDDLEWARE_URL
 
         if (!apikey)
           return reply.code(401).send({ error: "No API key provided" });
         if (!tenant)
           return reply.code(401).send({ error: "No tenant provided" });
 
-        const verifyToken: string = `http://localhost:3355/api/tenants/${tenant}/apikeys/verify`;
+        const verifyToken: string = `${keycloakMiddleware}/api/tenants/${tenant}/apikeys/verify`;
 
         // Verify token with Keycloak
         const response = await axios.get(verifyToken, {
@@ -50,23 +54,37 @@ const start = async () => {
 
         if (response.status === 200) {
           console.log("Token verified successfully");
+
+        // retrieve tenant information
+        const response = await axios.get(`${keycloakMiddleware}/api/tenants/${tenant}`, {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        });
+          request.user = response.data;
+
+          console.log("User authenticated:", request.user);
+          console.log("User body:", request.body);
+          return;
         } else if (response.status === 401) {
           console.log("Token verification failed");
           return reply.code(401).send({ error: "Unauthorized" });
         }
       } catch (error) {
         console.log(error);
-        reply.code(401).send({ error: "Unauthorized" });
+        return reply.code(401).send({ error: "Unauthorized" });
       }
     }
   );
 
-  // Protected route (requires authentication)
+  //Register Authentication for all routes
+  app.addHook("onRequest", app.authenticate);
+
   app.get(
     "/protected",
-    { preHandler: [app.authenticate] },
+    // { preHandler: [app.authenticate] },
     async (request, reply) => {
-      return { message: "You have access!"};
+      return { message: "You have access!" };
     }
   );
 

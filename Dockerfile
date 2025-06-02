@@ -1,22 +1,60 @@
-FROM node:lts-alpine
+# FROM node:lts-alpine
 
-RUN apk add --no-cache libssl3 openssl
+# RUN apk add --no-cache openssl
+
+# WORKDIR /app
+
+# COPY package*.json ./
+
+# RUN npm install
+
+# COPY prisma ./prisma
+
+# COPY . .
+
+# RUN npx prisma generate
+
+# RUN npm run build
+
+# EXPOSE 3333
+
+# CMD ["node", "dist/server.cjs"]
+
+
+### --- Builder Stage --- ###
+FROM node:lts AS builder
+
+RUN apk add --no-cache openssl
 
 WORKDIR /app
 
 COPY package*.json ./
-
 RUN npm install
 
-COPY prisma ./prisma
-
 COPY . .
-
-RUN npm install -g prisma
-RUN npx prisma generate
-
+RUN npm run prisma:generate
 RUN npm run build
+
+### --- Final Runtime Image --- ###
+FROM node:lts
+
+RUN apk add --no-cache openssl
+
+WORKDIR /app
+
+# Copy only package.json and install prod-only deps
+COPY package*.json ./
+RUN npm install --omit=dev
+
+# Copy app artifacts from builder
+COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/openapi.json ./openapi.json
+COPY --from=builder /app/websockets-api.yaml ./websockets-api.yaml
+
+# Copy generated Prisma Client only
+COPY --from=builder /app/node_modules/@prisma ./node_modules/@prisma
+COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
 
 EXPOSE 3333
 
-CMD [ "npm", "start" ]
+CMD ["node", "dist/server.cjs"]

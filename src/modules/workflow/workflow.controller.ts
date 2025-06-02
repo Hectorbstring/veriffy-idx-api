@@ -7,6 +7,10 @@ class WorkflowController {
 
   async createWorkflowHandler(request: FastifyRequest, reply: FastifyReply) {
     const body = request.body;
+    body.clientId = request.user.clientId;
+    body.tenantId = request.user.tenantId;
+
+    console.log("Creating workflow with body:", body);
     if (body === undefined) {
       throw new Error("Input data is required but was not provided.");
     }
@@ -20,16 +24,17 @@ class WorkflowController {
 
   async getWorkflow(request: FastifyRequest, reply: FastifyReply) {
     const { id: id } = request.params as { id: string };
+    const tenantId = request.user.tenantId;
 
-    const workflow = await this.workflowService.findById(id);
+    const workflow = await this.workflowService.findById({
+      workflowId: id,
+      tenantId,
+    });
 
     return reply.send(workflow);
   }
 
-  async renameWorkflow(
-    request: FastifyRequest<{ Body: { workflowName: string } }>,
-    reply: FastifyReply
-  ) {
+  async renameWorkflow(request: FastifyRequest, reply: FastifyReply) {
     const { id: workflowId } = request.params as { id: string };
 
     const body = request.body;
@@ -39,6 +44,7 @@ class WorkflowController {
     await this.workflowService.renameWorklflow({
       workflowName: validatedData.workflowName,
       id: workflowId,
+      tenantId: request.user.tenantId,
     });
 
     return reply.status(204).send();
@@ -46,8 +52,9 @@ class WorkflowController {
 
   async deleteWorkflow(request: FastifyRequest, reply: FastifyReply) {
     const { id } = request.params as { id: string };
+    const tenantId = request.user.tenantId;
 
-    await this.workflowService.deleteById(id);
+    await this.workflowService.deleteById({ id, tenantId });
 
     return reply.status(204).send();
   }

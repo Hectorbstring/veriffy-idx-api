@@ -40,11 +40,11 @@ const createWorkflowSchema = z.object({
 
   clientId: z.string({
     message: "clientId must be a valid UUID",
-  }),
+  }).optional(),
 
   tenantId: z.string({
     message: "tenantId must be a valid UUID",
-  }),
+  }).optional(),
 
   requiredProducts: requiredProductsSchema,
 

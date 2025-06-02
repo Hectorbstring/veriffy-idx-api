@@ -1,5 +1,8 @@
 import { FastifyReply, FastifyRequest } from "fastify";
-import { CreateVerificationRequestBody, verificationSchema } from "./verification.model";
+import {
+  CreateVerificationRequestBody,
+  verificationSchema,
+} from "./verification.model";
 import { VerificationService } from "./verification.service";
 import { WorkflowService } from "../workflow/workflow.service";
 import { workflowResults } from "./websocket/verification-pub-sub";
@@ -8,10 +11,11 @@ class VerificationController {
   constructor(private readonly verificationService: VerificationService) {}
 
   async createVerificationHandler(
-    request: FastifyRequest<{ Body: CreateVerificationRequestBody }>,
+    request: FastifyRequest,
     reply: FastifyReply
   ) {
     const body = request.body;
+    body.tenantId = request.user.tenantId;
     const workflowId = body.workflowId;
 
     try {
@@ -25,33 +29,44 @@ class VerificationController {
         validatedData
       );
 
-      workflowResults.publishWorkflow(workflowId,{id: workflowId,
+      workflowResults.publishWorkflow(workflowId, {
+        id: workflowId,
         status: "Verification Created.",
         details: `A new Verification has been created. \nverificationId: ${verification.verificationId}`,
-        timestamp: new Date()
-      })
+        timestamp: new Date(),
+      });
 
       return reply.status(201).send(verification);
     } catch (err) {
       const error = err as any;
 
-      workflowResults.publishWorkflow(workflowId,{id: workflowId,
+      workflowResults.publishWorkflow(workflowId, {
+        id: workflowId,
         status: "Verification Failed.",
         details: `Failed to create a new Verification.`,
-        timestamp: new Date()
-      })
+        timestamp: new Date(),
+      });
 
       return reply.status(400).send({ message: error.message });
     }
   }
 
-  async getVerificationHandler(request: FastifyRequest, reply: FastifyReply) {
+  async getVerificationHandler(
+    request: FastifyRequest<{
+      Body: {
+        workflowId: string;
+      };
+    }>,
+    reply: FastifyReply
+  ) {
     try {
       const { verificationId } = request.params as { verificationId: string };
 
-      const verification = await this.verificationService.findById(
-        verificationId
-      );
+      const verification = await this.verificationService.findById({
+        verificationId,
+        tenantId: request.user.tenantId,
+        workflowId: request.body.workflowId,
+      });
 
       return reply.status(200).send(verification);
     } catch (error) {

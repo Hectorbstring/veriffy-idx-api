@@ -22,8 +22,9 @@ export async function VerificationResults(app: FastifyInstance) {
       );
 
       try {
-        const verificationData = await verificationService.findById(
-          verificationId
+        const verificationData = await verificationService.findByIdOnly(
+          {verificationId
+          }
         );
 
         verificationResults.subscribeVerification(verificationId, (message) => {
@@ -57,9 +58,10 @@ export async function VerificationResults(app: FastifyInstance) {
       );
 
       try {
-        const workflowData = await workflowService.findById(
-          workflowId
-        );
+        const workflowData = await workflowService.findById({
+          workflowId,
+          tenantId: request.user.tenantId
+        });
 
         workflowResults.subscribeWorkflow(workflowId, (message) => {
           console.log(message);

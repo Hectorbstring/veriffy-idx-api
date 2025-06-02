@@ -3,7 +3,11 @@ import prisma from "../../database";
 import { CreateVerificationRequestBody } from "./verification.model";
 import { RequiredProducts, workflowSchema } from "../workflow/workflow.schema";
 import { IdentityVerificationService } from "../products/identityVerification/identityVerification.service";
-import { Message, verificationResults, workflowResults } from "./websocket/verification-pub-sub";
+import {
+  Message,
+  verificationResults,
+  workflowResults,
+} from "./websocket/verification-pub-sub";
 
 interface VerificationFilterProps {
   workflowId: string;
@@ -20,7 +24,14 @@ class VerificationService {
 
   async generateVerification(data: CreateVerificationRequestBody) {
     try {
-      const workflow = await this.workflowService.findById(data.workflowId);
+      const workflow = await this.workflowService.findById({
+        workflowId: data.workflowId,
+        tenantId: data.tenantId,
+      });
+
+      if (!workflow) {
+        throw new Error("Workflow doesnt exist in your tenant");
+      }
 
       const requiredProducts: RequiredProducts =
         workflow.requiredProducts as RequiredProducts;
@@ -39,17 +50,6 @@ class VerificationService {
           priority: "High",
           dueDate: threeDaysLater,
           initiatedBy: "808mafia",
-          /*identity_verification: {
-            create: {
-              status: "Pending",
-              steps: ["idscanOnly"],
-              results: [],
-              startedAt: new Date(),
-              retryCount: 0,
-              progress: 0,
-              priority: "High",
-            },
-          },*/
         },
       });
 
@@ -86,9 +86,78 @@ class VerificationService {
     }
   }
 
-  async findById(verificationId: string) {
+  async findById({
+    verificationId,
+    workflowId,
+    tenantId,
+  }: {
+    verificationId: string;
+    workflowId: string;
+    tenantId: string;
+  }) {
     const verification = await prisma.verification.findUnique({
-      where: { verificationId },
+      where: {
+        verificationId,
+        workflowId,
+        workflow: {
+          tenantId: tenantId,
+        },
+      },
+      include: {
+        comment: true,
+        auditTrail: true,
+        notification: true,
+        credit_score: true,
+        ai_recommendation_assistant: true,
+        deceased_api: true,
+        address_lookup: true,
+        digital_signature_certificate: true,
+        government_database: true,
+        watchlist: true,
+        identity_verification: true,
+      },
+    });
+
+    if (!verification) {
+      throw new Error(`Verification not found`);
+    }
+
+    return {
+      verificationId: verification.verificationId,
+      workflowId: verification.workflowId,
+      thirdPartyReference: verification.thirdPartyReference,
+      isComplete: verification.isComplete,
+      hasError: verification.hasError,
+      errorDetails: verification.errorDetails,
+      priority: verification.priority,
+      dueDate: verification.dueDate,
+      comment: verification.comment,
+      auditTrail: verification.auditTrail,
+      notification: verification.notification,
+      initiatedBy: verification.initiatedBy,
+      products: {
+        credit_score: verification.credit_score,
+        ai_recommendation_assistant: verification.ai_recommendation_assistant,
+        deceased_api: verification.deceased_api,
+        address_lookup: verification.address_lookup,
+        digital_signature_certificate:
+          verification.digital_signature_certificate,
+        government_database: verification.government_database,
+        watchlist: verification.watchlist,
+        identity_verification: verification.identity_verification,
+      },
+    };
+  }
+
+  async findByIdOnly({
+    verificationId
+  }: {
+    verificationId: string;
+  }) {
+    const verification = await prisma.verification.findUnique({
+      where: {
+        verificationId
+      },
       include: {
         comment: true,
         auditTrail: true,

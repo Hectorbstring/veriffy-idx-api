@@ -20,7 +20,12 @@ export async function VerificationRoutes(fastify: FastifyInstance) {
   fastify.post(
     "/verifications",
     async (
-      request: FastifyRequest<{ Body: CreateVerificationRequestBody }>,
+      request: FastifyRequest<{
+        Body: {
+          workflowId: string;
+          thirdPartyReference: string;
+        };
+      }>,
       reply: FastifyReply
     ) => {
       return verificationsController.createVerificationHandler(request, reply);
@@ -29,7 +34,14 @@ export async function VerificationRoutes(fastify: FastifyInstance) {
 
   fastify.get(
     "/verifications/:verificationId",
-    async (request: FastifyRequest, reply: FastifyReply) => {
+    async (
+      request: FastifyRequest<{
+        Body: {
+          workflowId: string;
+        };
+      }>,
+      reply: FastifyReply
+    ) => {
       return verificationsController.getVerificationHandler(request, reply);
     }
   );

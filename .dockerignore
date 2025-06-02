@@ -1,9 +1,11 @@
 Dockerfile
 docker*.yml
-
+.env
 .git
 .gitignore
 .config
+.gitlab-ci.yml
+*.png
 
 .npm
 .vscode
