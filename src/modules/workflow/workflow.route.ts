@@ -18,7 +18,7 @@ export async function WorkflowRoutes(fastify: FastifyInstance) {
   );
   // fastify.get("/workflows", async (request: FastifyRequest, reply: FastifyReply) => {
   //     return workflowController.listAllWorkflows(reply)
-  // })
+  // }
   fastify.get(
     "/workflows/:id",
     async (request: FastifyRequest, reply: FastifyReply) => {

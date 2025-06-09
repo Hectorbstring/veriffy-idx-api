@@ -59,16 +59,22 @@ class VerificationController {
   ) {
     try {
       const { verificationId } = request.params as { verificationId: string };
-
+      const tenantId = request.headers["tenant"] as string;
+      console.log("This is the verification Id is : " +verificationId + " and tenant Id is: " + request.headers["tenant"]);
+      if (!verificationId) {
+        return reply
+          .status(400)
+          .send({ message: "Missing verificationId parameter." });
+      }
       const verification = await this.verificationService.findById({
         verificationId,
-        tenantId: request.user.tenantId,
-        workflowId: request.body.workflowId,
+        tenantId: tenantId,
+       // workflowId: request.body.workflowId,
       });
 
       return reply.status(200).send(verification);
     } catch (error) {
-      return reply.status(400).send({ message: "Verification Was not found!" });
+      return reply.status(404).send({ message: "Verification Was not found!" });
     }
   }
 

@@ -14,7 +14,7 @@ interface VerificationFilterProps {
   thirdPartyReference?: string;
   isComplete?: boolean;
   hasError?: boolean;
-  initiatedBy?: string;
+  initiatedBy?: string; 
   priority?: string;
   dueDate?: string;
 }
@@ -47,9 +47,9 @@ class VerificationService {
           isComplete: false,
           hasError: false,
           errorDetails: "null",
-          priority: "High",
-          dueDate: threeDaysLater,
-          initiatedBy: "808mafia",
+          priority: "High", // Default priority, can be changed later
+          dueDate: threeDaysLater, // 3 days or user assigned
+          initiatedBy: "808mafia", //TO-DO must be assocaited to user
         },
       });
 
@@ -88,17 +88,17 @@ class VerificationService {
 
   async findById({
     verificationId,
-    workflowId,
+    //workflowId,
     tenantId,
   }: {
     verificationId: string;
-    workflowId: string;
+   // workflowId: string;
     tenantId: string;
   }) {
     const verification = await prisma.verification.findUnique({
       where: {
         verificationId,
-        workflowId,
+        //workflowId,
         workflow: {
           tenantId: tenantId,
         },
@@ -142,7 +142,7 @@ class VerificationService {
         address_lookup: verification.address_lookup,
         digital_signature_certificate:
           verification.digital_signature_certificate,
-        government_database: verification.government_database,
+        government_database: verification.government_database, 
         watchlist: verification.watchlist,
         identity_verification: verification.identity_verification,
       },

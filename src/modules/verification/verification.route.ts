@@ -35,6 +35,9 @@ export async function VerificationRoutes(fastify: FastifyInstance) {
         Body: {
           workflowId: string;
         };
+        Params: {
+          verificationId: string;
+        };
       }>,
       reply: FastifyReply
     ) => {

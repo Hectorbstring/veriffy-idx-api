@@ -24,7 +24,8 @@ class WorkflowController {
 
   async getWorkflow(request: FastifyRequest, reply: FastifyReply) {
     const { id: id } = request.params as { id: string };
-    const tenantId = request.user.tenantId;
+    const tenantId = request.headers["tenant"] as string;
+    ;
 
     const workflow = await this.workflowService.findById({
       workflowId: id,

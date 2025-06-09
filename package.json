@@ -26,7 +26,7 @@
     "@types/ws": "^8.18.0",
     "axios": "^1.7.7",
     "fastify": "^4.28.1",
-    "fastify-keycloak-adapter": "^2.3.3",
+    "fastify-keycloak-adapter": "^3.0.2",
     "fastify-zod": "^1.4.0",
     "jwks-rsa": "^3.2.0",
     "zod": "^3.23.8",

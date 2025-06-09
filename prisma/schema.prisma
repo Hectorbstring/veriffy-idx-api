@@ -29,7 +29,7 @@ model Verification {
     hasError                      Boolean
     errorDetails                  String
     initiatedBy                   String
-    priority                      String                         @default("LoW")
+    priority                      String                         @default("Low")
     attempts                      Int                            @default(0)
     dueDate                       DateTime
     credit_score                  Credit_Score?
@@ -53,7 +53,7 @@ model Comment {
     comment        String
     timestamp      DateTime
     verification   Verification? @relation(fields: [verificationId], references: [verificationId], onDelete: Cascade)
-    verificationId String        @unique @db.ObjectId
+    verificationId String        @db.ObjectId
 }
 
 model AuditTrail {
@@ -64,7 +64,7 @@ model AuditTrail {
     from           String?
     to             String?
     verification   Verification? @relation(fields: [verificationId], references: [verificationId], onDelete: Cascade)
-    verificationId String        @unique @db.ObjectId
+    verificationId String        @db.ObjectId
 }
 
 model Notification {
@@ -73,7 +73,7 @@ model Notification {
     sentAt         DateTime
     message        String
     verification   Verification? @relation(fields: [verificationId], references: [verificationId], onDelete: Cascade)
-    verificationId String        @unique @db.ObjectId
+    verificationId String        @db.ObjectId
 }
 
 model Identity_Verification {

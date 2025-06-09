@@ -4,6 +4,7 @@ import { LivenessCheckController } from "../../integration/facetec/liveness/live
 import { LivenessRequestBody } from "../../integration/facetec/liveness/livenessCheck.models";
 import { EnrollmentController } from "../../integration/facetec/enrollment/enrollment.controller";
 import { EnrollmentRequestBody } from "../../integration/facetec/enrollment/enrollment.models";
+import { VerificationService } from "../../verification/verification.service";
 import {
   IDScanRequestBody,
   MatchFaceScanRequestBody,
@@ -31,19 +32,23 @@ class IdentityVerificationController {
   private enrollmentController: EnrollmentController;
   private photoIDMatchController: PhotoIDMatchController;
   private workflowService: WorkflowService;
+  private verificationService: VerificationService;
+  
 
   constructor(
     identityVerificationService: IdentityVerificationService,
     livenessCheckController: LivenessCheckController,
     enrollmentController: EnrollmentController,
     photoIDMatchController: PhotoIDMatchController,
-    workflowService: WorkflowService
+    workflowService: WorkflowService,
+    verificationService: VerificationService
   ) {
     this.identityVerificationService = identityVerificationService;
     this.livenessCheckController = livenessCheckController;
     this.enrollmentController = enrollmentController;
     this.photoIDMatchController = photoIDMatchController;
     this.workflowService = workflowService;
+    this.verificationService = verificationService;
   }
 
   async checkLiveness(
@@ -54,13 +59,23 @@ class IdentityVerificationController {
     const { verificationId } = request.params as {
       verificationId: string;
     };
+    
+
+    
+    const  tenantId = request.headers["tenant"] as string;
+    var verification: any;
 
     try {
       const requiredProducts: RequiredProducts =
         ((
+          verification = await this.verificationService.findById({
+            verificationId: verificationId,
+            tenantId: tenantId,
+          }),
+           console.log(verification.workflowId),
           await this.workflowService.findById({
-            workflowId: requestBody.workflowId,
-            tenantId: request.user.tenantId,
+            workflowId: verification.workflowId,
+            tenantId: tenantId,
           })
         ).requiredProducts as RequiredProducts) || [];
 
@@ -115,12 +130,12 @@ class IdentityVerificationController {
       verificationResults.publishVerification(verificationId, {
         id: verificationId,
         status: "Liveness Performed",
-        details: `Liveness failed! Workflow ${requestBody.workflowId} is not allowed to use the Identity Verification Product!`,
+        details: `Liveness failed! Workflow ${verification.workflowId} is not allowed to use the Identity Verification Product!`,
         timestamp: new Date(),
       });
 
       return reply.status(401).send({
-        message: `Workflow ${requestBody.workflowId} is not allowed to use the Identity Verification Product!`,
+        message: `Workflow ${verification.workflowId} is not allowed to use the Identity Verification Product!`,
       });
     } catch (err: any) {
       verificationResults.publishVerification(verificationId, {
@@ -132,7 +147,7 @@ class IdentityVerificationController {
 
       throw new NotFoundException(
         HttpStatusCode.NotFound,
-        `Workflow ${requestBody.workflowId} was not found!`
+        `Workflow ${verification.workflowId} was not found!`
       );
     }
   }
@@ -144,13 +159,14 @@ class IdentityVerificationController {
     const requestBody = request.body;
 
     const { verificationId } = request.params as { verificationId: string };
+     const  tenantId = request.headers["tenant"] as string;
 
     try {
       const requiredProducts: RequiredProducts =
         ((
           await this.workflowService.findById({
             workflowId: requestBody.workflowId,
-            tenantId: request.user.tenantId,
+            tenantId: tenantId,
           })
         ).requiredProducts as RequiredProducts) || [];
 
