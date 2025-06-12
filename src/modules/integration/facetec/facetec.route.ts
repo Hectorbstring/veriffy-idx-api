@@ -17,6 +17,7 @@ export async function facetecRoutes(fastify: FastifyInstance) {
     }
   );
 
+  // Get facetec session token
   fastify.get(
     "/session-token",
     async (request: FastifyRequest, reply: FastifyReply) => {

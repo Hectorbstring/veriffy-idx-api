@@ -39,6 +39,7 @@ const start = async () => {
 
         if (!apikey)
           return reply.code(401).send({ error: "No API key provided" });
+    
         if (!tenant)
           return reply.code(401).send({ error: "No tenant provided" });
 
@@ -77,7 +78,15 @@ const start = async () => {
   );
 
   //Register Authentication for all routes
-  app.addHook("onRequest", app.authenticate);
+  app.addHook("onRequest", async (request, reply) => {
+
+    if(request.method === "OPTIONS") {
+      // Handle preflight requests
+      return ;
+    }
+
+    await app.authenticate(request, reply);
+  });
 
   app.get(
     "/protected",
@@ -104,7 +113,13 @@ const start = async () => {
   await app.register(cors, {
     origin: true,
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "X-Device-Key", "X-User-Agent"],
+    allowedHeaders: ["Content-Type",
+    "X-Device-Key",
+    "X-User-Agent",
+    "Authorization",
+    "x-api-key",
+    "Accept"],
+    
     credentials: true,
   });
 
