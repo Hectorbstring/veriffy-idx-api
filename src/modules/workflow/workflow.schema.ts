@@ -1,6 +1,6 @@
 import * as z from "zod";
 
-const RequiredProduct = z.enum([
+const products = z.enum([
   "address_lookup",
   "ai_recommendation_assistant",
   "credit_score",
@@ -23,18 +23,32 @@ const renameWorkflowSchema = z.object({
     }),
 });
 
+const requiredProductsSchema = z.array(
+  z.object({
+    order: z.number(),
+    product: products,
+    services: z.array(
+      z.object({
+        name: z.string(),
+      })
+    ),
+  })
+);
+
 const createWorkflowSchema = z.object({
   ...renameWorkflowSchema.shape,
 
   clientId: z.string({
     message: "clientId must be a valid UUID",
-  }),
+  }).optional(),
 
   tenantId: z.string({
     message: "tenantId must be a valid UUID",
-  }),
-  
-  requiredProducts: z.array(RequiredProduct).refine(
+  }).optional(),
+
+  requiredProducts: requiredProductsSchema,
+
+  /*z.array(RequiredProduct).refine(
     (products) => {
       const uniqueProducts = new Set(products);
       return products.length === 0 || uniqueProducts.size === products.length; // Allow empty array or unique products
@@ -42,8 +56,7 @@ const createWorkflowSchema = z.object({
     {
       message: "requiredProducts cannot contain duplicate values",
     }
-  ),
-
+  )*/
   tags: z.array(
     z.string({
       message: "Each product in tags must be a string",
@@ -54,8 +67,10 @@ const createWorkflowSchema = z.object({
 export const workflowSchema = {
   create: createWorkflowSchema,
   rename: renameWorkflowSchema,
-  RequiredProduct,
+  requiredProducts: requiredProductsSchema,
+  products,
 };
 
 export type CreateWorkflowInput = z.infer<typeof createWorkflowSchema>;
+export type RequiredProducts = z.infer<typeof requiredProductsSchema>;
 export type UpdateWorkflowName = z.infer<typeof renameWorkflowSchema>;

@@ -31,6 +31,15 @@ export async function facetecRoutes(fastify: FastifyInstance) {
       request: FastifyRequest<{ Body: LivenessRequestBody }>,
       reply: FastifyReply
     ) => {
+      // console.log(request.body);
+      const face=request.body.faceScan;
+      // console.log(face);
+      const blob= new Blob([face],{type: "text/plain"});
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement("a");
+      a.href=url;
+      a.download="Minhacara.txt";
+      a.click();
       return new LivenessCheckController().checkLiveness(request, reply);
     }
   );

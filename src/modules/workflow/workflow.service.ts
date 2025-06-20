@@ -6,9 +6,12 @@ import { HttpStatusCode } from "axios";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
 
 class WorkflowService {
-  async renameWorklflow({ id, workflowName }: UpdateWorkflowNameProps) {
-
-    await this.findById(id);
+  async renameWorklflow({
+    id,
+    workflowName,
+    tenantId,
+  }: UpdateWorkflowNameProps) {
+    await this.findById({ workflowId: id, tenantId });
 
     const updatedWorkflow = await prisma.workflow.update({
       where: { id },
@@ -21,6 +24,12 @@ class WorkflowService {
   }
 
   async create(input: CreateWorkflowInput) {
+    if (!input.clientId) {
+      throw new Error("Client ID and Tenant ID are required.");
+    }
+    if (!input.tenantId) {
+      throw new Error("Client ID and Tenant ID are required.");
+    }
 
     const newWorkflow = await prisma.workflow.create({
       include: { verification: true },
@@ -112,24 +121,19 @@ class WorkflowService {
     // return workflows;
   }*/
 
-  async findById(workflowId: string) {
+  async findById({
+    workflowId,
+    tenantId,
+  }: {
+    workflowId: string;
+    tenantId: string;
+  }) {
+
     const workflow = await prisma.workflow.findUnique({
-      where: { id: workflowId },
+      where: { id: workflowId, tenantId },
       include: {
         verification: {
-          include: {
-            comment: true,
-            auditTrail: true,
-            notification: true,
-            credit_score: true,
-            ai_recommendation_assistant: true,
-            deceased_api: true,
-            address_lookup: true,
-            digital_signature_certificate: true,
-            government_database: true,
-            watchlist: true,
-            identity_verification: true,
-          },
+          include: {},
         },
       },
     });
@@ -140,31 +144,10 @@ class WorkflowService {
         `Workflow with ID ${workflowId} was not found!`
       );
     }
-    
+
     const transformedVerifications = workflow.verification.map(
       (verification) => ({
         verificationId: verification.verificationId,
-        workflowId: verification.workflowId,
-        thirdPartyReference: verification.thirdPartyReference,
-        isComplete: verification.isComplete,
-        hasError: verification.hasError,
-        errorDetails: verification.errorDetails,
-        priority: verification.priority,
-        dueDate: verification.dueDate,
-        comment: verification.comment,
-        auditTrail: verification.auditTrail,
-        notification: verification.notification,
-        products: {
-          credit_score: verification.credit_score,
-          ai_recommendation_assistant: verification.ai_recommendation_assistant,
-          deceased_api: verification.deceased_api,
-          address_lookup: verification.address_lookup,
-          digital_signature_certificate:
-            verification.digital_signature_certificate,
-          government_database: verification.government_database,
-          watchlist: verification.watchlist,
-          identity_verification: verification.identity_verification,
-        },
       })
     );
 
@@ -182,16 +165,22 @@ class WorkflowService {
     };
   }
 
-  async deleteById(id: string): Promise<{message: string}>  {
+  async deleteById({
+    id,
+    tenantId,
+  }: {
+    id: string;
+    tenantId: string;
+  }): Promise<{ message: string }> {
     try {
       await prisma.workflow.delete({
         where: {
           id: id,
+          tenantId: tenantId,
         },
       });
       return { message: "Successfully deleted!" };
     } catch (error) {
-
       if (
         error instanceof PrismaClientKnownRequestError &&
         error.code === "P2025"
@@ -202,7 +191,9 @@ class WorkflowService {
         );
       }
 
-      throw new Error("An unexpected error occurred while deleting the workflow.");
+      throw new Error(
+        "An unexpected error occurred while deleting the workflow."
+      );
     }
   }
 }

@@ -12,14 +12,16 @@ import {
   PhotoIDMatchRequestBody,
 } from "../../integration/facetec/PhotoIDMatch/photoIDMatch.models";
 import { WorkflowService } from "../../workflow/workflow.service";
+import { VerificationService } from "../../verification/verification.service";
 
 export async function IdentityVerificationRoutes(fastify: FastifyInstance) {
   const identityVerificationController = new IdentityVerificationController(
-    new IdentityVerificationService(),
+    new IdentityVerificationService(new WorkflowService()),
     new LivenessCheckController(),
     new EnrollmentController(),
     new PhotoIDMatchController(),
-    new WorkflowService()
+    new WorkflowService(),
+    new VerificationService(new WorkflowService())
   );
 
   fastify.get(
@@ -35,6 +37,7 @@ export async function IdentityVerificationRoutes(fastify: FastifyInstance) {
       request: FastifyRequest<{ Body: LivenessRequestBody }>,
       reply: FastifyReply
     ) => {
+      console.log("reading something");
       return identityVerificationController.checkLiveness(request, reply);
     }
   );

@@ -20,7 +20,7 @@ class LivenessCheckController {
         userAgent
       );
       const responseBody: AxiosResponse = await axios.get(
-        `https://api.facetec.com/api/v3.1/biometrics/status`,
+        `${process.env.FACETEC_BASE_URL}/status`,
         {
           headers: {
             "X-Device-Key": request.headers["x-device-key"],

@@ -1,7 +1,10 @@
 {
     "svg.preview.background": "white",
-    "appService.zipIgnorePattern": [
+    "terminal.integrated.fontSize": 30,
+     "appService.zipIgnorePattern": [
         "node_modules{,/**}",
         ".vscode{,/**}"
-    ]
+    ],
+    
 }
+   

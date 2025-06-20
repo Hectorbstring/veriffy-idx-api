@@ -51,6 +51,7 @@ interface WorkflowProps {
 interface UpdateWorkflowNameProps {
   id: string;
   workflowName: string;
+  tenantId: string;
 }
 
 export { WorkflowProps, UpdateWorkflowNameProps };

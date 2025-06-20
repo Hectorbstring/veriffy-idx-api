@@ -2,6 +2,9 @@ import { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import { WorkflowController } from "./workflow.controller";
 import { WorkflowService } from "./workflow.service";
 import { CreateWorkflowInput } from "./workflow.schema";
+import { verifyAuth } from "../../utils/authMiddleware.util"; // ajuste caminho conforme projeto
+import dotenv from 'dotenv';
+dotenv.config();
 
 export async function WorkflowRoutes(fastify: FastifyInstance) {
   const workflowService = new WorkflowService();
@@ -13,18 +16,28 @@ export async function WorkflowRoutes(fastify: FastifyInstance) {
       request: FastifyRequest<{ Body: CreateWorkflowInput }>,
       reply: FastifyReply
     ) => {
-      return workflowController.createWorkflowHandler(request, reply);
+    const isAuthenticated = await verifyAuth(request);
+
+    if (!isAuthenticated) {
+      return reply.status(401).send({ error: "Authentication failed" });
+    }
+      return workflowController.createWorkflowHandler(request, reply, isAuthenticated);
+      
     }
   );
-  // fastify.get("/workflows", async (request: FastifyRequest, reply: FastifyReply) => {
-  //     return workflowController.listAllWorkflows(reply)
-  // })
-  fastify.get(
-    "/workflows/:id",
-    async (request: FastifyRequest, reply: FastifyReply) => {
-      return workflowController.getWorkflow(request, reply);
+
+fastify.get(
+  "/workflows/:id",
+  async (request: FastifyRequest, reply: FastifyReply) => {
+    const isAuthenticated = await verifyAuth(request);
+
+    if (!isAuthenticated) {
+      return reply.status(401).send({ error: "Authentication failed" });
     }
-  );
+
+    return workflowController.getWorkflow(request, reply, isAuthenticated);
+  }
+);
 
   fastify.put(
     "/workflows/:id",
@@ -36,14 +49,24 @@ export async function WorkflowRoutes(fastify: FastifyInstance) {
       }>,
       reply: FastifyReply
     ) => {
-      return workflowController.renameWorkflow(request, reply);
+        const isAuthenticated = await verifyAuth(request);
+
+    if (!isAuthenticated) {
+      return reply.status(401).send({ error: "Authentication failed" });
+    }
+      return workflowController.renameWorkflow(request, reply, isAuthenticated);
     }
   );
 
   fastify.delete(
     "/workflows/:id",
     async (request: FastifyRequest, reply: FastifyReply) => {
-      return workflowController.deleteWorkflow(request, reply);
+        const isAuthenticated = await verifyAuth(request);
+
+    if (!isAuthenticated) {
+      return reply.status(401).send({ error: "Authentication failed" });
+    }
+      return workflowController.deleteWorkflow(request, reply, isAuthenticated);
     }
   );
 }
