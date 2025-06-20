@@ -1,60 +1,80 @@
 import { FastifyRequest, FastifyReply } from "fastify";
 import { WorkflowService } from "./workflow.service";
 import { workflowSchema } from "./workflow.schema";
-import { ZodError } from "zod";
+import { Console } from "console";
 
 class WorkflowController {
   constructor(private readonly workflowService: WorkflowService) {}
 
-  async createWorkflowHandler(request: FastifyRequest, reply: FastifyReply) {
-    const body = request.body;
-    if (body === undefined) {
-      throw new Error("Input data is required but was not provided.");
-    }
-
-    const validatedData = workflowSchema.create.parse(body);
-
-    const workflow = await this.workflowService.create(validatedData);
-
-    return reply.status(201).send(workflow);
+async createWorkflowHandler(request: FastifyRequest, reply: FastifyReply, isAuthenticated: JSON) {
+  const body = {
+    ...isAuthenticated,      // dados do usuário autenticado, incluindo clientID e tenantId
+    ...request.body          // dados do workflow enviados na requisição
+  };
+    if (body.clientID && !body.clientId) {
+    body.clientId = body.clientID;
   }
 
-  async getWorkflow(request: FastifyRequest, reply: FastifyReply) {
-    const { id: id } = request.params as { id: string };
-
-    // try {
-    const workflow = await this.workflowService.findById(id);
-
-    return reply.send(workflow);
-    // } catch (error) {
-    //   reply.status(404).send({ error });
-    // }
+  if (!body.clientID || !body.tenantId) {
+    return reply.status(400).send({ error: "Client ID and Tenant ID are required." });
   }
 
-  async renameWorkflow(
-    request: FastifyRequest<{ Body: { workflowName: string } }>,
-    reply: FastifyReply
-  ) {
-    const { id: workflowId } = request.params as { id: string };
+  console.log("Creating workflow with body:", body);
 
-    const body = request.body;
+  const validatedData = workflowSchema.create.parse(body);
 
-    const validatedData = workflowSchema.rename.parse(body);
+  const workflow = await this.workflowService.create(validatedData);
 
-    await this.workflowService.renameWorklflow({
-      workflowName: validatedData.workflowName,
-      id: workflowId,
-    });
+  return reply.status(201).send(workflow);
+}
 
-    return reply.status(204).send();
+
+ async getWorkflow(request: FastifyRequest, reply: FastifyReply, isAuthenticated: any) {
+  const { id } = request.params as { id: string };
+
+  if (!isAuthenticated?.tenantId) {
+    return reply.status(400).send({ error: "Tenant ID is required." });
   }
 
-  async deleteWorkflow(request: FastifyRequest, reply: FastifyReply) {
-    const { id } = request.params as { id: string };
+  const workflow = await this.workflowService.findById({
+    workflowId: id,
+    tenantId: isAuthenticated.tenantId,
+  });
 
-    await this.workflowService.deleteById(id);
+  return reply.send(workflow);
+}
 
-    return reply.status(204).send();
+
+async renameWorkflow(request: FastifyRequest, reply: FastifyReply, isAuthenticated: any) {
+  const { id: workflowId } = request.params as { id: string };
+
+  if (!isAuthenticated?.tenantId) {
+    return reply.status(400).send({ error: "Tenant ID is required." });
   }
+
+  const validatedData = workflowSchema.rename.parse(request.body);
+
+  const workflow=await this.workflowService.renameWorklflow({
+    workflowName: validatedData.workflowName,
+    id: workflowId,
+    tenantId: isAuthenticated.tenantId,
+  });
+
+  return reply.status(204).send(workflow);
+}
+
+
+  async deleteWorkflow(request: FastifyRequest, reply: FastifyReply, isAuthenticated: any) {
+  const { id } = request.params as { id: string };
+
+  if (!isAuthenticated?.tenantId) {
+    return reply.status(400).send({ error: "Tenant ID is required." });
+  }
+
+  await this.workflowService.deleteById({ id, tenantId: isAuthenticated.tenantId });
+
+  return reply.status(204).send();
+}
+
 }
 export { WorkflowController };

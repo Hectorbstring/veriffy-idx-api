@@ -11,6 +11,8 @@ import { facetecRoutes } from "../modules/integration/facetec/facetec.route";
 import { VerificationRoutes } from "../modules/verification/verification.route";
 import { ZodError } from "zod";
 import { NotFoundException } from "../modules/error/common/exceptions";
+import fastifyWebSockets from "@fastify/websocket";
+import { VerificationResults } from "../modules/verification/websocket/verification-results";
 
 export async function routes(fastify: FastifyInstance) {
   fastify.register(WorkflowRoutes);
@@ -18,6 +20,8 @@ export async function routes(fastify: FastifyInstance) {
   fastify.register(WatchlistRoutes);
   fastify.register(facetecRoutes);
   fastify.register(VerificationRoutes);
+  fastify.register(VerificationResults);
+  fastify.register(fastifyWebSockets);
 
   fastify.setErrorHandler(function (
     error: FastifyError,
@@ -53,7 +57,7 @@ export async function routes(fastify: FastifyInstance) {
       });
 
     }
-    
+   
     return reply.status(500).send({
       status: "error",
       error: "Internal Server Error",

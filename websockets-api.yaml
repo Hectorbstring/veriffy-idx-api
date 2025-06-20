@@ -1,0 +1,55 @@
+asyncapi: '2.6.0'
+info:
+  title: WebSocket Verification Events
+  version: '1.0.0'
+  description: WebSocket messages for verification and workflow result updates.
+
+channels:
+  /api/v1/verifications/{verificationId}/results:
+    description: Verification result updates
+    subscribe:
+      message:
+        name: VerificationResult
+        payload:
+          $ref: '#/components/schemas/VerificationResult'
+
+  /api/v1/workflows/{workflowId}/results:
+    description: Workflow result updates
+    subscribe:
+      message:
+        name: WorkflowResult
+        payload:
+          $ref: '#/components/schemas/WorkflowResult'
+
+components:
+  schemas:
+    VerificationResult:
+      type: object
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+          example: Liveness Performed
+        details:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+
+    WorkflowResult:
+      type: object
+      properties:
+        id:
+          type: string
+          description: The workflowId in UUID format
+          example: 
+        status:
+          type: string
+          description: the description of the 
+          example: Verification Completed.
+        details:
+          type: string
+        timestamp:
+          type: string
+          format: date-time

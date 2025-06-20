@@ -3,12 +3,9 @@ import fastify, {
   FastifyReply,
   FastifyRequest,
 } from "fastify";
-import {
-  CreateVerificationRequestBody,
-  verificationSchema,
-} from "./verification.model";
 import { VerificationController } from "./verification.controller";
 import { VerificationService } from "./verification.service";
+import { verifyAuth } from "../../utils/authMiddleware.util";
 import { WorkflowService } from "../workflow/workflow.service";
 
 export async function VerificationRoutes(fastify: FastifyInstance) {
@@ -20,17 +17,54 @@ export async function VerificationRoutes(fastify: FastifyInstance) {
   fastify.post(
     "/verifications",
     async (
-      request: FastifyRequest<{ Body: CreateVerificationRequestBody }>,
+      request: FastifyRequest<{
+        Body: {
+          workflowId: string;
+          thirdPartyReference: string;
+        };
+      }>,
       reply: FastifyReply
     ) => {
-      return verificationsController.createVerificationHandler(request, reply);
+      const isAuthenticated = await verifyAuth(request);
+      
+          if (!isAuthenticated) {
+            return reply.status(401).send({ error: "Authentication failed" });
+          }
+      return verificationsController.createVerificationHandler(request, reply, isAuthenticated);
     }
   );
 
   fastify.get(
     "/verifications/:verificationId",
+    async (
+      request: FastifyRequest<{
+        Body: {
+          workflowId: string;
+        };
+        Params: {
+          verificationId: string;
+        };
+      }>,
+      reply: FastifyReply
+    ) => {
+      const isAuthenticated = await verifyAuth(request);
+      
+          if (!isAuthenticated) {
+            return reply.status(401).send({ error: "Authentication failed" });
+          }
+      return verificationsController.getVerificationHandler(request, reply, isAuthenticated);
+    }
+  );
+
+  fastify.get(
+    "/verifications",
     async (request: FastifyRequest, reply: FastifyReply) => {
-      return verificationsController.getVerificationHandler(request, reply);
+      const isAuthenticated = await verifyAuth(request);
+      
+          if (!isAuthenticated) {
+            return reply.status(401).send({ error: "Authentication failed" });
+          }
+      return verificationsController.getVerificationsHandler(request, reply, isAuthenticated);
     }
   );
 }

@@ -5,6 +5,7 @@ import { PhotoIDMatchController } from "./PhotoIDMatch/photoIDMatch.controller";
 import { PhotoIDMatchRequestBody } from "./PhotoIDMatch/photoIDMatch.models";
 import { EnrollmentRequestBody } from "./enrollment/enrollment.models";
 import { LivenessRequestBody } from "./liveness/livenessCheck.models";
+import axios, { AxiosResponse } from "axios";
   
 export async function facetecRoutes(fastify: FastifyInstance) {
 
@@ -13,6 +14,36 @@ export async function facetecRoutes(fastify: FastifyInstance) {
     "/facetec-status",
     async (request: FastifyRequest, reply: FastifyReply) => {
       return new LivenessCheckController().checkStatus(request, reply);
+    }
+  );
+
+  // Get facetec session token
+  fastify.get(
+    "/session-token",
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      try {
+        
+        const ipAddress: string = request.ip;
+        const userAgent = request.headers["user-agent"] || "";
+  
+        const response: AxiosResponse = await axios.post(
+          `${process.env.FACETEC_BASE_URL}/session-token`,
+          {
+            headers: {
+              "X-Device-Key": request.headers["x-device-key"],
+              "Content-Type": request.headers["content-type"],
+              "X-User-Agent": request.headers["x-user-agent"],
+              "User-Agent": request.headers["user-agent"],
+              "X-FT-IPAddress": ipAddress.split(":")[0],
+            },
+          }
+        );
+  
+        return response;
+      } catch (error: any) {
+        console.error(error);
+        return error;
+      }
     }
   );
 
