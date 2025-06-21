@@ -49,7 +49,7 @@ RUN npm install --omit=dev
 
 # Copy app artifacts from builder
 COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/openapi.json ./openapi.json
+COPY --from=builder /app/verify-idx-openapi.json ./verify-idx-openapi.json
 COPY --from=builder /app/websockets-api.yaml ./websockets-api.yaml
 
 # Copy generated Prisma Client only
