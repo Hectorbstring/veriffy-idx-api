@@ -1,9 +1,0 @@
-DATABASE_URL="mongodb://localhost:27017/verifyidx"
-FACETEC_BASE_URL="https://api.facetec.com/api/v3.1/biometrics"
-FACETEC_X_DEVICE_KEY="dtjOuSYP3LYx7QdcoD065J83HNErIlN3"
-FACETEX_X_USER_AGENT_HEADER="FaceTecSDK/3.1"
-REFINITIV_API_KEY = "c8270478-c4aa-4ce6-bf41-f469d1d1e593"
-REFINITIV_API_SECRET = "GCsEnQJSr4Pf4TQTzx0LfhnvzVqTQgnONeRgREdEEwa6V6C+Y//B22zAu4wSqhIggkHsoslnIT2U5klR8IUwOA=="
-REFINITIV_BASE_URL = "https://api-worldcheck.refinitiv.com/v2"
-REFINITIV_GROUPID = "5jb878ha56a61j5kaz76divm2"
-KEYKLOAK_MIDDLEWARE_URL= http://localhost:3355

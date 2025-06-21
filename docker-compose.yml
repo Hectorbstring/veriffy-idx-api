@@ -1,4 +1,4 @@
-version: '3.7'
+version: '3.8'
 services:
   mongodb_container:
     image: prismagraphql/mongo-single-replica:4.4.3-bionic
@@ -8,3 +8,9 @@ services:
       INIT_WAIT_SEC: 3
     ports:
       - 27017:27017
+
+networks:
+  my-shared-net:
+    external: true
+    name: my-shared-net
+# Ensure the external network 'my-shared-net' exists before running this compose file.  

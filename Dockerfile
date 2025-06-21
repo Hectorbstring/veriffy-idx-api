@@ -22,7 +22,8 @@
 
 
 ### --- Builder Stage --- ###
-FROM node:lts AS builder
+FROM node:22-alpine AS builder
+# Install necessary packages
 
 RUN apk add --no-cache openssl
 
@@ -36,7 +37,7 @@ RUN npm run prisma:generate
 RUN npm run build
 
 ### --- Final Runtime Image --- ###
-FROM node:lts
+FROM node:22-alpine
 
 RUN apk add --no-cache openssl
 

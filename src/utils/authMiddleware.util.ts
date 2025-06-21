@@ -6,8 +6,10 @@ import { ErrorMessages } from "zod-to-json-schema";
 
 export async function verifyAuth(request: FastifyRequest): Promise<boolean> {
   const authHeader = request.headers["authorization"];
-  const apiKey = request.headers["apikey"];
-  const tenantId = request.headers["tenantid"];
+
+
+  const apiKey = request.headers["x-api-key"] || request.headers["apikey"];
+  const tenantId = request.headers["tenant"] || request.headers["tenantid"];
 
   // Check mutual exclusivity
   const usingJwt = !!authHeader;

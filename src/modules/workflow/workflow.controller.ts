@@ -15,7 +15,7 @@ async createWorkflowHandler(request: FastifyRequest, reply: FastifyReply, isAuth
     body.clientId = body.clientID;
   }
 
-  if (!body.clientID || !body.tenantId) {
+  if (!body.clientId || !body.tenantId) {
     return reply.status(400).send({ error: "Client ID and Tenant ID are required." });
   }
 
@@ -33,7 +33,7 @@ async createWorkflowHandler(request: FastifyRequest, reply: FastifyReply, isAuth
   const { id } = request.params as { id: string };
 
   if (!isAuthenticated?.tenantId) {
-    return reply.status(400).send({ error: "Tenant ID is required." });
+    return reply.status(400).send({ error: "TenantId is required." });
   }
 
   const workflow = await this.workflowService.findById({
@@ -49,7 +49,7 @@ async renameWorkflow(request: FastifyRequest, reply: FastifyReply, isAuthenticat
   const { id: workflowId } = request.params as { id: string };
 
   if (!isAuthenticated?.tenantId) {
-    return reply.status(400).send({ error: "Tenant ID is required." });
+    return reply.status(400).send({ error: "TenantId is required." });
   }
 
   const validatedData = workflowSchema.rename.parse(request.body);
