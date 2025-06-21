@@ -6,7 +6,8 @@ docker*.yml
 .config
 .gitlab-ci.yml
 *.png
-
+.env.local
+.env.production
 .npm
 .vscode
 node_modules

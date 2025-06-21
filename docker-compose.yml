@@ -1,16 +1,32 @@
 version: '3.8'
+
 services:
-  mongodb_container:
+  verify-idx-api:
+    container_name: verify-idx-api
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3333:3333"
+    env_file:
+      - .env.local
+    depends_on:
+      - mongodb
+    networks:
+      - my-shared-net
+
+  mongodb:
+    container_name: mongodb
     image: prismagraphql/mongo-single-replica:4.4.3-bionic
     environment:
       MONGO_INITDB_ROOT_USERNAME: root
       MONGO_INITDB_ROOT_PASSWORD: 13luestrin6
       INIT_WAIT_SEC: 3
     ports:
-      - 27017:27017
+      - "27017:27017"
+    networks:
+      - my-shared-net
 
 networks:
   my-shared-net:
     external: true
-    name: my-shared-net
-# Ensure the external network 'my-shared-net' exists before running this compose file.  
