@@ -3,6 +3,7 @@ import { routes } from "./routes/index";
 import cors from "@fastify/cors";
 import path from "path";
 import fs from "fs/promises";
+import { verifyAuth } from "./utils/authMiddleware.util";
 
 const app = fastify({
   bodyLimit: 10485760,
@@ -48,7 +49,34 @@ const start = async () => {
 
   // Basic health check
   app.get("/", async () => ({ message: "Verify IDX API" }));
+  
 
+  // Verify API keys
+
+  app.post(`/api/${process.env.API_VERSION}/apikeys/validate`, async (request, reply) => {
+      
+    const apikey = request.headers["x-api-key"] || request.headers["apikey"];
+    const tenantId = request.headers["tenant"] || request.headers["tenantid"]; 
+    
+    // Check if both API key and tenant ID are provided
+    if (!apikey || !tenantId) {
+      return reply.status(400).send({ error: "API key and Tenant ID are required." });
+    }
+
+     await verifyAuth(request).then(isAuthenticated => {
+      if (!isAuthenticated) {
+        return reply.status(401).send({ message:"false" });
+      }
+      return reply.status(200).send({ message: "true" });
+
+    }).catch(err => {
+    
+      console.error("Authentication error:", err);
+      return reply.status(500).send({ error: "An error occured while validating the apikey" });
+    });
+  });
+
+  app.get("/health", async () => ({ status: "ok" }));
   // Start server
   try {
     await app.listen({

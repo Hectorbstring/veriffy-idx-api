@@ -33,7 +33,7 @@ export async function verifyAuth(request: FastifyRequest): Promise<boolean> {
         },
       }
     );
-    console.log(response.data);
+    
     return response.status === 200 && response.data;
   } catch (error) {
     console.error("Middleware auth failed:", (error as FastifyError).message || error);
