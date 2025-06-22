@@ -6,6 +6,15 @@ import { HttpStatusCode } from "axios";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
 
 class WorkflowService {
+
+  async findAll({ tenantId }: { tenantId: string }) {
+    return prisma.workflow.findMany({
+      where: { tenantId },
+      include: {
+        verification: true,
+      },
+    });
+  }
   async renameWorklflow({
     id,
     workflowName,

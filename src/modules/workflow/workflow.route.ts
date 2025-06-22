@@ -26,6 +26,19 @@ export async function WorkflowRoutes(fastify: FastifyInstance) {
     }
   );
 
+  fastify.get(
+    "/workflows",
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      const isAuthenticated = await verifyAuth(request);
+  
+      if (!isAuthenticated) {
+        return reply.status(401).send({ error: "Authentication failed" });
+      }
+      return workflowController.getWorkflows(request, reply, isAuthenticated);
+    }
+  );
+
+
 fastify.get(
   "/workflows/:id",
   async (request: FastifyRequest, reply: FastifyReply) => {
