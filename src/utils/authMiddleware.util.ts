@@ -6,6 +6,7 @@ import { ErrorMessages } from "zod-to-json-schema";
 
 export async function verifyAuth(request: FastifyRequest): Promise<boolean> {
   const authHeader = request.headers["authorization"];
+  
 
 
   const apiKey = request.headers["x-api-key"] || request.headers["apikey"];
@@ -23,7 +24,7 @@ export async function verifyAuth(request: FastifyRequest): Promise<boolean> {
   try {
     // Send to middleware for verification
     const response = await axios.post(
-      "http://localhost:3355/verify/auth",
+      `${process.env.MIDDLEWARE_URL}/verify/auth`,
       {},
       {
         headers: {
@@ -35,7 +36,7 @@ export async function verifyAuth(request: FastifyRequest): Promise<boolean> {
     console.log(response.data);
     return response.status === 200 && response.data;
   } catch (error) {
-    console.error("Middleware auth failed:", error.message || error);
+    console.error("Middleware auth failed:", (error as FastifyError).message || error);
     return false;
   }
 }
