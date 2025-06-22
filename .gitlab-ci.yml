@@ -35,16 +35,7 @@ deploy:
     - ssh $SSH_USER@$SSH_HOST "sudo docker load < /home/$SSH_USER/verify-idx-api.tar"
     - ssh $SSH_USER@$SSH_HOST "sudo docker rm verify-idx-api || true"
     # ─── DEBUG: dump the vars ──────────────────────────────────────────────
-    - echo "→ DATABASE_URL=[$DATABASE_URL]"
-    - echo "→ API_VERSION=[$API_VERSION]"
-    - echo "→ PORT=[$PORT]"
-    - echo "→ FACETEC_BASE_URL=[$FACETEC_BASE_URL]"
-    - echo "→ FACETEC_X_DEVICE_KEY=[$FACETEC_X_DEVICE_KEY]"
-    - echo "→ FACETEC_X_USER_AGENT_HEADER=[$FACETEC_X_USER_AGENT_HEADER]"
-    - echo "→ REFINITIV_API_KEY=[$REFINITIV_API_KEY]"
-    - echo "→ REFINITIV_API_SECRET=[$REFINITIV_API_SECRET]"
-    - echo "→ REFINITIV_BASE_URL=[$REFINITIV_BASE_URL]"
-    - echo "→ REFINITIV_GROUPID=[$REFINITIV_GROUPID]"
+    
     - echo "→ KEYCLOAK_MIDDLEWARE_URL=[$KEYCLOAK_MIDDLEWARE_URL]"
 
     # ─── THEN run your container in one line ───────────────────────────────
