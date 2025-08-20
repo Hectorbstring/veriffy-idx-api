@@ -41,7 +41,7 @@ export async function getUsageLogs(filters: FilterParams) {
         if (startDate) where.usedAt.gte = new Date(startDate);
         if (endDate) where.usedAt.lte = new Date(endDate);
     }
-
+    console.log("testing...");
     const skip = (page - 1) * limit;
 
     return prisma.tenantProductUsageLog.findMany({
