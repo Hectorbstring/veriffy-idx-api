@@ -30,7 +30,7 @@ const start = async () => {
       document: openApiSpec,
     },
   });
-
+  console.log("...");
   const swaggerUi = await import("@fastify/swagger-ui");
   await app.register(swaggerUi.default, {
     routePrefix: "/docs",

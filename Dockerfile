@@ -31,10 +31,21 @@ WORKDIR /app
 
 COPY package*.json ./
 RUN npm install
+# Dockerfile
+
+
+
+
+# Certifique-se de que pino-pretty está listado como dependência/dev
+
+
+
+
 
 COPY . .
 RUN npm run prisma:generate
 RUN npm run build
+RUN npm install pino-pretty --save-dev
 
 ### --- Final Runtime Image --- ###
 FROM node:22-alpine
