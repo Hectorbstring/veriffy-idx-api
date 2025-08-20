@@ -3,31 +3,36 @@ import { routes } from "./routes/index";
 import cors from "@fastify/cors";
 import path from "path";
 import fs from "fs/promises";
-import { verifyAuth } from "./utils/authMiddleware.util";
+import { registerErrorHandler } from "./utils/error_handler";
+import cron from "node-cron";
+import { checkPendingNuibs } from "./modules/products/gov_Database/nuibWatcher"; 
 
 const app = fastify({
   bodyLimit: 10485760,
   trustProxy: true,
-  logger: true,
+  logger: { level: 'debug' },
 });
+
+registerErrorHandler(app);
 
 const start = async () => {
   // Pure route registration
-  await app.register(routes, { prefix: "/api/v1" });
+  await app.register(routes, { prefix: `/api/${process.env.API_VERSION}` });
 
   // Swagger documentation
   const openApiSpecPath = path.join("./verify-idx-openapi.json");
   const openApiSpec = JSON.parse(await fs.readFile(openApiSpecPath, "utf-8"));
 
-  await app.register(import("@fastify/swagger"), {
+  const swagger = await import("@fastify/swagger");
+  await app.register(swagger.default, {
     mode: "static",
     specification: {
       document: openApiSpec,
     },
   });
-  console.log("Processando");
 
-  await app.register(import("@fastify/swagger-ui"), {
+  const swaggerUi = await import("@fastify/swagger-ui");
+  await app.register(swaggerUi.default, {
     routePrefix: "/docs",
   });
 
@@ -38,11 +43,15 @@ const start = async () => {
     allowedHeaders: [
       "Content-Type",
       "X-Device-Key",
+      "x-device-key",
       "X-User-Agent",
+      "x-user-agent",
       "Authorization",
       "x-api-key",
-      "Accept",
+      "X-Api-Key",
       "apikey",
+      "Accept",
+      "tenantId",
       "tenantid"
     ],
     credentials: true,
@@ -50,35 +59,14 @@ const start = async () => {
 
   // Basic health check
   app.get("/", async () => ({ message: "Verify IDX API" }));
-  
 
-  // Verify API keys
-
-  app.post(`/api/${process.env.API_VERSION}/apikeys/validate`, async (request, reply) => {
-      
-    const apikey = request.headers["x-api-key"] || request.headers["apikey"];
-    const tenantId = request.headers["tenant"] || request.headers["tenantid"]; 
-    
-    // Check if both API key and tenant ID are provided
-    if (!apikey || !tenantId) {
-      return reply.status(400).send({ error: "API key and Tenant ID are required." });
-    }
-
-     await verifyAuth(request).then(isAuthenticated => {
-      if (!isAuthenticated) {
-        return reply.status(401).send({ message:"false" });
-      }
-      return reply.status(200).send({ message: "true" });
-
-    }).catch(err => {
-    
-      console.error("Authentication error:", err);
-      return reply.status(500).send({ error: "An error occured while validating the apikey" });
-    });
+  // Tarefa CRON de verificação de NUIBs
+  cron.schedule("0 3 * * *", async () => {
+    console.log("Starting NUIB checking...");
+    await checkPendingNuibs();
   });
 
-  app.get("/health", async () => ({ status: "ok" }));
-  // Start server
+
   try {
     await app.listen({
       host: "0.0.0.0",

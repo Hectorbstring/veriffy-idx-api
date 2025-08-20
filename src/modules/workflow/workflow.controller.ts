@@ -8,7 +8,7 @@ class WorkflowController {
 
 async createWorkflowHandler(request: FastifyRequest, reply: FastifyReply, isAuthenticated: JSON) {
   const body = {
-    ...isAuthenticated,      // dados do usuário autenticado, incluindo clientID e tenantId
+    // ...isAuthenticated,      // dados do usuário autenticado, incluindo clientID e tenantId
     ...request.body          // dados do workflow enviados na requisição
   };
     if (body.clientID && !body.clientId) {
@@ -21,9 +21,9 @@ async createWorkflowHandler(request: FastifyRequest, reply: FastifyReply, isAuth
 
   console.log("Creating workflow with body:", body);
 
-  const validatedData = workflowSchema.create.parse(body);
+  // const validatedData = workflowSchema.create.parse(body);
 
-  const workflow = await this.workflowService.create(validatedData);
+  const workflow = await this.workflowService.create(body);
 
   return reply.status(201).send(workflow);
 }
@@ -38,32 +38,32 @@ async createWorkflowHandler(request: FastifyRequest, reply: FastifyReply, isAuth
 
   const workflow = await this.workflowService.findById({
     workflowId: id,
-    tenantId: isAuthenticated.tenantId,
+    tenantId: request.body.tenantId,
   });
 
   return reply.send(workflow);
 }
 
 
-async renameWorkflow(request: FastifyRequest, reply: FastifyReply, isAuthenticated: any) {
-  const { id: workflowId } = request.params as { id: string };
+async updateWorkflow(request: FastifyRequest, reply: FastifyReply, isAuthenticated: any) {
+  const { id } = request.params as { id: string };
+  const { tenantId } = request.body as { tenantId: string };
 
-  if (!isAuthenticated?.tenantId) {
-    return reply.status(400).send({ error: "TenantId is required." });
+  try {
+    const updatedWorkflow = await this.workflowService.updateWorkflow({
+      id,
+      tenantId,
+      ...request.body
+    });
+
+    return reply.status(200).send(updatedWorkflow);
+  } catch (error) {
+    if (error.message === 'Workflow not found') {
+      return reply.status(404).send({ error: error.message });
+    }
+    return reply.status(500).send({ error: error.message });
   }
-
-  const validatedData = workflowSchema.rename.parse(request.body);
-
-  const workflow=await this.workflowService.renameWorklflow({
-    workflowName: validatedData.workflowName,
-    id: workflowId,
-    tenantId: isAuthenticated.tenantId,
-  });
-
-  return reply.status(204).send(workflow);
 }
-
-
   async deleteWorkflow(request: FastifyRequest, reply: FastifyReply, isAuthenticated: any) {
   const { id } = request.params as { id: string };
 

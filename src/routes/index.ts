@@ -13,6 +13,10 @@ import { ZodError } from "zod";
 import { NotFoundException } from "../modules/error/common/exceptions";
 import fastifyWebSockets from "@fastify/websocket";
 import { VerificationResults } from "../modules/verification/websocket/verification-results";
+import { encKeyRoutes } from "../modules/integration/routes/encKeys";
+import facetecRoute from "../modules/integration/routes/facetec.routes";
+import { verifyAPIkeyRoute } from "../additional/verification.routes";
+import { governmentDatabaseRoutes } from "../modules/products/gov_Database/govDatabase.route";
 
 export async function routes(fastify: FastifyInstance) {
   fastify.register(WorkflowRoutes);
@@ -22,6 +26,10 @@ export async function routes(fastify: FastifyInstance) {
   fastify.register(VerificationRoutes);
   fastify.register(VerificationResults);
   fastify.register(fastifyWebSockets);
+  fastify.register(encKeyRoutes);
+  fastify.register(facetecRoute);
+  fastify.register(verifyAPIkeyRoute);
+  fastify.register(governmentDatabaseRoutes);
 
   fastify.setErrorHandler(function (
     error: FastifyError,

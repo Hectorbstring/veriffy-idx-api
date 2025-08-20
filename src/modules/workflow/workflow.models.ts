@@ -54,4 +54,14 @@ interface UpdateWorkflowNameProps {
   tenantId: string;
 }
 
-export { WorkflowProps, UpdateWorkflowNameProps };
+interface UpdateWorkflowProps {
+  id: string;
+  tenantId: string;
+  workflowName?: string;
+  clientId?: string;
+  requiredProducts?: string[];
+  tags?: string[];
+  webhookUrl?: string;
+}
+
+export { WorkflowProps, UpdateWorkflowNameProps, UpdateWorkflowProps };

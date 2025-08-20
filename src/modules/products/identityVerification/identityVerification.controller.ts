@@ -22,6 +22,8 @@ import {
 import { NotFoundException } from "../../error/common/exceptions";
 import { verificationResults } from "../../verification/websocket/verification-pub-sub";
 
+import logUsage from "../../../utils/logUsage";
+
 class IdentityVerificationController {
   private identityVerificationService: IdentityVerificationService;
   private livenessCheckController: LivenessCheckController;
@@ -30,7 +32,6 @@ class IdentityVerificationController {
   private workflowService: WorkflowService;
   private verificationService: VerificationService;
   
-
   constructor(
     identityVerificationService: IdentityVerificationService,
     livenessCheckController: LivenessCheckController,
@@ -55,14 +56,15 @@ class IdentityVerificationController {
     const { verificationId } = request.params as {
       verificationId: string;
     };
-    
-
-    
+        
     const  tenantId = request.headers["tenant"] as string;
     var verification: any;
-
+    verification = await this.verificationService.findById({
+            verificationId: verificationId,
+            tenantId: tenantId,
+          })
     try {
-      const requiredProducts: RequiredProducts =
+      const requiredProducts =
         ((
           verification = await this.verificationService.findById({
             verificationId: verificationId,
@@ -73,7 +75,7 @@ class IdentityVerificationController {
             workflowId: verification.workflowId,
             tenantId: tenantId,
           })
-        ).requiredProducts as RequiredProducts) || [];
+        ).requiredProducts) || [];
 
       for (const element of requiredProducts) {
         let details: string;
@@ -83,11 +85,11 @@ class IdentityVerificationController {
             workflowSchema.products.Enum.identity_verification
           )
         ) {
-          console.log("got in");
+          // console.log("got in");
           const response: AxiosResponse =
             await this.livenessCheckController.checkLiveness(request);
 
-          console.log("got out");
+          // console.log("got out");
           const data = response.data;
 
           const liveness: Liveness = {
@@ -98,7 +100,7 @@ class IdentityVerificationController {
             wasProcessed: data.wasProcessed,
             auditTrailImage: requestBody.auditTrailImage,
           };
-
+          
           await this.identityVerificationService.updateLivenessDataVerification(
             {
               verificationId,
@@ -118,6 +120,15 @@ class IdentityVerificationController {
             details: details,
             timestamp: new Date(),
           });
+          await logUsage({  tenantId,
+      productName: "liveness",
+      workflowId: verification.workflowId,
+      verificationId,
+      usedBy:"",
+      operation:"checkLiveness",
+      result: details,
+      thirdPartyReference: verification.thirdPartyReference,
+      });
 
           return reply.status(200).send(data);
         }
@@ -157,14 +168,19 @@ class IdentityVerificationController {
     const { verificationId } = request.params as { verificationId: string };
      const  tenantId = request.headers["tenant"] as string;
 
+      var verification: any;
+    verification = await this.verificationService.findById({
+            verificationId: verificationId,
+            tenantId: tenantId,
+          })
     try {
-      const requiredProducts: RequiredProducts =
+      const requiredProducts=
         ((
           await this.workflowService.findById({
             workflowId: requestBody.workflowId,
             tenantId: tenantId,
           })
-        ).requiredProducts as RequiredProducts) || [];
+        ).requiredProducts) || [];
 
       for (const element of requiredProducts) {
         let details: string;
@@ -206,6 +222,16 @@ class IdentityVerificationController {
             details: details,
             timestamp: new Date(),
           });
+
+          await logUsage({  tenantId,
+      productName: "enrollment",
+      workflowId: verification.workflowId,
+      verificationId,
+      usedBy:"",
+      operation:"enrollment",
+      result: details,
+      thirdPartyReference: verification.thirdPartyReference,
+      });
 
           return reply.status(201).send(data);
         }
@@ -263,19 +289,24 @@ class IdentityVerificationController {
     reply: FastifyReply
   ) {
     const requestBody = request.body;
+    const  tenantId = request.headers["tenant"] as string;
     const { verificationId } = request.params as {
       verificationId: string;
     };
 
-    // New Method
+    var verification: any;
+    verification = await this.verificationService.findById({
+            verificationId: verificationId,
+            tenantId: tenantId,
+          })
     try {
-      const requiredProducts: RequiredProducts =
+      const requiredProducts=
         ((
           await this.workflowService.findById({
             workflowId: requestBody.workflowId,
             tenantId: request.user.tenantId,
           })
-        ).requiredProducts as RequiredProducts) || [];
+        ).requiredProducts) || [];
 
       for (const element of requiredProducts) {
         let details: string;
@@ -369,6 +400,16 @@ class IdentityVerificationController {
             timestamp: new Date(),
           });
 
+          await logUsage({  tenantId,
+      productName: "matchId",
+      workflowId: verification.workflowId,
+      verificationId,
+      usedBy:"",
+      operation:"machId",
+      result: details,
+      thirdPartyReference: verification.thirdPartyReference,
+      });
+
           return reply.status(200).send(data);
         }
       }
@@ -431,18 +472,24 @@ class IdentityVerificationController {
     reply: FastifyReply
   ) {
     const requestBody = request.body;
+    const  tenantId = request.headers["tenant"] as string;
     const { verificationId } = request.params as {
       verificationId: string;
     };
     // New structure
+       var verification: any;
+    verification = await this.verificationService.findById({
+            verificationId: verificationId,
+            tenantId: tenantId,
+          })
     try {
-      const requiredProducts: RequiredProducts =
+      const requiredProducts =
         ((
           await this.workflowService.findById({
             workflowId: requestBody.workflowId,
             tenantId: request.user.tenantId,
           })
-        ).requiredProducts as RequiredProducts) || [];
+        ).requiredProducts) || [];
 
       for (const element of requiredProducts) {
         let details: string;
@@ -453,7 +500,7 @@ class IdentityVerificationController {
           )
         ) {
           const response: AxiosResponse =
-            await this.photoIDMatchController.scanIDOnly(request, reply);
+          await this.photoIDMatchController.scanIDOnly(request, reply);
 
           const data = response.data;
 
@@ -533,7 +580,16 @@ class IdentityVerificationController {
             details: details,
             timestamp: new Date(),
           });
-
+          
+          await logUsage({  tenantId,
+      productName: "idScan",
+      workflowId: verification.workflowId,
+      verificationId,
+      usedBy:"",
+      operation:"enrollment",
+      result: details,
+      thirdPartyReference: verification.thirdPartyReference,
+      });
           return reply.status(200).send(data);
         }
       }

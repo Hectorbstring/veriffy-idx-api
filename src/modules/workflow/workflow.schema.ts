@@ -6,7 +6,19 @@ const products = z.enum([
   "credit_score",
   "deceased_api",
   "digital_signature",
-  "governemnt_database",
+  "nuit",
+  "nuib",
+  "identity_verification",
+  "watchlist",
+]);
+const requiredProducts = z.enum([
+  "address_lookup",
+  "ai_recommendation_assistant",
+  "credit_score",
+  "deceased_api",
+  "digital_signature",
+  "nuit",
+  "nuib",
   "identity_verification",
   "watchlist",
 ]);
@@ -23,17 +35,7 @@ const renameWorkflowSchema = z.object({
     }),
 });
 
-const requiredProductsSchema = z.array(
-  z.object({
-    order: z.number(),
-    product: products,
-    services: z.array(
-      z.object({
-        name: z.string(),
-      })
-    ),
-  })
-);
+
 
 const createWorkflowSchema = z.object({
   ...renameWorkflowSchema.shape,
@@ -46,7 +48,11 @@ const createWorkflowSchema = z.object({
     message: "tenantId must be a valid UUID",
   }).optional(),
 
-  requiredProducts: requiredProductsSchema,
+  requiredProducts:z.array(
+    z.string({
+      message: "Each product in tags must be a string",
+    })
+  ),
 
   /*z.array(RequiredProduct).refine(
     (products) => {
@@ -67,10 +73,10 @@ const createWorkflowSchema = z.object({
 export const workflowSchema = {
   create: createWorkflowSchema,
   rename: renameWorkflowSchema,
-  requiredProducts: requiredProductsSchema,
+  requiredProducts,
   products,
 };
 
 export type CreateWorkflowInput = z.infer<typeof createWorkflowSchema>;
-export type RequiredProducts = z.infer<typeof requiredProductsSchema>;
+export type RequiredProducts = z.infer<typeof requiredProducts>;
 export type UpdateWorkflowName = z.infer<typeof renameWorkflowSchema>;

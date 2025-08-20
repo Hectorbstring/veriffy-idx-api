@@ -1,9 +1,10 @@
 import prisma from "../../database";
 import { CreateWorkflowInput } from "./workflow.schema";
-import { UpdateWorkflowNameProps } from "./workflow.models";
+import { UpdateWorkflowNameProps, UpdateWorkflowProps } from "./workflow.models";
 import { NotFoundException } from "../error/common/exceptions";
 import { HttpStatusCode } from "axios";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
+import { version } from "os";
 
 class WorkflowService {
 
@@ -15,121 +16,161 @@ class WorkflowService {
       },
     });
   }
-  async renameWorklflow({
-    id,
-    workflowName,
-    tenantId,
-  }: UpdateWorkflowNameProps) {
-    await this.findById({ workflowId: id, tenantId });
+async updateWorkflow({
+  id,
+  tenantId,
+  workflowName,
+  clientId,
+  requiredProducts,
+  tags,
+  webhookUrl
+}: {
+  id: string;
+  tenantId: string;
+  workflowName?: string;
+  clientId?: string;
+  requiredProducts?: string[];
+  tags?: string[];
+  webhookUrl?: string;
+}) {
+  // First verify the workflow exists and belongs to the tenant
+  const existingWorkflow = await prisma.workflow.findFirst({
+    where: { 
+      id,
+      tenantId 
+    }
+  });
 
-    const updatedWorkflow = await prisma.workflow.update({
-      where: { id },
-      data: {
-        workflowName: workflowName,
-      },
-    });
-
-    return updatedWorkflow;
+  if (!existingWorkflow) {
+    throw new Error('Workflow not found');
   }
 
-  async create(input: CreateWorkflowInput) {
-    if (!input.clientId) {
-      throw new Error("Client ID and Tenant ID are required.");
-    }
-    if (!input.tenantId) {
-      throw new Error("Client ID and Tenant ID are required.");
+  // Prepare the update data object
+  const updateData: {
+    workflowName?: string;
+    clientId?: string;
+    requiredProducts?: string[];
+    tags?: string[];
+    webhookUrl?: string;
+  } = {};
+
+  // Only include fields that are provided
+  if (workflowName !== undefined) updateData.workflowName = workflowName;
+  if (clientId !== undefined) updateData.clientId = clientId;
+  if (requiredProducts !== undefined) updateData.requiredProducts = requiredProducts;
+  if (tags !== undefined) updateData.tags = tags;
+  if (webhookUrl !== undefined) updateData.webhookUrl = webhookUrl;
+
+  // Perform the update
+  return await prisma.workflow.update({
+    where: { id },
+    data: updateData,
+  });
+}
+async create(input: {
+  workflowName: string;
+  clientId: string;
+  tenantId: string;
+  version: string;
+  webhookUrl?: string;
+  requiredProducts: string[];
+  tags?: string[];
+}) {
+  // Validate required fields
+  if (!input.clientId || !input.tenantId) {
+    throw new Error("Client ID and Tenant ID are required.");
+  }
+
+  // Validate requiredProducts is an array
+  if (!Array.isArray(input.requiredProducts)) {
+    throw new Error("requiredProducts must be an array of strings");
+  }
+
+  try {
+    // 1. Prepare products (correct typos if needed)
+    const productsForVerification = input.requiredProducts.flatMap(product => 
+  product === 'identity_verification' 
+    ? ['liveness', 'idScan', 'matchId', 'enrollment'] 
+    : product
+);
+
+    // 2. Verify products with tenant service (optional step)
+    let verificationStatus = 'skipped';
+    let verificationMessage = 'Verification not performed';
+    
+    try {
+      const verificationResponse = await fetch(
+        `http://localhost:3355/verify/tenantProducts`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            tenantId: input.tenantId,
+            required_products: productsForVerification
+          }),
+          timeout: 5000
+        }
+      );
+
+      if (!verificationResponse.ok) {
+        throw new Error(`Verification service error: ${verificationResponse.status}`);
+      }
+
+      const verificationResult = await verificationResponse.json();
+      
+      if (verificationResult?.data) {
+        const verifiedProducts = [...new Set(verificationResult.data.verifiedProducts || [])];
+        const unverified = productsForVerification.filter(name => !verifiedProducts.includes(name));
+
+        if (unverified.length > 0) {
+          verificationStatus = 'unverified';
+          verificationMessage = `Unverified products: ${unverified.join(', ')}`;
+        } else {
+          verificationStatus = 'verified';
+          verificationMessage = 'All products verified';
+        }
+      }
+    } catch (verificationError) {
+      console.error('Product verification warning:', verificationError.message);
+      verificationStatus = 'verification_failed';
+      verificationMessage = verificationError.message;
     }
 
+    // 3. Create workflow
     const newWorkflow = await prisma.workflow.create({
-      include: { verification: true },
       data: {
         workflowName: input.workflowName,
-        apiVersion: process.env.API_VERSION || "v1",
-        clientId: input.clientId,
         tenantId: input.tenantId,
-        requiredProducts: input.requiredProducts,
-        tags: input.tags,
+        clientId: input.clientId,
+        version: input.version,
+        requiredProducts: productsForVerification,
+        tags: input.tags || [],
       },
     });
 
     return {
+      success: true,
       workflowId: newWorkflow.id,
       workflowName: newWorkflow.workflowName,
-      apiVersion: newWorkflow.apiVersion,
-      createdAt: newWorkflow.createdAt,
-      updatedAt: newWorkflow.updatedAt,
-      clientId: newWorkflow.clientId,
-      tenantId: newWorkflow.tenantId,
+      version: newWorkflow.version,
       requiredProducts: newWorkflow.requiredProducts,
-      verifications: newWorkflow.verification,
-      tags: newWorkflow.tags,
+      createdAt: newWorkflow.createdAt,
+      verificationStatus,
+      verificationMessage
     };
-  }
 
-  /*async list() {
-    const workflows = await prisma.workflow.findMany({
-      include: {
-        identity_verification: true,
-        watchlist: true,
-        government_database: true,
-        digital_signature_certificate: true,
-        address_lookup: true,
-        deceased_api: true,
-        credit_score: true,
-        ai_recommendation_assistant: true,
-        auditTrail: true,
-        notification: true,
-        comment: true,
-      },
+  } catch (error) {
+    console.error('Workflow creation failed:', {
+      error: error.message,
+      input: {
+        ...input,
+        requiredProducts: input.requiredProducts
+      }
     });
-
-    return workflows.map((workflow) => ({
-      id: workflow.id,
-      workflowName: workflow.workflowName,
-      apiVersion: workflow.apiVersion,
-      thirdPartyReference: workflow.thirdPartyReference,
-      isComplete: workflow.isComplete,
-      hasError: workflow.hasError,
-      errorDetails: workflow.errorDetails,
-      createdAt: workflow.createdAt,
-      updatedAt: workflow.updatedAt,
-      priority: workflow.priority,
-      dueDate: workflow.dueDate,
-      initiatedBy: workflow.initiatedBy,
-      clientId: workflow.clientId,
-      tenantId: workflow.tenantId,
-      requiredProducts: workflow.requiredProducts,
-      tags: workflow.tags,
-      products: {
-        identity_verification: workflow.identity_verification
-          ? {
-              id: workflow.identity_verification.id,
-              status: workflow.identity_verification.status,
-              steps: workflow.identity_verification.steps,
-              startedAt: workflow.identity_verification.startedAt,
-              results: workflow.identity_verification.results,
-              retryCount: workflow.identity_verification.retryCount,
-              progress: workflow.identity_verification.progress,
-              priority: workflow.identity_verification.priority,
-              workflowId: workflow.identity_verification.workflowId,
-            }
-          : null,
-        watchlist: workflow.watchlist,
-        government_database: workflow.government_database,
-        digital_signature_certificate: workflow.digital_signature_certificate,
-        address_lookup: workflow.address_lookup,
-        deceased_api: workflow.deceased_api,
-        credit_score: workflow.credit_score,
-        ai_recommendation_assistant: workflow.ai_recommendation_assistant,
-      },
-      auditTrail: workflow.auditTrail,
-      notification: workflow.notification,
-      comment: workflow.comment,
-    }));
-
-    // return workflows;
-  }*/
-
+    
+    throw new Error(`Workflow creation failed: ${error.message}`);
+  }
+}
   async findById({
     workflowId,
     tenantId,
@@ -163,7 +204,6 @@ class WorkflowService {
     return {
       workflowId: workflow.id,
       workflowName: workflow.workflowName,
-      apiVersion: workflow.apiVersion,
       createdAt: workflow.createdAt,
       updatedAt: workflow.updatedAt,
       clientId: workflow.clientId,

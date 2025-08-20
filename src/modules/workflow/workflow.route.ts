@@ -17,7 +17,7 @@ export async function WorkflowRoutes(fastify: FastifyInstance) {
       reply: FastifyReply
     ) => {
     const isAuthenticated = await verifyAuth(request);
-
+      // const isAuthenticated={};
     if (!isAuthenticated) {
       return reply.status(401).send({ error: "Authentication failed" });
     }
@@ -34,7 +34,7 @@ export async function WorkflowRoutes(fastify: FastifyInstance) {
       if (!isAuthenticated) {
         return reply.status(401).send({ error: "Authentication failed" });
       }
-      return workflowController.getWorkflows(request, reply, isAuthenticated);
+      return workflowController.getWorkflow(request, reply, isAuthenticated);
     }
   );
 
@@ -62,12 +62,12 @@ fastify.get(
       }>,
       reply: FastifyReply
     ) => {
-        const isAuthenticated = await verifyAuth(request);
-
+         const isAuthenticated = await verifyAuth(request);
+      // const isAuthenticated={};
     if (!isAuthenticated) {
       return reply.status(401).send({ error: "Authentication failed" });
     }
-      return workflowController.renameWorkflow(request, reply, isAuthenticated);
+      return workflowController.updateWorkflow(request, reply, isAuthenticated);
     }
   );
 
