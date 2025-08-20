@@ -5,8 +5,8 @@ import { RefinitivScreeningProps } from "./watchlist.interface";
 
 class WatchlistService {
   private workflowService: WorkflowService = new WorkflowService();
-  async create({ workflowId, screeningData }: RefinitivScreeningProps) {
-    const workflow = await this.workflowService.findById(workflowId);
+  async create({ workflowId, tenantId, screeningData }: RefinitivScreeningProps & { tenantId: string }) {
+    const workflow = await this.workflowService.findById({ workflowId, tenantId });
 
     const newWatchlist = await prismaClient.verification.create({
       data: {

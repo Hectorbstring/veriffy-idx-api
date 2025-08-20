@@ -34,7 +34,9 @@ export async function WorkflowRoutes(fastify: FastifyInstance) {
       if (!isAuthenticated) {
         return reply.status(401).send({ error: "Authentication failed" });
       }
-      return workflowController.getWorkflow(request, reply, isAuthenticated);
+      // list all workflows for tenant
+      const workflows = await new WorkflowService().findAll({ tenantId: (isAuthenticated as any).tenantId });
+      return reply.send(workflows);
     }
   );
 

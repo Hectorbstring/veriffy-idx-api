@@ -95,10 +95,9 @@ class VerificationService {
    // workflowId: string;
     tenantId: string;
   }) {
-    const verification = await prisma.verification.findUnique({
+    const verification = await prisma.verification.findFirst({
       where: {
         verificationId,
-        //workflowId,
         workflow: {
           tenantId: tenantId,
         },

@@ -46,9 +46,9 @@ class VerificationController {
     }
   }
 
-  async getVerificationHandler(request: FastifyRequest<{ Body: { workflowId: string; verificationId: string } }>, reply: FastifyReply, isAuthenticated: any) {
+  async getVerificationHandler(request: FastifyRequest<{ Params: { verificationId: string } }>, reply: FastifyReply, isAuthenticated: any) {
     try {
-      const { verificationId } = request.body as { verificationId: string };
+      const { verificationId } = request.params as { verificationId: string };
       const tenantId = isAuthenticated.tenantId;
 
       if (!verificationId) {

@@ -1,10 +1,7 @@
 import prisma from "../../database";
-import { CreateWorkflowInput } from "./workflow.schema";
-import { UpdateWorkflowNameProps, UpdateWorkflowProps } from "./workflow.models";
 import { NotFoundException } from "../error/common/exceptions";
 import { HttpStatusCode } from "axios";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
-import { version } from "os";
 
 class WorkflowService {
 
@@ -12,7 +9,7 @@ class WorkflowService {
     return prisma.workflow.findMany({
       where: { tenantId },
       include: {
-        verification: true,
+        verifications: true,
       },
     });
   }
@@ -99,6 +96,8 @@ async create(input: {
     let verificationMessage = 'Verification not performed';
     
     try {
+      const controller = new AbortController();
+      const abortTimer = setTimeout(() => controller.abort(), 5000);
       const verificationResponse = await fetch(
         `http://localhost:3355/verify/tenantProducts`,
         {
@@ -108,9 +107,10 @@ async create(input: {
             tenantId: input.tenantId,
             required_products: productsForVerification
           }),
-          timeout: 5000
+          signal: controller.signal,
         }
       );
+      clearTimeout(abortTimer);
 
       if (!verificationResponse.ok) {
         throw new Error(`Verification service error: ${verificationResponse.status}`);
@@ -131,9 +131,9 @@ async create(input: {
         }
       }
     } catch (verificationError) {
-      console.error('Product verification warning:', verificationError.message);
+      console.error('Product verification warning:', (verificationError as any).message);
       verificationStatus = 'verification_failed';
-      verificationMessage = verificationError.message;
+      verificationMessage = (verificationError as any).message;
     }
 
     // 3. Create workflow
@@ -145,6 +145,7 @@ async create(input: {
         version: input.version,
         requiredProducts: productsForVerification,
         tags: input.tags || [],
+        webhookUrl: input.webhookUrl,
       },
     });
 
@@ -161,14 +162,14 @@ async create(input: {
 
   } catch (error) {
     console.error('Workflow creation failed:', {
-      error: error.message,
+      error: (error as any).message,
       input: {
         ...input,
         requiredProducts: input.requiredProducts
       }
     });
     
-    throw new Error(`Workflow creation failed: ${error.message}`);
+    throw new Error(`Workflow creation failed: ${(error as any).message}`);
   }
 }
   async findById({
@@ -179,12 +180,10 @@ async create(input: {
     tenantId: string;
   }) {
 
-    const workflow = await prisma.workflow.findUnique({
+    const workflow = await prisma.workflow.findFirst({
       where: { id: workflowId, tenantId },
       include: {
-        verification: {
-          include: {},
-        },
+        verifications: true,
       },
     });
 
@@ -195,11 +194,9 @@ async create(input: {
       );
     }
 
-    const transformedVerifications = workflow.verification.map(
-      (verification) => ({
-        verificationId: verification.verificationId,
-      })
-    );
+    const transformedVerifications = (workflow.verifications || []).map((verification: any) => ({
+      verificationId: verification.verificationId ?? verification.id,
+    }));
 
     return {
       workflowId: workflow.id,
@@ -222,12 +219,14 @@ async create(input: {
     tenantId: string;
   }): Promise<{ message: string }> {
     try {
-      await prisma.workflow.delete({
-        where: {
-          id: id,
-          tenantId: tenantId,
-        },
-      });
+      const existing = await prisma.workflow.findFirst({ where: { id, tenantId } });
+      if (!existing) {
+        throw new NotFoundException(
+          HttpStatusCode.NotFound,
+          `Workflow with ID ${id} was not found!`
+        );
+      }
+      await prisma.workflow.delete({ where: { id } });
       return { message: "Successfully deleted!" };
     } catch (error) {
       if (

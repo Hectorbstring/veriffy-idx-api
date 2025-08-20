@@ -22,7 +22,7 @@ model Workflow {
 }
 
 model Verification {
-  id          String   @id @map("_id") @default(auto()) @db.ObjectId
+  verificationId          String   @id @map("_id") @default(auto()) @db.ObjectId
   workflowId       String
   workflow         Workflow? @relation(fields: [workflowId], references: [id])
   tenantId         String
@@ -52,7 +52,7 @@ model IDScan {
   expiryDate     String?
   auditTrailImage String?
   createdAt      DateTime     @default(now())
-  verification   Verification @relation("VerificationToIDScan", fields: [verificationId], references: [id])
+  verification   Verification @relation("VerificationToIDScan", fields: [verificationId], references: [verificationId])
 }
 
 model FaceMatch {
@@ -62,7 +62,7 @@ model FaceMatch {
   auditTrailImage String?
   fullName       String?
   createdAt      DateTime     @default(now())
-  verification   Verification @relation("VerificationToFaceMatch", fields: [verificationId], references: [id])
+  verification   Verification @relation("VerificationToFaceMatch", fields: [verificationId], references: [verificationId])
 }
 
 model Liveness {
@@ -71,7 +71,7 @@ model Liveness {
   passed         Boolean
   auditTrailImage String?
   createdAt      DateTime     @default(now())
-  verification   Verification @relation("VerificationToLiveness", fields: [verificationId], references: [id])
+  verification   Verification @relation("VerificationToLiveness", fields: [verificationId], references: [verificationId])
 }
 
 model Enrollment {
@@ -80,7 +80,7 @@ model Enrollment {
   auditTrailImage String?
   enrollmentStatus String?
   createdAt      DateTime     @default(now())
-  verification   Verification @relation("VerificationToEnrollment", fields: [verificationId], references: [id])
+  verification   Verification @relation("VerificationToEnrollment", fields: [verificationId], references: [verificationId])
 }
 
 model GovDB_NUIT {
@@ -90,7 +90,7 @@ model GovDB_NUIT {
   fullName       String?
   status         String       @default("pending")
   createdAt      DateTime     @default(now())
-  verification   Verification @relation("VerificationToGovDBNUIT", fields: [verificationId], references: [id])
+  verification   Verification @relation("VerificationToGovDBNUIT", fields: [verificationId], references: [verificationId])
 }
 
 model GovDB_NUIB {
@@ -99,7 +99,7 @@ model GovDB_NUIB {
   nuibNumber     String?
   status         String       @default("pending")
   createdAt      DateTime     @default(now())
-  verification   Verification @relation("VerificationToGovDBNUIB", fields: [verificationId], references: [id])
+  verification   Verification @relation("VerificationToGovDBNUIB", fields: [verificationId], references: [verificationId])
 }
 
 model CreditScore {
@@ -108,7 +108,7 @@ model CreditScore {
   score          Int?
   status         String?
   createdAt      DateTime     @default(now())
-  verification   Verification @relation("VerificationToCreditScore", fields: [verificationId], references: [id])
+  verification   Verification @relation("VerificationToCreditScore", fields: [verificationId], references: [verificationId])
 }
 
 model Watchlist {
@@ -117,7 +117,7 @@ model Watchlist {
   matched        Boolean
   details        String?
   createdAt      DateTime     @default(now())
-  verification   Verification @relation("VerificationToWatchlist", fields: [verificationId], references: [id])
+  verification   Verification @relation("VerificationToWatchlist", fields: [verificationId], references: [verificationId])
 }
 
 model TenantProductUsageLog {
@@ -141,7 +141,7 @@ model TenantProductUsageLog {
 }
 model NuibRequest {
   id              String      @id @default(auto()) @map("_id") @db.ObjectId
-  verification   Verification? @relation(fields: [verificationId], references: [id], onDelete: Cascade)
+  verification   Verification? @relation(fields: [verificationId], references: [verificationId], onDelete: Cascade)
     verificationId String        @unique @db.ObjectId
   msgId           String      @unique
   status          String      // e.g., "pending", "completed", "error"
@@ -160,7 +160,7 @@ model NuitRequest {
    id              String      @id @default(auto()) @map("_id") @db.ObjectId
   data           Json?
   status         String   // 'pending' | 'completed'
-  verification   Verification? @relation(fields: [verificationId], references: [id], onDelete: Cascade)
+  verification   Verification? @relation(fields: [verificationId], references: [verificationId], onDelete: Cascade)
   verificationId String   @unique @db.ObjectId
   results        Json[]
 }
