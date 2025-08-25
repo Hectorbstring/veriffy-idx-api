@@ -3,6 +3,7 @@
 import axios from "axios";
 import { FastifyError, FastifyRequest } from "fastify";
 import { ErrorMessages } from "zod-to-json-schema";
+import logger from "./logger";
 
 export async function verifyAuth(request: FastifyRequest): Promise<boolean> {
   const authHeader = request.headers["authorization"];
@@ -36,6 +37,7 @@ export async function verifyAuth(request: FastifyRequest): Promise<boolean> {
     
     return response.status === 200 && response.data;
   } catch (error) {
+    logger.info("Middleware auth failed:", (error as FastifyError).message || error);
     console.error("Middleware auth failed:", (error as FastifyError).message || error);
     return false;
   }
