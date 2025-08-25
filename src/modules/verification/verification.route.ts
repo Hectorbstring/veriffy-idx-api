@@ -76,7 +76,6 @@ export async function VerificationRoutes(fastify: FastifyInstance) {
     try {
       const deleted = await prisma.verification.deleteMany({
         where: {
-          tenantId: null
         }
       });
 
