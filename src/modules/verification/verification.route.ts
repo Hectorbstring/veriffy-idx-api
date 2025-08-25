@@ -7,6 +7,8 @@ import { VerificationController } from "./verification.controller";
 import { VerificationService } from "./verification.service";
 import { verifyAuth } from "../../utils/authMiddleware.util";
 import { WorkflowService } from "../workflow/workflow.service";
+import { request } from "http";
+import prisma from "../../database";
 
 export async function VerificationRoutes(fastify: FastifyInstance) {
   const verificationService = new VerificationService(new WorkflowService());
@@ -68,4 +70,26 @@ export async function VerificationRoutes(fastify: FastifyInstance) {
       return verificationsController.getVerificationsHandler(request, reply, isAuthenticated);
     }
   );
+  fastify.delete(
+  "/verifications",
+  async (request: FastifyRequest, reply: FastifyReply) => {
+    try {
+      const deleted = await prisma.verification.deleteMany({
+        where: {
+          tenantId: null
+        }
+      });
+
+      return reply.status(200).send({
+        message: `${deleted.count} registros deletados com tenantId = null`
+      });
+    } catch (error) {
+      console.error(error);
+      return reply.status(500).send({
+        message: "Erro ao deletar registros",
+        error
+      });
+    }
+  }
+);
 }
