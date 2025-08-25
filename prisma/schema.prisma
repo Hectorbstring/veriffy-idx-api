@@ -25,7 +25,7 @@ model Verification {
   verificationId          String   @id @map("_id") @default(auto()) @db.ObjectId
   workflowId       String
   workflow         Workflow? @relation(fields: [workflowId], references: [id])
-  tenantId         String
+  tenantId         String?
   clientId         String
   status           String    @default("pending")
   createdAt        DateTime  @default(now())
