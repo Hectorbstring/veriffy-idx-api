@@ -24,7 +24,7 @@ export async function verifyAuth(request: FastifyRequest): Promise<boolean> {
   try {
     // Send to middleware for verification
     const response = await axios.post(
-      `${process.env.MIDDLEWARE_URL || process.env.KEYCLOAK_MIDDLEWARE_URL}/verify/auth`,
+      `${process.env.MIDDLEWARE_BASE_URL}/verify/auth`,
       {},
       {
         headers: {
