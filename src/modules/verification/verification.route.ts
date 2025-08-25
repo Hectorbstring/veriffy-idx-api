@@ -59,11 +59,12 @@ export async function VerificationRoutes(fastify: FastifyInstance) {
   fastify.get(
     "/verifications",
     async (request: FastifyRequest, reply: FastifyReply) => {
-      const isAuthenticated = await verifyAuth(request);
+      // const isAuthenticated = await verifyAuth(request);
       
-          if (!isAuthenticated) {
-            return reply.status(401).send({ error: "Authentication failed" });
-          }
+      //     if (!isAuthenticated) {
+      //       return reply.status(401).send({ error: "Authentication failed" });
+      //     }
+      const isAuthenticated=true;
       return verificationsController.getVerificationsHandler(request, reply, isAuthenticated);
     }
   );
