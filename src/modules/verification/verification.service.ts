@@ -226,26 +226,6 @@ class VerificationService {
 
     const verifications = await prisma.verification.findMany({
       where: {
-        workflowId,
-        thirdPartyReference,
-        isComplete,
-        initiatedBy,
-        priority,
-        hasError,
-        dueDate: dueDateFilter,
-      },
-      include: {
-        comment: true,
-        auditTrail: true,
-        notification: true,
-        credit_score: true,
-        ai_recommendation_assistant: true,
-        deceased_api: true,
-        address_lookup: true,
-        digital_signature_certificate: true,
-        government_database: true,
-        watchlist: true,
-        identity_verification: true,
       },
     });
 

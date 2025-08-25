@@ -77,9 +77,9 @@ class VerificationController {
     const hasErrorBoolean =
       hasError === "true" ? true : hasError === "false" ? false : undefined;
 
-    if (!workflowId) {
-      return reply.status(400).send({ message: "Missing workflowId query parameter." });
-    }
+    // if (!workflowId) {
+    //   return reply.status(400).send({ message: "Missing workflowId query parameter." });
+    // }
 
     const verifications = await this.verificationService.listVerificationsPerWorkflow({
       workflowId,
