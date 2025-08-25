@@ -10,7 +10,7 @@ export async function verifyAuth(request: FastifyRequest): Promise<boolean> {
 
 
   const apiKey = request.headers["x-api-key"] || request.headers["apikey"];
-  const tenantId = request.headers["tenant"] || request.headers["tenantid"];
+  const tenantId = request.headers["tenant"] || request.headers["tenantId"];
 
   // Check mutual exclusivity
   const usingJwt = !!authHeader;
@@ -29,7 +29,7 @@ export async function verifyAuth(request: FastifyRequest): Promise<boolean> {
       {
         headers: {
           ...(usingJwt && { Authorization: authHeader }),
-          ...(usingApiKey && { apikey: apiKey, tenantid: tenantId }),
+          ...(usingApiKey && { apikey: apiKey, tenantId: tenantId }),
         },
       }
     );
