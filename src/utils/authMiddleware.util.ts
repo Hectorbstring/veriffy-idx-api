@@ -15,6 +15,7 @@ export async function verifyAuth(request: FastifyRequest) {
   const usingJwt = !!authHeader;
   const usingApiKey = !!apiKey && !!tenantId;
   logger.info(usingApiKey);
+  logger.info(usingJwt)
 
   if ((usingJwt && usingApiKey) || (!usingJwt && !usingApiKey)) {
     console.error("Invalid authentication: must use either JWT or API key + tenantId");
