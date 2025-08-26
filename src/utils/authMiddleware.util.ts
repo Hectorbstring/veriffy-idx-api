@@ -8,8 +8,6 @@ import logger from "./logger";
 export async function verifyAuth(request: FastifyRequest): Promise<boolean> {
   const authHeader = request.headers["authorization"];
   
-
-
   const apiKey = request.headers["x-api-key"] || request.headers["apikey"];
   const tenantId = request.headers["tenant"] || request.headers["tenantId"];
 
