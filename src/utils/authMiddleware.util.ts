@@ -1,13 +1,13 @@
 // src/utils/authMiddleware.ts
 
 import axios from "axios";
-import { FastifyError, FastifyReply, FastifyRequest } from "fastify";
+// import { FastifyError, FastifyReply, FastifyRequest } from "fastify";
 import { ErrorMessages } from "zod-to-json-schema";
-import logger from "./logger";
+// import logger from "./logger";
 
-import axios from "axios";
+// import axios from "axios";
 import { FastifyRequest } from "fastify";
-import { logger } from "../utils/logger"; // adjust your logger path
+import logger from "./logger";// adjust your logger path
 
 export async function verifyAuth(request: FastifyRequest) {
   // Normalize headers
