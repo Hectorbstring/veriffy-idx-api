@@ -37,7 +37,7 @@ export async function verifyAuth(request: FastifyRequest) {
     // Prepare headers for middleware
     const headersToSend = {
       ...(usingJwt && { authorization: authHeader }),
-      ...(usingApiKey && { apikey: apiKey, tenantId: tenantId }),
+      ...(usingApiKey && { apikey: apiKey, tenantid: tenantId }),
     };
 
     logger.info({
