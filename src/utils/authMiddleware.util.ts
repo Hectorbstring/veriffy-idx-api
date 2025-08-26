@@ -17,10 +17,10 @@ export async function verifyAuth(request: FastifyRequest) {
   logger.info(usingApiKey);
   logger.info(usingJwt)
 
-  if ((usingJwt && usingApiKey) || (!usingJwt && !usingApiKey)) {
-    console.error("Invalid authentication: must use either JWT or API key + tenantId");
-    return false;
-  }
+  // if ((usingJwt && usingApiKey) || (!usingJwt && !usingApiKey)) {
+  //   console.error("Invalid authentication: must use either JWT or API key + tenantId");
+  //   return false;
+  // }
 
   try {
     // Send to middleware for verification
