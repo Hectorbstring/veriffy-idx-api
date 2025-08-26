@@ -6,19 +6,16 @@
 import { verifyAuth } from "../utils/authMiddleware.util";
   export async function verifyAPIkeyRoute(fastify: FastifyInstance) {
   fastify.post("/apikeys/validate", async (request, reply) => {
-    const apikey = request.headers["x-api-key"] || request.headers["apikey"];
-    const tenantId = request.headers["tenant"] || request.headers["tenantid"] || request.headers["tenantId"];
+  request.headers["apikey"] = request.headers["x-api-key"] || request.headers["apikey"];
+  request.headers["tenantId"] = request.headers["tenant"] || request.headers["tenantid"] || request.headers["tenantId"];
 
-    if (!apikey || !tenantId) {
-      return reply.status(400).send({ error: "API key and Tenant ID are required." });
-    }
+  const { success, data, error, details } = await verifyAuth(request);
 
-    const result = await verifyAuth(request);
+  if (!success) {
+    return reply.status(401).send({ error, details });
+  }
 
-    if (!result) {
-      return reply.status(401).send(result);
-    }
+  return reply.status(200).send({ message: "Authorized", data });
+});
 
-    return reply.status(202).send({ message: "Authorized", middlewareResponse: result });
-  });
 }

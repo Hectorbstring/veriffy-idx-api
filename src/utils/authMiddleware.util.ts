@@ -1,29 +1,23 @@
 // src/utils/authMiddleware.ts
 
 import axios from "axios";
-import { FastifyError, FastifyRequest } from "fastify";
+import { FastifyError, FastifyReply, FastifyRequest } from "fastify";
 import { ErrorMessages } from "zod-to-json-schema";
 import logger from "./logger";
 
 export async function verifyAuth(request: FastifyRequest) {
   const authHeader = request.headers["authorization"];
-  
-  const apiKey =request.headers["apikey"];
-  const tenantId =request.headers["tenantId"];
+  const apiKey = request.headers["apikey"];
+  const tenantId = request.headers["tenantId"];
 
-  // Check mutual exclusivity
   const usingJwt = !!authHeader;
   const usingApiKey = !!apiKey && !!tenantId;
-  logger.info(usingApiKey);
-  logger.info(usingJwt)
 
-  // if ((usingJwt && usingApiKey) || (!usingJwt && !usingApiKey)) {
-  //   console.error("Invalid authentication: must use either JWT or API key + tenantId");
-  //   return false;
-  // }
+  if ((usingJwt && usingApiKey) || (!usingJwt && !usingApiKey)) {
+    return { success: false, error: "Invalid authentication method. Use either JWT or API key + tenantId." };
+  }
 
   try {
-    // Send to middleware for verification
     const response = await axios.post(
       `${process.env.MIDDLEWARE_BASE_URL}/verify/auth`,
       {},
@@ -34,12 +28,13 @@ export async function verifyAuth(request: FastifyRequest) {
         },
       }
     );
-    
-    return response;
+
+    return response.status === 200
+      ? { success: true, data: response.data }
+      : { success: false, error: "Authentication failed at middleware." };
   } catch (error) {
-    logger.info("Middleware auth failed:", (error as FastifyError).message || error);
-    console.error("Middleware auth failed:", (error as FastifyError).message || error);
-    return false;
+    return { success: false, error: "Middleware auth failed", details: (error as Error).message };
   }
 }
+
 
