@@ -5,36 +5,73 @@ import { FastifyError, FastifyReply, FastifyRequest } from "fastify";
 import { ErrorMessages } from "zod-to-json-schema";
 import logger from "./logger";
 
+import axios from "axios";
+import { FastifyRequest } from "fastify";
+import { logger } from "../utils/logger"; // adjust your logger path
+
 export async function verifyAuth(request: FastifyRequest) {
+  // Normalize headers
   const authHeader = request.headers["authorization"];
-  const apiKey = request.headers["apikey"];
-  const tenantId = request.headers["tenantId"];
+  const apiKey = request.headers["x-api-key"] || request.headers["apikey"];
+  const tenantId = request.headers["tenant"] || request.headers["tenantid"] || request.headers["tenantId"];
 
   const usingJwt = !!authHeader;
   const usingApiKey = !!apiKey && !!tenantId;
 
+  // Log normalized headers
+  logger.info({
+    msg: "verifyAuth - normalized headers",
+    usingJwt,
+    usingApiKey,
+    apiKeyPresent: !!apiKey,
+    tenantIdPresent: !!tenantId
+  });
+
+  // Mutual exclusivity validation
   if ((usingJwt && usingApiKey) || (!usingJwt && !usingApiKey)) {
+    logger.warn("Invalid authentication method: both or none provided");
     return { success: false, error: "Invalid authentication method. Use either JWT or API key + tenantId." };
   }
 
   try {
+    // Prepare headers for middleware
+    const headersToSend = {
+      ...(usingJwt && { authorization: authHeader }),
+      ...(usingApiKey && { apikey: apiKey, tenantId: tenantId }),
+    };
+
+    logger.info({
+      msg: "Sending authentication request to middleware",
+      url: `${process.env.MIDDLEWARE_BASE_URL}/verify/auth`,
+      headers: headersToSend
+    });
+
     const response = await axios.post(
       `${process.env.MIDDLEWARE_BASE_URL}/verify/auth`,
       {},
-      {
-        headers: {
-          ...(usingJwt && { Authorization: authHeader }),
-          ...(usingApiKey && { apikey: apiKey, tenantId: tenantId }),
-        },
-      }
+      { headers: headersToSend }
     );
 
-    return response.status === 200
-      ? { success: true, data: response.data }
-      : { success: false, error: "Authentication failed at middleware." };
-  } catch (error) {
-    return { success: false, error: "Middleware auth failed", details: (error as Error).message };
+    if (response.status === 202 || response.status === 200) {
+      logger.info({ msg: "Middleware authentication successful", status: response.status });
+      return { success: true, data: response.data };
+    } else {
+      logger.warn({ msg: "Middleware authentication failed", status: response.status, data: response.data });
+      return { success: false, error: "Authentication failed at middleware", details: response.data };
+    }
+  } catch (error: any) {
+    logger.error({
+      msg: "Middleware auth request failed",
+      error: error.message,
+      response: error.response?.data || null
+    });
+    return {
+      success: false,
+      error: "Middleware auth failed",
+      details: error.response?.data || error.message
+    };
   }
 }
+
 
 
