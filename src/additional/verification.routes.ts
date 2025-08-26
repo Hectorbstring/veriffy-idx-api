@@ -16,7 +16,7 @@ import { verifyAuth } from "../utils/authMiddleware.util";
     const result = await verifyAuth(request);
 
     if (!result) {
-      return reply.status(401).send(result.data);
+      return reply.status(401).send(result);
     }
 
     return reply.status(202).send({ message: "Authorized", middlewareResponse: result });
