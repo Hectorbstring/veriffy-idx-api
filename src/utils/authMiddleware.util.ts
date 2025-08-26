@@ -8,8 +8,8 @@ import logger from "./logger";
 export async function verifyAuth(request: FastifyRequest) {
   const authHeader = request.headers["authorization"];
   
-  const apiKey = request.headers["x-api-key"] || request.headers["apikey"];
-  const tenantId = request.headers["tenant"] || request.headers["tenantId"];
+  const apiKey =request.headers["apikey"];
+  const tenantId =request.headers["tenantId"];
 
   // Check mutual exclusivity
   const usingJwt = !!authHeader;
