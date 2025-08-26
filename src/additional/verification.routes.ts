@@ -19,6 +19,6 @@ import { verifyAuth } from "../utils/authMiddleware.util";
       return reply.status(401).send(result.data);
     }
 
-    return reply.status(202).send({ message: "Authorized", middlewareResponse: result.data });
+    return reply.status(202).send({ message: "Authorized", middlewareResponse: result });
   });
 }

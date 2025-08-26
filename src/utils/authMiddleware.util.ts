@@ -33,7 +33,7 @@ export async function verifyAuth(request: FastifyRequest) {
       }
     );
     
-    return response.status === 202 && response.data;
+    return response;
   } catch (error) {
     logger.info("Middleware auth failed:", (error as FastifyError).message || error);
     console.error("Middleware auth failed:", (error as FastifyError).message || error);
