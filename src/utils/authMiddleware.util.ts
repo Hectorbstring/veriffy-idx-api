@@ -5,7 +5,7 @@ import { FastifyError, FastifyRequest } from "fastify";
 import { ErrorMessages } from "zod-to-json-schema";
 import logger from "./logger";
 
-export async function verifyAuth(request: FastifyRequest): Promise<boolean> {
+export async function verifyAuth(request: FastifyRequest) {
   const authHeader = request.headers["authorization"];
   
   const apiKey = request.headers["x-api-key"] || request.headers["apikey"];
