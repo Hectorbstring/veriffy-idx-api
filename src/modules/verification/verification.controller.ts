@@ -21,7 +21,7 @@ class VerificationController {
     try {
       const validatedData = verificationSchema.create.parse(body);
 
-      const verification = await this.verificationService.generateVerification(validatedData);
+      const verification = await this.verificationService.generateVerification(body);
 
       workflowResults.publishWorkflow(workflowId, {
         id: workflowId,
