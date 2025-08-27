@@ -29,7 +29,7 @@ export async function VerificationRoutes(fastify: FastifyInstance) {
     ) => {
       const isAuthenticated = await verifyAuth(request);
       
-          if (!isAuthenticated) {
+          if (!isAuthenticated.success) {
             return reply.status(401).send({ error: "Authentication failed" });
           }
       return verificationsController.createVerificationHandler(request, reply, isAuthenticated);
@@ -51,7 +51,7 @@ export async function VerificationRoutes(fastify: FastifyInstance) {
     ) => {
       const isAuthenticated = await verifyAuth(request);
       
-          if (!isAuthenticated) {
+          if (!isAuthenticated.success) {
             return reply.status(401).send({ error: "Authentication failed" });
           }
       return verificationsController.getVerificationHandler(request, reply, isAuthenticated);
@@ -66,7 +66,11 @@ export async function VerificationRoutes(fastify: FastifyInstance) {
       //     if (!isAuthenticated) {
       //       return reply.status(401).send({ error: "Authentication failed" });
       //     }
-      const isAuthenticated=true;
+      const isAuthenticated = await verifyAuth(request);
+      
+          if (!isAuthenticated.success) {
+            return reply.status(401).send({ error: "Authentication failed" });
+          }
       return verificationsController.getVerificationsHandler(request, reply, isAuthenticated);
     }
   );

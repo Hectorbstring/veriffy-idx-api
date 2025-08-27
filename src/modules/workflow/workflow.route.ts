@@ -18,7 +18,7 @@ export async function WorkflowRoutes(fastify: FastifyInstance) {
     ) => {
     const isAuthenticated = await verifyAuth(request);
       // const isAuthenticated={};
-    if (!isAuthenticated) {
+    if (!isAuthenticated.success) {
       return reply.status(401).send({ error: "Authentication failed" });
     }
       return workflowController.createWorkflowHandler(request, reply, isAuthenticated);
@@ -31,7 +31,7 @@ export async function WorkflowRoutes(fastify: FastifyInstance) {
     async (request: FastifyRequest, reply: FastifyReply) => {
       const isAuthenticated = await verifyAuth(request);
   
-      if (!isAuthenticated) {
+      if (!isAuthenticated.success) {
         return reply.status(401).send({ error: "Authentication failed" });
       }
       // list all workflows for tenant
@@ -46,7 +46,7 @@ fastify.get(
   async (request: FastifyRequest, reply: FastifyReply) => {
     const isAuthenticated = await verifyAuth(request);
 
-    if (!isAuthenticated) {
+    if (!isAuthenticated.success) {
       return reply.status(401).send({ error: "Authentication failed" });
     }
 
@@ -66,7 +66,7 @@ fastify.get(
     ) => {
          const isAuthenticated = await verifyAuth(request);
       // const isAuthenticated={};
-    if (!isAuthenticated) {
+    if (!isAuthenticated.success) {
       return reply.status(401).send({ error: "Authentication failed" });
     }
       return workflowController.updateWorkflow(request, reply, isAuthenticated);
@@ -78,7 +78,7 @@ fastify.get(
     async (request: FastifyRequest, reply: FastifyReply) => {
         const isAuthenticated = await verifyAuth(request);
 
-    if (!isAuthenticated) {
+    if (!isAuthenticated.success) {
       return reply.status(401).send({ error: "Authentication failed" });
     }
       return workflowController.deleteWorkflow(request, reply, isAuthenticated);
