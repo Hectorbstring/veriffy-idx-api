@@ -29,7 +29,7 @@ model Verification {
   clientId         String
   status           String    @default("pending")
   createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
+  updatedAt        DateTime?  @updatedAt
   hasError        Boolean?
   isComplete       Boolean?
   comment         String?

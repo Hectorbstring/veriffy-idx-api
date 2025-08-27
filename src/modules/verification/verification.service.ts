@@ -22,7 +22,7 @@ interface VerificationFilterProps {
 class VerificationService {
   constructor(private readonly workflowService: WorkflowService) {}
 
-  async generateVerification(data: CreateVerificationRequestBody) {
+  async generateVerification(data: any) {
     try {
       const workflow = await this.workflowService.findById({
         workflowId: data.workflowId,
