@@ -146,7 +146,7 @@ async create(input: {
         clientId: input.clientId,
         version: input.version,
         requiredProducts: productsForVerification,
-        idVerificationSteps: input.identityVerificationSteps,
+        identityVerificationSteps: input.identityVerificationSteps || undefined,
         tags: input.tags || [],
         webhookUrl: input.webhookUrl,
       },
