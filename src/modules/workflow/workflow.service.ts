@@ -71,6 +71,7 @@ async create(input: {
   version: string;
   webhookUrl?: string;
   requiredProducts: string[];
+  identityVerificationSteps?: string[];
   tags?: string[];
 }) {
   // Validate required fields
@@ -145,6 +146,7 @@ async create(input: {
         clientId: input.clientId,
         version: input.version,
         requiredProducts: productsForVerification,
+        idVerificationSteps: input.identityVerificationSteps,
         tags: input.tags || [],
         webhookUrl: input.webhookUrl,
       },
@@ -156,6 +158,7 @@ async create(input: {
       workflowName: newWorkflow.workflowName,
       version: newWorkflow.version,
       requiredProducts: newWorkflow.requiredProducts,
+      identityVerificationSteps: newWorkflow.identityVerificationSteps,
       createdAt: newWorkflow.createdAt,
       verificationStatus,
       verificationMessage
