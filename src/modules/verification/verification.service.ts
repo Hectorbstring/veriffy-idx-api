@@ -33,8 +33,7 @@ class VerificationService {
         throw new Error("Workflow doesnt exist in your tenant");
       }
 
-      const requiredProducts: RequiredProducts =
-        workflow.requiredProducts as RequiredProducts;
+      const requiredProducts=workflow.requiredProducts;
 
       const today = new Date();
       const threeDaysLater = new Date(today);
@@ -43,42 +42,14 @@ class VerificationService {
       const newVerification = await prisma.verification.create({
         data: {
           workflowId: data.workflowId,
-          thirdPartyReference: data.thirdPartyReference,
           isComplete: false,
           hasError: false,
           errorDetails: "null",
           priority: "High", // Default priority, can be changed later
           dueDate: threeDaysLater, // 3 days or user assigned
-          initiatedBy: "808mafia", //TO-DO must be assocaited to user
+          initiatedBy: "Verify_idx", //TO-DO must be assocaited to user
         },
       });
-
-      for (const element of requiredProducts) {
-        if (
-          element.product.includes(
-            workflowSchema.products.Enum.identity_verification
-          )
-        ) {
-          let identityVerificationSteps = [];
-
-          for (const service of element.services) {
-            identityVerificationSteps.push(service.name);
-          }
-
-          await prisma.identity_Verification.create({
-            data: {
-              status: "Pending",
-              steps: identityVerificationSteps,
-              results: [],
-              startedAt: new Date(),
-              retryCount: 0,
-              progress: 0,
-              priority: "High",
-              verificationId: newVerification.verificationId,
-            },
-          });
-        }
-      }
 
       return { verificationId: newVerification.verificationId };
     } catch (err) {

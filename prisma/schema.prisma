@@ -14,6 +14,7 @@ model Workflow {
   tenantId         String
   clientId         String
   requiredProducts String[]
+  idVerificationSteps   String[]
   tags             String[]
   webhookUrl       String?  // Add this line if missing
   createdAt        DateTime @default(now())
@@ -29,6 +30,10 @@ model Verification {
   status           String    @default("pending")
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
+  hasError        Boolean?
+  isComplete       Boolean?
+  comment         String?
+  errorDetails    String?
 
   // Produtos vinculados a esta verificação
   idScan           IDScan?           @relation("VerificationToIDScan")
