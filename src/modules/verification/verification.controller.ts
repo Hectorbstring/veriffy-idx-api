@@ -12,7 +12,7 @@ class VerificationController {
     }
 
     // Always force context tenantId
-    const body = { ...request.body, tenantId: isAuthenticated.tenantId };
+    const body = { ...request.body };
     const workflowId = body.workflowId;
     if (!workflowId) {
       return reply.status(400).send({ message: "Missing workflowId in request body." });

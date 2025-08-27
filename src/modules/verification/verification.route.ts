@@ -21,6 +21,7 @@ export async function VerificationRoutes(fastify: FastifyInstance) {
     async (
       request: FastifyRequest<{
         Body: {
+          tenantId: string;
           workflowId: string;
           thirdPartyReference: string;
         };
