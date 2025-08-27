@@ -85,11 +85,7 @@ async create(input: {
 
   try {
     // 1. Prepare products (correct typos if needed)
-    const productsForVerification = input.requiredProducts.flatMap(product => 
-  product === 'identity_verification' 
-    ? ['liveness', 'idScan', 'matchId', 'enrollment'] 
-    : product
-);
+    const productsForVerification = input.requiredProducts
 
     // 2. Verify products with tenant service (optional step)
     let verificationStatus = 'skipped';
