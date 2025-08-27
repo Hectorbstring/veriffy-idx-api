@@ -122,6 +122,11 @@ async create(input: {
         if (unverified.length > 0) {
           verificationStatus = 'unverified';
           verificationMessage = `Unverified products: ${unverified.join(', ')}`;
+          return {
+      success: false,
+      verificationMessage,
+      message: "No permission for using those products"
+    };
         } else {
           verificationStatus = 'verified';
           verificationMessage = 'All products verified';
@@ -134,7 +139,7 @@ async create(input: {
       return {
       success: false,
       verificationMessage,
-      message: "No permission for using those products"
+  
     };
     }
 
