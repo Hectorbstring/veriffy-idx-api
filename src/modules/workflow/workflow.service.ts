@@ -136,7 +136,8 @@ async create(input: {
       verificationMessage = (verificationError as any).message;
       return {
       success: false,
-      verificationMessage: "No permission for using those products"
+      verificationMessage,
+      message: "No permission for using those products"
     };
     }
 
