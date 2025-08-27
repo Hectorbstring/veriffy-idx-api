@@ -134,6 +134,11 @@ async create(input: {
       console.error('Product verification warning:', (verificationError as any).message);
       verificationStatus = 'verification_failed';
       verificationMessage = (verificationError as any).message;
+      return {
+      success: false,
+      verificationStatus,
+      verificationMessage
+    };
     }
 
     // 3. Create workflow
