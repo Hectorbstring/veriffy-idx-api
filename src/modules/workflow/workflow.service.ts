@@ -95,7 +95,7 @@ async create(input: {
       const controller = new AbortController();
       const abortTimer = setTimeout(() => controller.abort(), 5000);
       const verificationResponse = await fetch(
-        `http://localhost:3355/verify/tenantProducts`,
+        `${process.env.MIDDLEWARE_BASE_URL}/verify/tenantProducts`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
