@@ -8,6 +8,7 @@ import {
   verificationResults,
   workflowResults,
 } from "./websocket/verification-pub-sub";
+import logger from "../../utils/logger";
 
 interface VerificationFilterProps {
   workflowId: string;
@@ -163,34 +164,77 @@ class VerificationService {
     };
   }
 
-  async listVerificationsPerWorkflow({
-    workflowId,
-    thirdPartyReference,
-    isComplete,
-    hasError,
-    initiatedBy,
-    priority,
-    dueDate,
-  }: VerificationFilterProps) {
-    let dueDateFilter = undefined;
+  async listVerificationsPerWorkflow(
+  filters: any,
+  sortOptions: Record<string, 'asc' | 'desc'> = {}
+) {
+  try {
+    type SortableVerificationFields =
+      | 'verificationId'
+      | 'workflowId'
+      | 'dueDate'
+      | 'priority'
+      | 'isComplete'
+      | 'hasError'
+      | 'attempts';
 
-    if (dueDate) {
-      const startOfDay = new Date(dueDate);
-      startOfDay.setUTCHours(0, 0, 0, 0);
+    const validSortFields: Record<SortableVerificationFields, true> = {
+      verificationId: true,
+      workflowId: true,
+      dueDate: true,
+      priority: true,
+      isComplete: true,
+      hasError: true,
+      attempts: true
+    };
 
-      const endOfDay = new Date(dueDate);
-      endOfDay.setUTCHours(23, 59, 59, 999);
+    function isSortableField(field: string): field is SortableVerificationFields {
+      return field in validSortFields;
+    }
 
-      dueDateFilter = { gte: startOfDay, lte: endOfDay };
+    const prismaOrderBy = Object.entries(sortOptions)
+      .filter(([field]) => isSortableField(field))
+      .map(([field, direction]) => ({
+        [field]: direction
+      }));
+
+    if (prismaOrderBy.length === 0) {
+      prismaOrderBy.push({ dueDate: 'desc' });
     }
 
     const verifications = await prisma.verification.findMany({
-      where: {
+      where: filters,
+      orderBy: prismaOrderBy,
+      include: {
+        auditTrail: {
+          orderBy: { timestamp: 'desc' },
+          take: 1,
+          select: { to: true },
+        },
+        identity_verification: {
+          select: {
+            status: true,
+            results: true,
+          },
+        },
       },
     });
 
+    logger.trace('Verifications retrieved from DB', {
+      count: verifications.length,
+      sort: prismaOrderBy
+    });
+
     return verifications;
+  } catch (error) {
+    logger.error('Failed to retrieve verifications', {
+      error,
+      filters,
+      sortOptions
+    });
+    throw new Error('Failed to fetch verifications');
   }
+}
 }
 
 export { VerificationService };

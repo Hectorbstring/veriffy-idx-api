@@ -1,16 +1,15 @@
 import prismaClient from "../../database";
-import { Workflow } from "../workflow/workflow.models";
+// import { Workflow } from "../workflow/workflow.models";
 import { WorkflowService } from "../workflow/workflow.service";
 import { IdentityVerificationProps } from "./IdentityVerificationInterface";
 
 class IdentityVerificationService {
   async create({ workflowId, facetecController }: IdentityVerificationProps) {
-    const workflow = new WorkflowService().findById(workflowId);
+    // const workflow = new WorkflowService().findById(workflowId);
 
     const newIdentityVerification = await prismaClient.verification.create({
       data: {
-        workflowId: workflowId,
-        thirdPartyReference: "thirdPartyReference",
+        workflowId,
         isComplete: false,
         hasError: false,
         errorDetails: "null",

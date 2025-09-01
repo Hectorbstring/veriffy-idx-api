@@ -37,6 +37,7 @@ model Verification {
   dueDate         DateTime?
   initiatedBy     String?
   // Produtos vinculados a esta verificação
+  identity_verification   Identity_Verification?
   idScan           IDScan?           @relation("VerificationToIDScan")
   faceMatch        FaceMatch?        @relation("VerificationToFaceMatch")
   liveness         Liveness?         @relation("VerificationToLiveness")
@@ -47,6 +48,32 @@ model Verification {
   watchlist        Watchlist?        @relation("VerificationToWatchlist")
   nuibRequest      NuibRequest?       
   nuitRequest     NuitRequest?
+   auditTrail                    AuditTrail[]
+}
+
+model AuditTrail {
+    id             String        @id @default(auto()) @map("_id") @db.ObjectId
+    action         String
+    by             String
+    timestamp      DateTime
+    from           String?
+    to             String?
+    verification   Verification? @relation(fields: [verificationId], references: [verificationId], onDelete: Cascade)
+    verificationId String        @db.ObjectId
+}
+model Identity_Verification {
+    id             String        @id @default(auto()) @map("_id") @db.ObjectId
+    status         String
+    steps          String[]
+    startedAt      DateTime      @default(now())
+    results        Json[]
+    retryCount     Int
+    progress       Int           @default(0)
+    priority       String
+    verification   Verification? @relation(fields: [verificationId], references: [verificationId], onDelete: Cascade)
+    verificationId String        @unique @db.ObjectId
+    // workflow   Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+    // workflowId String   @unique @db.ObjectId
 }
 
 model IDScan {
