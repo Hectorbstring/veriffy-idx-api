@@ -18,34 +18,45 @@ export async function facetecRoutes(fastify: FastifyInstance) {
   );
 
   // Get facetec session token
-  fastify.get(
-    "/session-token",
-    async (request: FastifyRequest, reply: FastifyReply) => {
-      try {
-        
-        const ipAddress: string = request.ip;
-        const userAgent = request.headers["user-agent"] || "";
-  
-        const response: AxiosResponse = await axios.post(
-          `${process.env.FACETEC_BASE_URL}/session-token`,
-          {
-            headers: {
-              "X-Device-Key": request.headers["x-device-key"],
-              "Content-Type": request.headers["content-type"],
-              "X-User-Agent": request.headers["x-user-agent"],
-              "User-Agent": request.headers["user-agent"],
-              "X-FT-IPAddress": ipAddress.split(":")[0],
-            },
-          }
-        );
-  
-        return response;
-      } catch (error: any) {
-        console.error(error);
-        return error;
+ import { FastifyRequest, FastifyReply } from "fastify";
+import axios, { AxiosResponse } from "axios";
+
+fastify.get("/session-token", async (request: FastifyRequest, reply: FastifyReply) => {
+  try {
+    const ipAddress: string = request.ip;
+    const userAgent = request.headers["user-agent"] || "";
+
+    const response: AxiosResponse = await axios.post(
+      `${process.env.FACETEC_BASE_URL}/session-token`,
+      {}, // corpo vazio, se não houver dados
+      {
+        headers: {
+          "X-Device-Key": request.headers["x-device-key"],
+          "Content-Type": "application/json",
+          "X-User-Agent": request.headers["x-user-agent"] || "",
+          "User-Agent": userAgent,
+          "X-FT-IPAddress": ipAddress.split(":")[0],
+        },
       }
+    );
+
+    // ✅ Retorne apenas os dados
+    return reply.send(response.data);
+
+  } catch (error: any) {
+    console.error(error);
+
+    // ✅ Trate erro sem referências circulares
+    if (error.response) {
+      return reply.status(error.response.status).send({
+        message: error.message,
+        data: error.response.data,
+      });
+    } else {
+      return reply.status(500).send({ message: error.message });
     }
-  );
+  }
+});
 
   fastify.post(
     "/liveness-check",
