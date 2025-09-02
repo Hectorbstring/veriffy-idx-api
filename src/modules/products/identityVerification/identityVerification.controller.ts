@@ -57,7 +57,7 @@ class IdentityVerificationController {
       verificationId: string;
     };
         
-    const  tenantId = request.headers["tenantId"] as string;
+    const  tenantId = request.headers["tenantId"] as string || request.headers["tenantid"] as string;
     var verification: any;
     verification = await this.verificationService.findById({
             verificationId: verificationId,
