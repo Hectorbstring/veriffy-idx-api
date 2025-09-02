@@ -64,95 +64,115 @@ class IdentityVerificationController {
             tenantId: tenantId,
           })
     try {
-      const requiredProducts =
-        ((
-          verification = await this.verificationService.findById({
-            verificationId: verificationId,
-            tenantId: tenantId,
-          }),
-           console.log(verification.workflowId),
-          await this.workflowService.findById({
-            workflowId: verification.workflowId,
-            tenantId: tenantId,
-          })
-        ).requiredProducts) || [];
+  const verification = await this.verificationService.findById({
+    verificationId,
+    tenantId,
+  });
 
-      for (const element of requiredProducts) {
-        let details: string;
+  if (!verification) {
+    throw new NotFoundException(
+      HttpStatusCode.NotFound,
+      `Verification with ID ${verificationId} was not found!`
+    );
+  }
 
-        {
-          // console.log("got in");
-          const response: AxiosResponse =
-            await this.livenessCheckController.checkLiveness(request);
+  console.log(verification.workflowId);
 
-          // console.log("got out");
-          const data = response.data;
+  const workflow = await this.workflowService.findById({
+    workflowId: verification.workflowId,
+    tenantId,
+  });
 
-          const liveness: Liveness = {
-            date: data.callData.date,
-            faceScanSecurityChecks: data.faceScanSecurityChecks,
-            scanResultBlob: data.scanResultBlob,
-            success: data.success,
-            wasProcessed: data.wasProcessed,
-            auditTrailImage: requestBody.auditTrailImage,
-          };
-          
-          await this.identityVerificationService.updateLivenessDataVerification(
-            {
-              verificationId,
-              facetecData: JSON.stringify({ liveness }),
-            }
-          );
+  if (!workflow) {
+    throw new NotFoundException(
+      HttpStatusCode.NotFound,
+      `Workflow ${verification.workflowId} was not found!`
+    );
+  }
 
-          if (liveness.success) {
-            details = "Liveness was processed successfully!";
-          } else {
-            details = "Liveness Failed!";
-          }
+  const requiredProducts = workflow.requiredProducts || [];
 
-          verificationResults.publishVerification(verificationId, {
-            id: verificationId,
-            status: "Liveness Performed",
-            details: details,
-            timestamp: new Date(),
-          });
-          await logUsage({  tenantId,
+  if (!requiredProducts.length) {
+    verificationResults.publishVerification(verificationId, {
+      id: verificationId,
+      status: "Liveness Performed",
+      details: `Liveness failed! Workflow ${verification.workflowId} does not allow Identity Verification.`,
+      timestamp: new Date(),
+    });
+
+    return reply.status(401).send({
+      message: `Workflow ${verification.workflowId} is not allowed to use the Identity Verification Product!`,
+    });
+  }
+
+  for (const element of requiredProducts) {
+    const response: AxiosResponse = await this.livenessCheckController.checkLiveness(request);
+    const data = response.data;
+
+    const liveness: Liveness = {
+      date: data.callData.date,
+      faceScanSecurityChecks: data.faceScanSecurityChecks,
+      scanResultBlob: data.scanResultBlob,
+      success: data.success,
+      wasProcessed: data.wasProcessed,
+      auditTrailImage: requestBody.auditTrailImage,
+    };
+
+    await this.identityVerificationService.updateLivenessDataVerification({
+      verificationId,
+      facetecData: JSON.stringify({ liveness }),
+    });
+
+    const details = liveness.success
+      ? "Liveness was processed successfully!"
+      : "Liveness Failed!";
+
+    verificationResults.publishVerification(verificationId, {
+      id: verificationId,
+      status: "Liveness Performed",
+      details,
+      timestamp: new Date(),
+    });
+
+    await logUsage({
+      tenantId,
       productName: "liveness",
       workflowId: verification.workflowId,
       verificationId,
-      usedBy:"",
-      operation:"checkLiveness",
+      usedBy: "",
+      operation: "checkLiveness",
       result: details,
-      thirdPartyReference: verification.thirdPartyReference,
-      });
+    });
 
-          return reply.status(200).send(data);
-        }
-      }
+    return reply.status(200).send(data);
+  }
 
-      verificationResults.publishVerification(verificationId, {
-        id: verificationId,
-        status: "Liveness Performed",
-        details: `Liveness failed! Workflow ${verification.workflowId} is not allowed to use the Identity Verification Product!`,
-        timestamp: new Date(),
-      });
+  // Caso nenhum produto seja permitido
+  verificationResults.publishVerification(verificationId, {
+    id: verificationId,
+    status: "Liveness Performed",
+    details: `Liveness failed! Workflow ${verification.workflowId} does not allow Identity Verification.`,
+    timestamp: new Date(),
+  });
 
-      return reply.status(401).send({
-        message: `Workflow ${verification.workflowId} is not allowed to use the Identity Verification Product!`,
-      });
-    } catch (err: any) {
-      verificationResults.publishVerification(verificationId, {
-        id: verificationId,
-        status: "Liveness Performed",
-        details: `Liveness failed! The workflow to which the verification uses is not allowed to use the Identity Verification Product!`,
-        timestamp: new Date(),
-      });
+  return reply.status(401).send({
+    message: `Workflow ${verification.workflowId} is not allowed to use the Identity Verification Product!`,
+  });
+} catch (err: any) {
+  console.error("Error performing liveness:", err.message);
 
-      throw new NotFoundException(
-        HttpStatusCode.NotFound,
-        `Workflow ${verification.workflowId} was not found!`
-      );
-    }
+  verificationResults.publishVerification(verificationId, {
+    id: verificationId,
+    status: "Liveness Failed",
+    details: "An error occurred while performing liveness.",
+    timestamp: new Date(),
+  });
+
+  return reply.status(500).send({
+    message: "An error occurred while performing liveness.",
+    error: err.message,
+  });
+}
   }
 
   async enrollUser(
