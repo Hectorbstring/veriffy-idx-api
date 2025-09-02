@@ -1,3 +1,4 @@
+import { access } from "fs";
 import prismaClient from "../../../database";
 import { VerificationService } from "../../verification/verification.service";
 import { WorkflowService } from "../../workflow/workflow.service";
@@ -10,6 +11,8 @@ import {
 } from "./identityVerification.interface";
 import { Status } from "../../metrics";
 import { workflowResults } from "../../verification/websocket/verification-pub-sub";
+import { triggerWebhook } from "../../../utils/webhooks";
+import logger from "../../../utils/logger";
 
 class IdentityVerificationService {
   constructor(private readonly workflowService: WorkflowService) {}
@@ -18,12 +21,15 @@ class IdentityVerificationService {
     verificationId,
     facetecData,
   }: IdentityVerificationProps) {
-    const verification = await prismaClient.verification.findUnique({
-      where: { verificationId },
-    });
+    const verification = await new VerificationService(
+      new WorkflowService()
+    ).findByIdOnly({verificationId});
 
     let currentResults =
-      ((verification as any)?.identityVerification?.results?.[0] as Record<string, any>) || {};
+      (verification.products.identity_verification?.results?.[0] as Record<
+        string,
+        any
+      >) || {};
 
     const newLivenessData: Liveness = JSON.parse(facetecData).liveness;
 
@@ -37,7 +43,15 @@ class IdentityVerificationService {
     const newIdentityVerification = await prismaClient.verification.update({
       where: { verificationId },
       data: {
-        }
+        attempts: { increment: 1 },
+        identity_verification: {
+          update: {
+            results: [currentResults],
+            startedAt: new Date(),
+            retryCount: { increment: 1 },
+          },
+        },
+      },
     });
 
     console.log(" access");
@@ -51,13 +65,15 @@ class IdentityVerificationService {
     verificationId,
     facetecData,
   }: IdentityVerificationProps) {
-    const verification = await prismaClient.verification.findUnique({
-      where: { verificationId },
-      include: { identityVerification: true },
-    });
+    const verification = await new VerificationService(
+      new WorkflowService()
+    ).findByIdOnly({verificationId});
 
     let currentResults =
-      ((verification as any)?.identityVerification?.results?.[0] as Record<string, any>) || {};
+      (verification.products.identity_verification?.results?.[0] as Record<
+        string,
+        any
+      >) || {};
 
     const newEnrollment: Enrollment = JSON.parse(facetecData).enrollment;
 
@@ -71,22 +87,15 @@ class IdentityVerificationService {
     const newIdentityVerification = await prismaClient.verification.update({
       where: { verificationId },
       data: {
-        identityVerification: {
-          upsert: {
-            create: {
-              results: [currentResults],
-              startedAt: new Date(),
-              retryCount: 1,
-            },
-            update: {
-              results: [currentResults],
-              startedAt: new Date(),
-              retryCount: { increment: 1 },
-            },
+        attempts: { increment: 1 },
+        identity_verification: {
+          update: {
+            results: [currentResults],
+            startedAt: new Date(),
+            retryCount: { increment: 1 },
           },
         },
       },
-      include: { identityVerification: true },
     });
 
     return newIdentityVerification;
@@ -97,10 +106,10 @@ class IdentityVerificationService {
     facetecData,
   }: IdentityVerificationProps) {
     const photoIdMatchData: PhotoIDMatch = JSON.parse(facetecData).photoIdMatch;
-    const verification = await prismaClient.verification.findUnique({
-      where: { verificationId },
-      include: { identityVerification: true },
-    });
+
+    const verification = await new VerificationService(
+      new WorkflowService()
+    ).findByIdOnly({verificationId});
 
     console.log(photoIdMatchData.photoIDNextStepEnumInt);
 
@@ -126,7 +135,10 @@ class IdentityVerificationService {
     }
 
     let newResult =
-      ((verification as any)?.identityVerification?.results?.[0] as Record<string, any>) || {};
+      (verification.products.identity_verification?.results?.[0] as Record<
+        string,
+        any
+      >) || {};
 
     newResult = {
       ...newResult,
@@ -136,21 +148,14 @@ class IdentityVerificationService {
     const newIdentityVerification = await prismaClient.verification.update({
       where: { verificationId },
       data: {
-        identityVerification: {
-          upsert: {
-            create: {
-              results: [newResult],
-              startedAt: new Date(),
-              retryCount: 1,
-            },
-            update: {
-              results: [newResult],
-              startedAt: new Date(),
-            },
+        attempts: { increment: 1 },
+        identity_verification: {
+          update: {
+            results: [newResult],
+            startedAt: new Date(),
           },
         },
       },
-      include: { identityVerification: true },
     });
 
     if (photoIdMatchData.isCompletelyDone) {
@@ -168,10 +173,10 @@ class IdentityVerificationService {
     facetecData,
   }: IdentityVerificationProps) {
     const idScanData: IDScanOnly = JSON.parse(facetecData).idscanOnly;
-    const verification = await prismaClient.verification.findUnique({
-      where: { verificationId },
-      include: { identityVerification: true },
-    });
+
+    const verification = await new VerificationService(
+      new WorkflowService()
+    ).findByIdOnly({verificationId});
 
     console.log(idScanData.photoIDNextStepEnumInt);
 
@@ -197,7 +202,10 @@ class IdentityVerificationService {
     }
 
     let newResult =
-      ((verification as any)?.identityVerification?.results?.[0] as Record<string, any>) || {};
+      (verification.products.identity_verification?.results?.[0] as Record<
+        string,
+        any
+      >) || {};
 
     newResult = {
       ...newResult,
@@ -207,22 +215,15 @@ class IdentityVerificationService {
     const newIdentityVerification = await prismaClient.verification.update({
       where: { verificationId },
       data: {
-        identityVerification: {
-          upsert: {
-            create: {
-              results: [newResult],
-              startedAt: new Date(),
-              retryCount: 1,
-            },
-            update: {
-              results: [newResult],
-              startedAt: new Date(),
-              retryCount: { increment: 1 },
-            },
+        attempts: { increment: 1 },
+        identity_verification: {
+          update: {
+            results: [newResult],
+            startedAt: new Date(),
+            retryCount: { increment: 1 },
           },
         },
       },
-      include: { identityVerification: true },
     });
 
     if (idScanData.isCompletelyDone) {
@@ -235,86 +236,66 @@ class IdentityVerificationService {
   }
 
   async calculateProgress(verificationId: string): Promise<number> {
-    console.log("got in the calculator");
-    // Check how many steps are on the vector
-    const verification = await prismaClient.verification.findUnique({
-      where: { verificationId },
+  console.log("got in the calculator");
+
+  const verification = await new VerificationService(this.workflowService).findByIdOnly({ verificationId });
+
+  const nrOfSteps = verification.products.identity_verification?.steps.length || 0;
+
+  let success = 0;
+
+  const results = verification.products.identity_verification?.results[0] || {};
+  const idScanResults: IDScanOnly = (results as any)?.idscanOnly;
+  const LivenessResults: Liveness = (results as any)?.liveness;
+  const photoIdMatchResults: PhotoIDMatch = (results as any)?.photoIdMatch;
+
+  if (photoIdMatchResults?.success) success++;
+  if (LivenessResults?.success) success++;
+  if (idScanResults?.success) success++;
+
+  const progress: number = (success / nrOfSteps) * 100;
+  let status: Status = Status.Pending;
+
+  // Buscar o workflow associado para obter tenantId
+  const workflow = await this.workflowService.findById({workflowId: verification.workflowId});
+  const tenantId = workflow.tenantId;
+
+  if (progress === 100) {
+    verification.isComplete = true;
+    status = Status.Completed;
+
+    workflowResults.publishWorkflow(verification.workflowId, {
+      id: verification.workflowId,
+      status: "Verification Completed.",
+      details: `The verification verificationId: ${verification.verificationId} has been completed.`,
+      timestamp: new Date(),
     });
-    const workflow = await this.workflowService.findById({
-      workflowId: verification!.workflowId,
-      tenantId: "",
+
+    await triggerWebhook("verification.completed", tenantId, {
+      event: "verification.completed",
+      timestamp: new Date().toISOString(),
+      verificationId: verification.verificationId,
+      isComplete: verification.isComplete,
+      hasError: verification.hasError,
     });
+  }
 
-    const nrOfSteps = (workflow.identityVerificationSteps || []).length;
-
-    let success = 0;
-
-    // Check how many of them have the attribute "success" as "true"
-    let idScanResults: IDScanOnly = (
-      verification.products.identity_verification?.results[0] as any
-    )?.idscanOnly;
-
-    let LivenessResults: Liveness = (
-      verification.products.identity_verification?.results[0] as any
-    )?.liveness;
-
-    let photoIdMatchResults: PhotoIDMatch = (
-      verification.products.identity_verification?.results[0] as any
-    )?.photoIdMatch;
-
-    if (photoIdMatchResults) {
-      if (photoIdMatchResults.success) {
-        success++;
-      }
-    }
-    if (LivenessResults) {
-      if (LivenessResults.success) {
-        success++;
-      }
-    }
-    if (idScanResults) {
-      if (idScanResults.success) {
-        success++;
-      }
-    }
-
-    // According to that calculate the percentage
-
-    console.log(success);
-    console.log(nrOfSteps);
-
-    const progress: number = nrOfSteps > 0 ? (success / nrOfSteps) * 100 : 0;
-    let status: Status = Status.Pending;
-
-    // updating isCmoplete if verification is at 100%
-    if (progress == 100) {
-      verification.isComplete = true;
-      status = Status.Completed;
-
-      workflowResults.publishWorkflow(verification.workflowId, {
-        id: verification.workflowId,
-        status: "Verification Completed.",
-        details: `The verification verificationId: ${verification.verificationId} has been completed.`,
-        timestamp: new Date(),
-      });
-    }
-
-    await prismaClient.verification.update({
-      where: { verificationId },
-      data: {
-        isComplete: verification.isComplete,
-        identityVerification: {
-          update: {
-            progress: progress,
-            status: status,
-          },
+  await prismaClient.verification.update({
+    where: { verificationId },
+    data: {
+      isComplete: verification.isComplete,
+      identity_verification: {
+        update: {
+          progress,
+          status,
         },
       },
-    });
+    },
+  });
 
-    console.log(`Progress percentage is ${progress}%`);
+  logger.info(`Progress percentage is ${progress}%`);
 
-    return progress;
-  }
+  return progress;
+}
 }
 export { IdentityVerificationService };

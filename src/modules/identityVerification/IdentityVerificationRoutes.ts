@@ -7,6 +7,7 @@ import { EnrollmentController } from "../facetec/enrollment/enrollment.controlle
 import { PhotoIDMatchController } from "../facetec/PhotoIDMatch/photoIDMatch.controller";
 import { EnrollmentRequestBody } from "../facetec/enrollment/enrollment.models";
 import { PhotoIDMatchRequestBody } from "../facetec/PhotoIDMatch/photoIDMatch.models";
+import { verifyAuth } from "../../utils/authMiddleware.util";
 
 export async function IdentityVerificationRoutes(fastify: FastifyInstance) {
 
@@ -20,6 +21,12 @@ export async function IdentityVerificationRoutes(fastify: FastifyInstance) {
     fastify.get(
       "/workflows/:workflowId/facetec_status",
       async (request: FastifyRequest, reply: FastifyReply) => {
+         const authResult = await verifyAuth(request);
+    
+    if (!authResult.authorized) {
+      // Send the specific error message from verifyAuth
+      return reply.status(401).send(authResult.data || { error: "Authentication failed" });
+    }
         return new LivenessCheckController().checkStatus(request, reply);
       }
     );
@@ -30,6 +37,12 @@ export async function IdentityVerificationRoutes(fastify: FastifyInstance) {
       request: FastifyRequest<{ Body: LivenessRequestBody }>,
       reply: FastifyReply
     ) => {
+       const authResult = await verifyAuth(request);
+    
+    if (!authResult.authorized) {
+      // Send the specific error message from verifyAuth
+      return reply.status(401).send(authResult.data || { error: "Authentication failed" });
+    }
       return identityVerificationController.checkLiveness(request, reply);
       // return new LivenessCheckController().checkLiveness(request,reply)
     }
@@ -41,7 +54,12 @@ export async function IdentityVerificationRoutes(fastify: FastifyInstance) {
       request: FastifyRequest<{ Body: EnrollmentRequestBody }>,
       reply: FastifyReply
     ) => {
-        
+         const authResult = await verifyAuth(request);
+    
+    if (!authResult.authorized) {
+      // Send the specific error message from verifyAuth
+      return reply.status(401).send(authResult.data || { error: "Authentication failed" });
+    }
       return identityVerificationController.enrollUser(request, reply);
     }
   );
@@ -51,6 +69,12 @@ export async function IdentityVerificationRoutes(fastify: FastifyInstance) {
       request: FastifyRequest<{ Body: PhotoIDMatchRequestBody }>,
       reply: FastifyReply
     ) => {
+       const authResult = await verifyAuth(request);
+    
+    if (!authResult.authorized) {
+      // Send the specific error message from verifyAuth
+      return reply.status(401).send(authResult.data || { error: "Authentication failed" });
+    }
       return identityVerificationController.matchIDWithThePhoto(request, reply);
     }
   );

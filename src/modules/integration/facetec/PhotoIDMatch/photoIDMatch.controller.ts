@@ -146,7 +146,7 @@ class PhotoIDMatchController {
       return response;
     } catch (error) {
       console.log(error);
-      return reply.status(500).send(error);
+      return reply.status(500).send({error:"erro ao executar  metodo scanIDonly"});
     }
   }
 }

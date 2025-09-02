@@ -23,32 +23,45 @@ model Workflow {
 }
 
 model Verification {
-  verificationId          String   @id @map("_id") @default(auto()) @db.ObjectId
-  workflowId       String
-  workflow         Workflow? @relation(fields: [workflowId], references: [id])
-  status           String    @default("pending")
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime?  @updatedAt
-  hasError        Boolean?
-  isComplete       Boolean?
-  comment         String?
-  errorDetails    String?
-  priority        String?
-  dueDate         DateTime?
-  initiatedBy     String?
-  // Produtos vinculados a esta verificação
-  identity_verification   Identity_Verification?
-  idScan           IDScan?           @relation("VerificationToIDScan")
-  faceMatch        FaceMatch?        @relation("VerificationToFaceMatch")
-  liveness         Liveness?         @relation("VerificationToLiveness")
-  enrollment       Enrollment?       @relation("VerificationToEnrollment")
-  govDB_NUIT       GovDB_NUIT?       @relation("VerificationToGovDBNUIT")
-  govDB_NUIB       GovDB_NUIB?       @relation("VerificationToGovDBNUIB")
-  creditScore      CreditScore?      @relation("VerificationToCreditScore")
-  watchlist        Watchlist?        @relation("VerificationToWatchlist")
-  nuibRequest      NuibRequest?       
-  nuitRequest     NuitRequest?
-   auditTrail                    AuditTrail[]
+  verificationId                String                         @id @default(auto()) @map("_id") @db.ObjectId
+  workflow                      Workflow                       @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  workflowId                    String                         @db.ObjectId
+  thirdPartyReference           String
+  isComplete                    Boolean
+  hasError                      Boolean
+  errorDetails                  String?
+  initiatedBy                   String
+  priority                      String                         @default("Low")
+  attempts                      Int                            @default(0)
+  dueDate                       DateTime
+  credit_score                  Credit_Score?
+  ai_recommendation_assistant   Ai_Recommendation_Assistant?
+  deceased_api                  Deceased_Api?
+  address_lookup                Address_Lookup?
+  digital_signature_certificate Digital_Signature_Certificate?
+  government_database           Government_Database?
+  watchlist                     Watchlist?
+  identity_verification         Identity_Verification?
+  NuibRequest                   NuibRequest?
+  NuitRequest                   NuitRequest?
+  comment                       Comment[]
+  auditTrail                    AuditTrail[]
+  notification                  Notification[]
+
+  // ADICIONE AQUI:
+  webhookUrl                    String? // URL para notificação externa
+
+  @@map("Verification")
+}
+
+
+model Comment {
+    id             String        @id @default(auto()) @map("_id") @db.ObjectId
+    user           String
+    comment        String
+    timestamp      DateTime
+    verification   Verification? @relation(fields: [verificationId], references: [verificationId], onDelete: Cascade)
+    verificationId String        @db.ObjectId
 }
 
 model AuditTrail {
@@ -61,6 +74,16 @@ model AuditTrail {
     verification   Verification? @relation(fields: [verificationId], references: [verificationId], onDelete: Cascade)
     verificationId String        @db.ObjectId
 }
+
+model Notification {
+    id             String        @id @default(auto()) @map("_id") @db.ObjectId
+    type           String
+    sentAt         DateTime
+    message        String
+    verification   Verification? @relation(fields: [verificationId], references: [verificationId], onDelete: Cascade)
+    verificationId String        @db.ObjectId
+}
+
 model Identity_Verification {
     id             String        @id @default(auto()) @map("_id") @db.ObjectId
     status         String
@@ -76,101 +99,97 @@ model Identity_Verification {
     // workflowId String   @unique @db.ObjectId
 }
 
-model IDScan {
-  id          String   @id @map("_id") @default(auto()) @db.ObjectId
-  verificationId String       @unique
-  fullName       String?
-  docNumber      String?
-  expiryDate     String?
-  auditTrailImage String?
-  createdAt      DateTime     @default(now())
-  verification   Verification @relation("VerificationToIDScan", fields: [verificationId], references: [verificationId])
-}
-
-model FaceMatch {
-  id          String   @id @map("_id") @default(auto()) @db.ObjectId
-  verificationId String       @unique
-  similarity     Float?
-  auditTrailImage String?
-  fullName       String?
-  createdAt      DateTime     @default(now())
-  verification   Verification @relation("VerificationToFaceMatch", fields: [verificationId], references: [verificationId])
-}
-
-model Liveness {
-  id          String   @id @map("_id") @default(auto()) @db.ObjectId
-  verificationId String       @unique
-  passed         Boolean
-  auditTrailImage String?
-  createdAt      DateTime     @default(now())
-  verification   Verification @relation("VerificationToLiveness", fields: [verificationId], references: [verificationId])
-}
-
-model Enrollment {
-  id          String   @id @map("_id") @default(auto()) @db.ObjectId
-  verificationId String       @unique
-  auditTrailImage String?
-  enrollmentStatus String?
-  createdAt      DateTime     @default(now())
-  verification   Verification @relation("VerificationToEnrollment", fields: [verificationId], references: [verificationId])
-}
-
-model GovDB_NUIT {
-  id          String   @id @map("_id") @default(auto()) @db.ObjectId
-  verificationId String       @unique
-  nuitNumber     String?
-  fullName       String?
-  status         String       @default("pending")
-  createdAt      DateTime     @default(now())
-  verification   Verification @relation("VerificationToGovDBNUIT", fields: [verificationId], references: [verificationId])
-}
-
-model GovDB_NUIB {
-  id          String   @id @map("_id") @default(auto()) @db.ObjectId
-  verificationId String       @unique
-  nuibNumber     String?
-  status         String       @default("pending")
-  createdAt      DateTime     @default(now())
-  verification   Verification @relation("VerificationToGovDBNUIB", fields: [verificationId], references: [verificationId])
-}
-
-model CreditScore {
-  id          String   @id @map("_id") @default(auto()) @db.ObjectId
-  verificationId String       @unique
-  score          Int?
-  status         String?
-  createdAt      DateTime     @default(now())
-  verification   Verification @relation("VerificationToCreditScore", fields: [verificationId], references: [verificationId])
-}
-
 model Watchlist {
-  id          String   @id @map("_id") @default(auto()) @db.ObjectId
-  verificationId String       @unique
-  matched        Boolean
-  details        String?
-  createdAt      DateTime     @default(now())
-  verification   Verification @relation("VerificationToWatchlist", fields: [verificationId], references: [verificationId])
+    id             String        @id @default(auto()) @map("_id") @db.ObjectId
+    status         String
+    type           String
+    dependsOn      String[]
+    results        Json[]
+    progress       Int           @default(0)
+    priority       String
+    verification   Verification? @relation(fields: [verificationId], references: [verificationId], onDelete: Cascade)
+    verificationId String        @unique @db.ObjectId
+    // workflow   Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+    // workflowId String   @unique @db.ObjectId
 }
 
-model TenantProductUsageLog {
-  id                   String    @id @default(auto()) @map("_id") @db.ObjectId
-  tenantId             String    
-  productName         String
-  productId            String?    @db.ObjectId
-  workflowId           String?   @db.ObjectId
-  verificationId       String?   @db.ObjectId
-  usedAt               DateTime
-  usedBy               String?   // OIDC or user email
-  operation            String
-  quantity             Int       @default(1)
-  result               String?   // "SUCCESS", "FAILURE", etc.
-  thirdPartyReference  String?
-  meta                 Json?
-
-  @@index([tenantId])
-  @@index([productId])
-  @@index([usedAt])
+model Government_Database {
+    id             String        @id @default(auto()) @map("_id") @db.ObjectId
+    status         String
+    checks         String[]
+    results        String[]
+    progress       Int           @default(0)
+    priority       String
+    verification   Verification? @relation(fields: [verificationId], references: [verificationId], onDelete: Cascade)
+    verificationId String        @unique @db.ObjectId
+    // workflow   Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+    // workflowId String   @unique @db.ObjectId
 }
+
+model Digital_Signature_Certificate {
+    id             String        @id @default(auto()) @map("_id") @db.ObjectId
+    status         String
+    errorType      String
+    errorCode      String
+    errorMessage   String
+    results        String[]
+    progress       Int           @default(0)
+    priority       String
+    verification   Verification? @relation(fields: [verificationId], references: [verificationId], onDelete: Cascade)
+    verificationId String        @unique @db.ObjectId
+    // workflow     Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+    // workflowId   String   @unique @db.ObjectId
+}
+
+model Address_Lookup {
+    id             String        @id @default(auto()) @map("_id") @db.ObjectId
+    status         String
+    results        String[]
+    completedAt    DateTime
+    progress       Int           @default(0)
+    priority       String
+    verification   Verification? @relation(fields: [verificationId], references: [verificationId], onDelete: Cascade)
+    verificationId String        @unique @db.ObjectId
+    // workflow    Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+    // workflowId  String   @unique @db.ObjectId
+}
+
+model Deceased_Api {
+    id             String        @id @default(auto()) @map("_id") @db.ObjectId
+    status         String
+    results        String[]
+    progress       Int           @default(0)
+    priority       String
+    verification   Verification? @relation(fields: [verificationId], references: [verificationId], onDelete: Cascade)
+    verificationId String        @unique @db.ObjectId
+    // workflow   Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+    // workflowId String   @unique @db.ObjectId
+}
+
+model Ai_Recommendation_Assistant {
+    id             String        @id @default(auto()) @map("_id") @db.ObjectId
+    status         String
+    results        String[]
+    progress       Int           @default(0)
+    priority       String
+    verification   Verification? @relation(fields: [verificationId], references: [verificationId], onDelete: Cascade)
+    verificationId String        @unique @db.ObjectId
+    // workflow   Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+    // workflowId String   @unique @db.ObjectId
+}
+
+model Credit_Score {
+    id             String        @id @default(auto()) @map("_id") @db.ObjectId
+    status         String
+    results        String[]
+    progress       Int           @default(0)
+    priority       String
+    verification   Verification? @relation(fields: [verificationId], references: [verificationId], onDelete: Cascade)
+    verificationId String        @unique @db.ObjectId
+    // workflow   Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+    // workflowId String   @unique @db.ObjectId
+}
+
 model NuibRequest {
   id              String      @id @default(auto()) @map("_id") @db.ObjectId
   verification   Verification? @relation(fields: [verificationId], references: [verificationId], onDelete: Cascade)
@@ -207,4 +226,27 @@ model Webhook {
   secret        String   // optional HMAC signature secret
   createdAt     DateTime @default(now())
 }
+
+
+
+model TenantProductUsageLog {
+  id                   String    @id @default(auto()) @map("_id") @db.ObjectId
+  tenantId             String    
+  productName         String
+  productId            String?    @db.ObjectId
+  workflowId           String?   @db.ObjectId
+  verificationId       String?   @db.ObjectId
+  usedAt               DateTime
+  usedBy               String?   // OIDC or user email
+  operation            String
+  quantity             Int       @default(1)
+  result               String?   // "SUCCESS", "FAILURE", etc.
+  thirdPartyReference  String?
+  meta                 Json?
+
+  @@index([tenantId])
+  @@index([productId])
+  @@index([usedAt])
+}
+
 

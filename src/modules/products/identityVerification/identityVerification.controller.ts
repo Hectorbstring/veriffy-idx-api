@@ -5,9 +5,13 @@ import { LivenessRequestBody } from "../../integration/facetec/liveness/liveness
 import { EnrollmentController } from "../../integration/facetec/enrollment/enrollment.controller";
 import { EnrollmentRequestBody } from "../../integration/facetec/enrollment/enrollment.models";
 import { VerificationService } from "../../verification/verification.service";
-import { IDScanRequestBody,  MatchFaceScanRequestBody, PhotoIDMatchRequestBody,} from "../../integration/facetec/PhotoIDMatch/photoIDMatch.models";
+import {
+  IDScanRequestBody,
+  MatchFaceScanRequestBody,
+  PhotoIDMatchRequestBody,
+} from "../../integration/facetec/PhotoIDMatch/photoIDMatch.models";
 import { PhotoIDMatchController } from "../../integration/facetec/PhotoIDMatch/photoIDMatch.controller";
-import { AxiosResponse, HttpStatusCode } from "axios";
+import { AxiosResponse } from "axios";
 import { WorkflowService } from "../../workflow/workflow.service";
 import {
   Enrollment,
@@ -19,280 +23,201 @@ import {
   RequiredProducts,
   workflowSchema,
 } from "../../workflow/workflow.schema";
-import { NotFoundException } from "../../error/common/exceptions";
 import { verificationResults } from "../../verification/websocket/verification-pub-sub";
-
-import logUsage from "../../../utils/logUsage";
-import logger from "../../../utils/logger";
+import z from "zod";
+import logger  from "../../../utils/logger";
 
 class IdentityVerificationController {
-  private identityVerificationService: IdentityVerificationService;
-  private livenessCheckController: LivenessCheckController;
-  private enrollmentController: EnrollmentController;
-  private photoIDMatchController: PhotoIDMatchController;
-  private workflowService: WorkflowService;
-  private verificationService: VerificationService;
-  
   constructor(
-    identityVerificationService: IdentityVerificationService,
-    livenessCheckController: LivenessCheckController,
-    enrollmentController: EnrollmentController,
-    photoIDMatchController: PhotoIDMatchController,
-    workflowService: WorkflowService,
-    verificationService: VerificationService
-  ) {
-    this.identityVerificationService = identityVerificationService;
-    this.livenessCheckController = livenessCheckController;
-    this.enrollmentController = enrollmentController;
-    this.photoIDMatchController = photoIDMatchController;
-    this.workflowService = workflowService;
-    this.verificationService = verificationService;
+    private identityVerificationService: IdentityVerificationService,
+    private livenessCheckController: LivenessCheckController,
+    private enrollmentController: EnrollmentController,
+    private photoIDMatchController: PhotoIDMatchController,
+    private workflowService: WorkflowService,
+    private verificationService: VerificationService
+  ) {}
+
+  async isAllowed(
+    verificationId: string,
+    tenantId: string,
+    product: z.infer<typeof workflowSchema.products>,
+    service: string
+  ): Promise<boolean> {
+    logger.debug({ verificationId, tenantId, product, service }, "Checking permission in workflow");
+    const verification = await this.verificationService.findById({ verificationId });
+    const workflow = await this.workflowService.findById({ workflowId: verification.workflowId, tenantId });
+
+    const requiredProducts = workflow.requiredProducts as RequiredProducts;
+    return requiredProducts.some(
+      (rp) => rp.product === product && rp.services.some((s) => s.name === service)
+    );
   }
 
   async checkLiveness(
     request: FastifyRequest<{ Body: LivenessRequestBody }>,
     reply: FastifyReply
   ) {
-    const requestBody = request.body;
-    const { verificationId } = request.params as {
-      verificationId: string;
-    };
-        
-    const  tenantId = request.headers["tenantId"] as string || request.headers["tenantid"] as string;
-    var verification: any;
-    verification = await this.verificationService.findById({
-            verificationId: verificationId,
-            tenantId: tenantId,
-          })
+    const { verificationId } = request.params as { verificationId: string };
+    const tenantId = request.headers["tenantId"] as string;
+
     try {
-  const verification = await this.verificationService.findById({
-    verificationId,
-    tenantId,
-  });
+      const allowed = await this.isAllowed(
+        verificationId,
+        tenantId,
+        workflowSchema.products.Enum.identity_verification,
+        "liveness"
+      );
 
-  if (!verification) {
-    throw new NotFoundException(
-      HttpStatusCode.NotFound,
-      `Verification with ID ${verificationId} was not found!`
-    );
-  }
+      if (!allowed) {
+        logger.warn({ verificationId }, "Liveness not allowed for this workflow");
+        return reply.status(401).send({ message: "Not allowed to perform liveness" });
+      }
 
-  console.log(verification.workflowId);
+      const response = await this.livenessCheckController.checkLiveness(request);
+      const data = response.data;
 
-  const workflow = await this.workflowService.findById({
-    workflowId: verification.workflowId,
-    tenantId,
-  });
+      const liveness: Liveness = {
+        date: data.callData.date,
+        faceScanSecurityChecks: data.faceScanSecurityChecks,
+        scanResultBlob: data.scanResultBlob,
+        success: data.success,
+        wasProcessed: data.wasProcessed,
+        auditTrailImage: request.body.auditTrailImage,
+      };
 
-  if (!workflow) {
-    throw new NotFoundException(
-      HttpStatusCode.NotFound,
-      `Workflow ${verification.workflowId} was not found!`
-    );
-  }
+      await this.identityVerificationService.updateLivenessDataVerification({
+        verificationId,
+        facetecData: JSON.stringify({ liveness }),
+      });
 
-  const requiredProducts = workflow.requiredProducts || [];
-
-  if (!requiredProducts.length) {
-    verificationResults.publishVerification(verificationId, {
-      id: verificationId,
-      status: "Liveness Performed",
-      details: `Liveness failed! Workflow ${verification.workflowId} does not allow Identity Verification.`,
-      timestamp: new Date(),
-    });
-
-    return reply.status(401).send({
-      message: `Workflow ${verification.workflowId} is not allowed to use the Identity Verification Product!`,
-    });
-  }
-
-  
-    const response: AxiosResponse = await this.livenessCheckController.checkLiveness(request);
-    const data = response.data;
-  logger.info("liveness checked");
-    const liveness ={
-      date: data.callData.date,
-      faceScanSecurityChecks: data.faceScanSecurityChecks,
-      scanResultBlob: data.scanResultBlob,
-      passed: data.success,
-      auditTrailImage: requestBody.auditTrailImage,
-    };
-
-    // await this.identityVerificationService.updateLivenessDataVerification({
-    //   verificationId,
-    //   facetecData: JSON.stringify({ liveness }),
-    // });
-
-    const details = liveness.passed
-      ? "Liveness was processed successfully!"
-      : "Liveness Failed!";
-
-    // verificationResults.publishVerification(verificationId, {
-    //   id: verificationId,
-    //   status: "Liveness Performed",
-    //   details,
-    //   timestamp: new Date(),
-    // });
-
-    await logUsage({
-      tenantId,
-      productName: "liveness",
-      workflowId: verification.workflowId,
-      verificationId,
-      usedBy: "",
-      operation: "checkLiveness",
-      result: details,
-    });
-
-    return reply.status(200).send(data);
-  
-
-  // Caso nenhum produto seja permitido
-  verificationResults.publishVerification(verificationId, {
-    id: verificationId,
-    status: "Liveness Performed",
-    details: `Liveness failed! Workflow ${verification.workflowId} does not allow Identity Verification.`,
-    timestamp: new Date(),
-  });
-
-  return reply.status(401).send({
-    message: `Workflow ${verification.workflowId} is not allowed to use the Identity Verification Product!`,
-  });
-} catch (err: any) {
-  console.error("Error performing liveness:", err.message);
-
-  verificationResults.publishVerification(verificationId, {
-    id: verificationId,
-    status: "Liveness Failed",
-    details: "An error occurred while performing liveness.",
-    timestamp: new Date(),
-  });
-
-  return reply.status(500).send({
-    message: "An error occurred while performing liveness.",
-    error: err.message,
-  });
-}
+      logger.info({ verificationId }, "Liveness processed");
+      return reply.status(200).send(data);
+    } catch (error) {
+      logger.error(error, "Liveness check failed");
+      return reply.status(500).send({ error: "Failed to process liveness" });
+    }
   }
 
   async enrollUser(
     request: FastifyRequest<{ Body: EnrollmentRequestBody }>,
     reply: FastifyReply
   ) {
-    const requestBody = request.body;
-
     const { verificationId } = request.params as { verificationId: string };
-     const  tenantId = request.headers["tenant"] as string;
+    const tenantId = request.headers["tenantId"] as string;
 
-      var verification: any;
-    verification = await this.verificationService.findById({
-            verificationId: verificationId,
-            tenantId: tenantId,
-          })
     try {
-      const requiredProducts=
-        ((
-          await this.workflowService.findById({
-            workflowId: requestBody.workflowId,
-            tenantId: tenantId,
-          })
-        ).requiredProducts) || [];
+      const allowed = await this.isAllowed(
+        verificationId,
+        tenantId,
+        workflowSchema.products.Enum.identity_verification,
+        "enrollment"
+      );
 
-      for (const element of requiredProducts) {
-        let details: string;
-
-         {
-          const response: AxiosResponse =
-            await this.enrollmentController.enrollUser(request, reply);
-
-          const data = response.data;
-
-          const enrollment: Enrollment = {
-            externalDatabaseRefID: data.externalDatabaseRefID,
-            date: data.callData.date,
-            faceScanSecurityChecks: data.faceScanSecurityChecks,
-            scanResultBlob: data.scanResultBlob,
-            success: data.success,
-            wasProcessed: data.wasProcessed,
-            auditTrailImage: requestBody.auditTrailImage,
-          };
-
-          await this.identityVerificationService.updateEnrollmentVerification({
-            verificationId,
-            facetecData: JSON.stringify({ enrollment }),
-          });
-
-          if (enrollment.success) {
-            details = "Enrollment was processed successfully!";
-          } else {
-            details = "Enrollment Failed!";
-          }
-
-          verificationResults.publishVerification(verificationId, {
-            id: verificationId,
-            status: "Enrollment Performed",
-            details: details,
-            timestamp: new Date(),
-          });
-
-          await logUsage({  tenantId,
-      productName: "enrollment",
-      workflowId: verification.workflowId,
-      verificationId,
-      usedBy:"",
-      operation:"enrollment",
-      result: details,
-      thirdPartyReference: verification.thirdPartyReference,
-      });
-
-          return reply.status(201).send(data);
-        }
+      if (!allowed) {
+        logger.warn({ verificationId }, "Enrollment not allowed for this workflow");
+        return reply.status(401).send({ message: "Not allowed to perform enrollment" });
       }
 
-      return reply.status(401).send({
-        message:
-          "This workflow is not allowed to use the Identity Verification Product!",
-      });
-    } catch (err: any) {
-      verificationResults.publishVerification(verificationId, {
-        id: verificationId,
-        status: "Enrollment Performed",
-        details: `Enrollment failed! The workflow to which the verification uses is not allowed to use the Identity Verification Product!`,
-        timestamp: new Date(),
+      const response = await this.enrollmentController.enrollUser(request, reply);
+      const data = response.data;
+
+      const enrollment: Enrollment = {
+        externalDatabaseRefID: data.externalDatabaseRefID,
+        date: data.callData.date,
+        faceScanSecurityChecks: data.faceScanSecurityChecks,
+        scanResultBlob: data.scanResultBlob,
+        success: data.success,
+        wasProcessed: data.wasProcessed,
+        auditTrailImage: request.body.auditTrailImage,
+      };
+
+      await this.identityVerificationService.updateEnrollmentVerification({
+        verificationId,
+        facetecData: JSON.stringify({ enrollment }),
       });
 
-      throw new NotFoundException(
-        HttpStatusCode.NotFound,
-        `Workflow ${requestBody.workflowId} was not found!`
-      );
+      logger.info({ verificationId }, "Enrollment processed");
+      return reply.status(201).send(data);
+    } catch (error) {
+      logger.error(error, "Enrollment failed");
+      return reply.status(500).send({ error: "Failed to enroll user" });
     }
   }
 
   async getEnrolledUser(
-    request: FastifyRequest<{
-      Params: { externalDatabaseRefID: string; workflowId: string };
-      Querystring: { storeAsFaceVector?: boolean };
-    }>,
+  request: FastifyRequest<{
+    Params: { externalDatabaseRefID: string; workflowId: string };
+    Querystring: { storeAsFaceVector?: boolean };
+  }>,
+  reply: FastifyReply
+) {
+  const tenantId = request.headers["tenantId"] as string;
+  const { workflowId } = request.params;
+
+  try {
+    const workflow = await this.workflowService.findById({
+      workflowId,
+      tenantId,
+    });
+
+    if (!workflow) {
+      logger.warn({ workflowId }, "Workflow not found");
+      return reply.status(404).send({ error: "Workflow not found" });
+    }
+
+    const response: AxiosResponse = await this.enrollmentController.getEnrolledUser(request, reply);
+    logger.info({ workflowId }, "Successfully retrieved enrolled user");
+    return reply.status(200).send(response.data);
+  } catch (error) {
+    logger.error(error, "Failed to get enrolled user");
+    return reply.status(500).send({ error: "Failed to get enrolled user" });
+  }
+}
+
+
+  async postIDScanOnly(
+    request: FastifyRequest<{ Body: IDScanRequestBody }>,
     reply: FastifyReply
   ) {
+    const { verificationId } = request.params as { verificationId: string };
+    const tenantId = request.headers["tenantId"] as string;
+
     try {
-      const { workflowId } = request.params as { workflowId: string };
-      await this.workflowService.findById({
-        workflowId,
-        tenantId: request.user.tenantId,
+      const allowed = await this.isAllowed(
+        verificationId,
+        tenantId,
+        workflowSchema.products.Enum.identity_verification,
+        "idscan"
+      );
+
+      if (!allowed) {
+        logger.warn({ verificationId }, "ID Scan not allowed for this workflow");
+        return reply.status(401).send({ message: "Not allowed to perform ID Scan" });
+      }
+
+      const response = await this.photoIDMatchController.scanIDOnly(request, reply);
+      const data = response.data;
+
+      const idscanOnly: IDScanOnly = {
+        ...data,
+        idScanSecurityChecks: {
+          frontAuditTrailVerificationCheckSucceeded:
+            data.idScanSecurityChecks.frontAuditTrailVerificationCheckSucceeded,
+          replayCheckSucceeded: data.idScanSecurityChecks.replayCheckSucceeded,
+          sessionTokenCheckSucceeded: data.idScanSecurityChecks.sessionTokenCheckSucceeded,
+        },
+      };
+
+      await this.identityVerificationService.updateIDScanDataVerification({
+        verificationId,
+        facetecData: JSON.stringify({ idscanOnly }),
       });
 
-      const response: AxiosResponse =
-        await this.enrollmentController.getEnrolledUser(request, reply);
-
-      return reply.status(200).send(response.data);
-    } catch (err) {
-      const error = err as any;
-      console.error(error);
-      return (
-        reply.status(400).send(error.response?.message) ||
-        reply.status(400).send(error.data)
-      );
+      logger.info({ verificationId }, "ID Scan processed");
+      return reply.status(200).send(data);
+    } catch (error) {
+      logger.error(error, "ID Scan failed");
+      return reply.status(500).send({ error: "Failed to perform ID Scan" });
     }
   }
 
@@ -300,154 +225,39 @@ class IdentityVerificationController {
     request: FastifyRequest<{ Body: PhotoIDMatchRequestBody }>,
     reply: FastifyReply
   ) {
-    const requestBody = request.body;
-    const  tenantId = request.headers["tenant"] as string;
-    const { verificationId } = request.params as {
-      verificationId: string;
-    };
+    const { verificationId } = request.params as { verificationId: string };
+    const tenantId = request.headers["tenantId"] as string;
 
-    var verification: any;
-    verification = await this.verificationService.findById({
-            verificationId: verificationId,
-            tenantId: tenantId,
-          })
     try {
-      const requiredProducts=
-        ((
-          await this.workflowService.findById({
-            workflowId: requestBody.workflowId,
-            tenantId: request.user.tenantId,
-          })
-        ).requiredProducts) || [];
+      const allowed = await this.isAllowed(
+        verificationId,
+        tenantId,
+        workflowSchema.products.Enum.identity_verification,
+        "match_id"
+      );
 
-      for (const element of requiredProducts) {
-        let details: string;
-
-        if (
-          element.product.includes(
-            workflowSchema.products.Enum.identity_verification
-          )
-        ) {
-          const response: AxiosResponse =
-            await this.photoIDMatchController.matchIDWithThePhoto(
-              request,
-              reply
-            );
-
-          const data = response.data;
-
-          const photoIdMatchData: PhotoIDMatch = {
-            didCompleteIDScanWithoutMatching:
-              data.didCompleteIDScanWithoutMatching,
-            matchLevel: data.matchLevel,
-            matchLevelNFCToFaceMap: data.matchLevelNFCToFaceMap,
-            didCompleteIDScanWithUnexpectedMedia:
-              data.didCompleteIDScanWithUnexpectedMedia,
-            didCompleteIDScanWithoutMatchingOCRTemplate:
-              data.didCompleteIDScanWithoutMatchingOCRTemplate,
-            didMatchIDScanToOCRTemplate: data.didMatchIDScanToOCRTemplate,
-            digitalIDSpoofStatusEnumInt: data.digitalIDSpoofStatusEnumInt,
-            externalDatabaseRefID: data.externalDatabaseRefID,
-            documentData: data.documentData,
-            scannedIDPhotoFaceFoundWithMinimumQuality:
-              data.scannedIDPhotoFaceFoundWithMinimumQuality,
-            extractedNFCImage: data.extractedNFCImage,
-            extractedTextBase64JSON: data.extractedTextBase64JSON,
-            faceOnDocumentStatusEnumInt: data.faceOnDocumentStatusEnumInt,
-            fullIDStatusEnumInt: data.fullIDStatusEnumInt,
-            idScanAgeEstimateGroupEnumInt: data.idScanAgeEstimateGroupEnumInt,
-            idScanAgeEstimateGroupV2EnumInt:
-              data.idScanAgeEstimateGroupV2EnumInt,
-            idScanAgeV2GroupEnumInt: data.idScanAgeV2GroupEnumInt,
-            faceMapAgeEstimateGroupV2: data.faceMapAgeEstimateGroupV2,
-            idScanSessionId: data.idScanSessionId,
-            isCompletelyDone: data.isCompletelyDone,
-            isIDScanIncomplete: data.isIDScanIncomplete,
-            isReadyForUserConfirmation: data.isReadyForUserConfirmation,
-            mrzStatusEnumInt: data.mrzStatusEnumInt,
-            nfcAuthenticationStatusEnumInt: data.nfcAuthenticationStatusEnumInt,
-            nfcStatusEnumInt: data.nfcStatusEnumInt,
-            ocrResults: data.ocrResults,
-            photoIDFaceCrop: data.photoIDFaceCrop,
-            photoIDBackCrop: data.photoIDBackCrop,
-            photoIDFrontCrop: data.photoIDFrontCrop,
-            photoIDNextStepEnumInt: data.photoIDNextStepEnumInt,
-            photoIDPrimarySignatureCrop: data.photoIDPrimarySignatureCrop,
-            photoIDSecondarySignatureCrop: data.photoIDSecondarySignatureCrop,
-            photoIDTamperingEvidenceBackImage:
-              data.photoIDTamperingEvidenceBackImage,
-            photoIDTamperingEvidenceFrontImage:
-              data.photoIDTamperingEvidenceFrontImage,
-            scanResultBlob: data.scanResultBlob,
-            success: data.success,
-            textOnDocumentStatusEnumInt: data.textOnDocumentStatusEnumInt,
-            unexpectedMediaEncounteredAtLeastOnce:
-              data.unexpectedMediaEncounteredAtLeastOnce,
-            wasProcessed: data.wasProcessed,
-            watermarkAndHologramStatusEnumInt:
-              data.watermarkAndHologramStatusEnumInt,
-          };
-
-          const { verificationId } = request.params as {
-            verificationId: string;
-          };
-
-          await this.identityVerificationService.updatePhotoIdMatchDataVerification(
-            {
-              verificationId,
-              facetecData: JSON.stringify({ photoIdMatch: photoIdMatchData }),
-            }
-          );
-
-          if (photoIdMatchData.success) {
-            details = "Match ID with Photo was processed successfully!";
-          } else {
-            details = "Match ID with Photo Failed!";
-          }
-
-          verificationResults.publishVerification(verificationId, {
-            id: verificationId,
-            status: "Match ID with Photo Performed",
-            details: details,
-            timestamp: new Date(),
-          });
-
-          await logUsage({  tenantId,
-      productName: "matchId",
-      workflowId: verification.workflowId,
-      verificationId,
-      usedBy:"",
-      operation:"machId",
-      result: details,
-      thirdPartyReference: verification.thirdPartyReference,
-      });
-
-          return reply.status(200).send(data);
-        }
+      if (!allowed) {
+        logger.warn({ verificationId }, "Match ID not allowed for this workflow");
+        return reply.status(401).send({ message: "Not allowed to match ID with photo" });
       }
 
-      verificationResults.publishVerification(verificationId, {
-        id: verificationId,
-        status: "Match ID with Photo Performed",
-        details: `Match ID with Photo failed! Workflow ${requestBody.workflowId} is not allowed to use the Identity Verification Product!`,
-        timestamp: new Date(),
+      const response = await this.photoIDMatchController.matchIDWithThePhoto(request, reply);
+      const data = response.data;
+
+      const photoIdMatch: PhotoIDMatch = {
+        ...data,
+      };
+
+      await this.identityVerificationService.updatePhotoIdMatchDataVerification({
+        verificationId,
+        facetecData: JSON.stringify({ photoIdMatch }),
       });
 
-      return reply.status(401).send({
-        message: `Workflow ${requestBody.workflowId} is not allowed to use the Identity Verification Product!`,
-      });
-    } catch (err: any) {
-      verificationResults.publishVerification(verificationId, {
-        id: verificationId,
-        status: "Match ID with Photo Performed",
-        details: `Match ID with Photo failed! The workflow to which the verification uses is not allowed to use the Identity Verification Product!`,
-        timestamp: new Date(),
-      });
-
-      throw new NotFoundException(
-        HttpStatusCode.NotFound,
-        `Workflow ${requestBody.workflowId} was not found!`
-      );
+      logger.info({ verificationId }, "Photo ID match processed");
+      return reply.status(200).send(data);
+    } catch (error) {
+      logger.error(error, "Match ID failed");
+      return reply.status(500).send({ error: "Failed to match ID with photo" });
     }
   }
 
@@ -455,180 +265,26 @@ class IdentityVerificationController {
     request: FastifyRequest<{ Body: MatchFaceScanRequestBody }>,
     reply: FastifyReply
   ) {
+    const { verificationId } = request.params as { verificationId: string };
+
     try {
-      const response: AxiosResponse =
-        await this.photoIDMatchController.matchFaceScans(request, reply);
-
+      const response = await this.photoIDMatchController.matchFaceScans(request, reply);
       const data = response.data;
-
-      const { verificationId } = request.params as { verificationId: string };
 
       await this.identityVerificationService.updateLivenessDataVerification({
         verificationId,
         facetecData: JSON.stringify(data),
       });
 
+      logger.info({ verificationId }, "Face scan matched");
       return reply.status(201).send(data);
-    } catch (err: any) {
-      const error = err as any;
-      console.error(error);
-      return (
-        reply.status(400).send(error.response?.message) ||
-        reply.status(400).send(error.data)
-      );
+    } catch (error) {
+      logger.error(error, "Match face scan failed");
+      return reply.status(500).send({ error: "Failed to match face scans" });
     }
   }
 
-  async postIDScanOnly(
-    request: FastifyRequest<{ Body: IDScanRequestBody }>,
-    reply: FastifyReply
-  ) {
-    const requestBody = request.body;
-    const  tenantId = request.headers["tenant"] as string;
-    const { verificationId } = request.params as {
-      verificationId: string;
-    };
-    // New structure
-       var verification: any;
-    verification = await this.verificationService.findById({
-            verificationId: verificationId,
-            tenantId: tenantId,
-          })
-    try {
-      const requiredProducts =
-        ((
-          await this.workflowService.findById({
-            workflowId: requestBody.workflowId,
-            tenantId: request.user.tenantId,
-          })
-        ).requiredProducts) || [];
-
-      for (const element of requiredProducts) {
-        let details: string;
-
-        if (
-          element.product.includes(
-            workflowSchema.products.Enum.identity_verification
-          )
-        ) {
-          const response: AxiosResponse =
-          await this.photoIDMatchController.scanIDOnly(request, reply);
-
-          const data = response.data;
-
-          const idscanOnly: IDScanOnly = {
-            didCompleteIDScanWithUnexpectedMedia:
-              data.didCompleteIDScanWithUnexpectedMedia,
-            didCompleteIDScanWithoutMatchingOCRTemplate:
-              data.didCompleteIDScanWithoutMatchingOCRTemplate,
-            didMatchIDScanToOCRTemplate: data.didMatchIDScanToOCRTemplate,
-            digitalIDSpoofStatusEnumInt: data.digitalIDSpoofStatusEnumInt,
-            externalDatabaseRefID: data.externalDatabaseRefID,
-            documentData: data.documentData,
-            scannedIDPhotoFaceFoundWithMinimumQuality:
-              data.scannedIDPhotoFaceFoundWithMinimumQuality,
-            extractedNFCImage: data.extractedNFCImage,
-            extractedTextBase64JSON: data.extractedTextBase64JSON,
-            faceOnDocumentStatusEnumInt: data.faceOnDocumentStatusEnumInt,
-            fullIDStatusEnumInt: data.fullIDStatusEnumInt,
-            idScanAgeEstimateGroupEnumInt: data.idScanAgeEstimateGroupEnumInt,
-            idScanAgeEstimateGroupV2EnumInt:
-              data.idScanAgeEstimateGroupV2EnumInt,
-            idScanAgeV2GroupEnumInt: data.idScanAgeV2GroupEnumInt,
-            idScanSecurityChecks: {
-              frontAuditTrailVerificationCheckSucceeded:
-                data.idScanSecurityChecks
-                  .frontAuditTrailVerificationCheckSucceeded,
-              replayCheckSucceeded:
-                data.idScanSecurityChecks.replayCheckSucceeded,
-              sessionTokenCheckSucceeded:
-                data.idScanSecurityChecks.replayCheckSucceeded,
-            },
-            isCompletelyDone: data.isCompletelyDone,
-            isIDScanIncomplete: data.isIDScanIncomplete,
-            isReadyForUserConfirmation: data.isReadyForUserConfirmation,
-            mrzStatusEnumInt: data.mrzStatusEnumInt,
-            nfcAuthenticationStatusEnumInt: data.nfcAuthenticationStatusEnumInt,
-            nfcStatusEnumInt: data.nfcStatusEnumInt,
-            ocrResults: data.ocrResults,
-            photoIDFaceCrop: data.photoIDFaceCrop,
-            photoIDBackCrop: data.photoIDBackCrop,
-            photoIDFrontCrop: data.photoIDFrontCrop,
-            photoIDNextStepEnumInt: data.photoIDNextStepEnumInt,
-            photoIDPrimarySignatureCrop: data.photoIDPrimarySignatureCrop,
-            photoIDSecondarySignatureCrop: data.photoIDSecondarySignatureCrop,
-            photoIDTamperingEvidenceBackImage:
-              data.photoIDTamperingEvidenceBackImage,
-            photoIDTamperingEvidenceFrontImage:
-              data.photoIDTamperingEvidenceFrontImage,
-            scanResultBlob: data.scanResultBlob,
-            success: data.success,
-            textOnDocumentStatusEnumInt: data.textOnDocumentStatusEnumInt,
-            unexpectedMediaEncounteredAtLeastOnce:
-              data.unexpectedMediaEncounteredAtLeastOnce,
-            wasProcessed: data.wasProcessed,
-            watermarkAndHologramStatusEnumInt:
-              data.watermarkAndHologramStatusEnumInt,
-          };
-
-          const { verificationId } = request.params as {
-            verificationId: string;
-          };
-
-          await this.identityVerificationService.updateIDScanDataVerification({
-            verificationId,
-            facetecData: JSON.stringify({ idscanOnly }),
-          });
-
-          if (idscanOnly.success) {
-            details = "ID scan was processed successfully!";
-          } else {
-            details = "ID scan Failed!";
-          }
-
-          verificationResults.publishVerification(verificationId, {
-            id: verificationId,
-            status: "ID Scan Performed",
-            details: details,
-            timestamp: new Date(),
-          });
-          
-          await logUsage({  tenantId,
-      productName: "idScan",
-      workflowId: verification.workflowId,
-      verificationId,
-      usedBy:"",
-      operation:"enrollment",
-      result: details,
-      thirdPartyReference: verification.thirdPartyReference,
-      });
-          return reply.status(200).send(data);
-        }
-      }
-
-      verificationResults.publishVerification(verificationId, {
-        id: verificationId,
-        status: "ID scan Performed",
-        details: `ID scan failed! Workflow ${requestBody.workflowId} is not allowed to use the Identity Verification Product!`,
-        timestamp: new Date(),
-      });
-
-      return reply.status(401).send({
-        message: `Workflow ${requestBody.workflowId} is not allowed to use the Identity Verification Product!`,
-      });
-    } catch (err: any) {
-      verificationResults.publishVerification(verificationId, {
-        id: verificationId,
-        status: "ID scan Performed",
-        details: `ID scan failed! The workflow to which the verification uses is not allowed to use the Identity Verification Product!`,
-        timestamp: new Date(),
-      });
-
-      throw new NotFoundException(
-        HttpStatusCode.NotFound,
-        `Workflow ${requestBody.workflowId} was not found!`
-      );
-    }
-  }
 }
+
+
 export { IdentityVerificationController };

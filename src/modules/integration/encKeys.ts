@@ -1,5 +1,5 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { verifyAuth } from "../../../utils/authMiddleware.util";
+import { verifyAuth } from "../../utils/authMiddleware.util";
 
 export async function encKeyRoutes(fastify: FastifyInstance) {
 fastify.get(

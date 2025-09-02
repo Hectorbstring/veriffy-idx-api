@@ -64,6 +64,8 @@ class LivenessCheckController {
         `${process.env.FACETEC_BASE_URL}/liveness-3d`,
         { faceScan, auditTrailImage, lowQualityAuditTrailImage, sessionId },
         {
+
+          //
           headers: {
             "X-Device-Key": request.headers["x-device-key"],
             "Content-Type": request.headers["content-type"],

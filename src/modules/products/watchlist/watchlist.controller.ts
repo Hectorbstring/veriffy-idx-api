@@ -45,11 +45,9 @@ class WatchlistController {
       const data = response.data;
 
       const { workflowId } = request.params as { workflowId: string };
-      const tenantId = (request.headers["tenant"] || request.headers["tenantid"] || request.headers["tenantId"]) as string;
 
       const watchlist = await this.watchlistService.create({
         workflowId,
-        tenantId,
         screeningData: JSON.stringify(data),
       });
 
@@ -74,8 +72,8 @@ class WatchlistController {
   ) {
     try {
       const { workflowId } = request.params as { workflowId: string };
-      const tenantId = (request.headers["tenant"] || request.headers["tenantid"] || request.headers["tenantId"]) as string;
-      await this.workflowService.findById({ workflowId, tenantId });
+
+      await new WorkflowService().findById(workflowId);
 
       const response: AxiosResponse =
         await this.refinitivController.getScreeningDetails(request, reply);
