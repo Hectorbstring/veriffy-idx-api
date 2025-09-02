@@ -23,22 +23,24 @@ export async function facetecRoutes(fastify: FastifyInstance) {
 
 fastify.get("/session-token", async (request: FastifyRequest, reply: FastifyReply) => {
   try {
-    const ipAddress: string = request.ip;
+      const ipAddress: string = request.ip;
+    const deviceKey = request.headers["x-device-key"];
+    const sdkUserAgent = request.headers["x-user-agent"];
     const userAgent = request.headers["user-agent"] || "";
 
-    const response: AxiosResponse = await axios.post(
-      `${process.env.FACETEC_BASE_URL}/session-token`,
-      {}, // corpo vazio, se não houver dados
-      {
-        headers: {
-          "X-Device-Key": request.headers["x-device-key"],
-          "Content-Type": "application/json",
-          "X-User-Agent": request.headers["x-user-agent"] || "",
-          "User-Agent": userAgent,
-          "X-FT-IPAddress": ipAddress.split(":")[0],
-        },
-      }
-    );
+    if (!deviceKey || !sdkUserAgent) {
+      return reply.code(400).send({ error: "Missing required FaceTec headers" });
+    }
+    const response = await axios.get(`${process.env.FACETEC_BASE_URL}/session-token`, {
+      headers: {
+        "X-Device-Key": deviceKey,
+        "X-User-Agent": sdkUserAgent,
+        "Content-Type": "application/json",
+        "User-Agent": userAgent,
+        "X-FT-IPAddress": ipAddress.split(":")[0],
+      },
+    });
+
     logger.info(response.data);
     // ✅ Retorne apenas os dados
     return reply.send(response.data);
