@@ -23,6 +23,7 @@ import { NotFoundException } from "../../error/common/exceptions";
 import { verificationResults } from "../../verification/websocket/verification-pub-sub";
 
 import logUsage from "../../../utils/logUsage";
+import logger from "../../../utils/logger";
 
 class IdentityVerificationController {
   private identityVerificationService: IdentityVerificationService;
@@ -105,34 +106,33 @@ class IdentityVerificationController {
     });
   }
 
-  for (const element of requiredProducts) {
+  
     const response: AxiosResponse = await this.livenessCheckController.checkLiveness(request);
     const data = response.data;
-
-    const liveness: Liveness = {
+  logger.info("liveness checked");
+    const liveness ={
       date: data.callData.date,
       faceScanSecurityChecks: data.faceScanSecurityChecks,
       scanResultBlob: data.scanResultBlob,
-      success: data.success,
-      wasProcessed: data.wasProcessed,
+      passed: data.success,
       auditTrailImage: requestBody.auditTrailImage,
     };
 
-    await this.identityVerificationService.updateLivenessDataVerification({
-      verificationId,
-      facetecData: JSON.stringify({ liveness }),
-    });
+    // await this.identityVerificationService.updateLivenessDataVerification({
+    //   verificationId,
+    //   facetecData: JSON.stringify({ liveness }),
+    // });
 
-    const details = liveness.success
+    const details = liveness.passed
       ? "Liveness was processed successfully!"
       : "Liveness Failed!";
 
-    verificationResults.publishVerification(verificationId, {
-      id: verificationId,
-      status: "Liveness Performed",
-      details,
-      timestamp: new Date(),
-    });
+    // verificationResults.publishVerification(verificationId, {
+    //   id: verificationId,
+    //   status: "Liveness Performed",
+    //   details,
+    //   timestamp: new Date(),
+    // });
 
     await logUsage({
       tenantId,
@@ -145,7 +145,7 @@ class IdentityVerificationController {
     });
 
     return reply.status(200).send(data);
-  }
+  
 
   // Caso nenhum produto seja permitido
   verificationResults.publishVerification(verificationId, {

@@ -20,7 +20,6 @@ class IdentityVerificationService {
   }: IdentityVerificationProps) {
     const verification = await prismaClient.verification.findUnique({
       where: { verificationId },
-      include: { identityVerification: true },
     });
 
     let currentResults =
@@ -38,22 +37,7 @@ class IdentityVerificationService {
     const newIdentityVerification = await prismaClient.verification.update({
       where: { verificationId },
       data: {
-        identityVerification: {
-          upsert: {
-            create: {
-              results: [currentResults],
-              startedAt: new Date(),
-              retryCount: 1,
-            },
-            update: {
-              results: [currentResults],
-              startedAt: new Date(),
-              retryCount: { increment: 1 },
-            },
-          },
-        },
-      },
-      include: { identityVerification: true },
+        }
     });
 
     console.log(" access");
