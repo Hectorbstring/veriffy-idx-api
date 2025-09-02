@@ -31,9 +31,9 @@ async createWorkflowHandler(request: FastifyRequest, reply: FastifyReply, isAuth
  async getWorkflow(request: FastifyRequest, reply: FastifyReply, isAuthenticated: any) {
   const { id } = request.params as { id: string };
 
-  if (!isAuthenticated?.tenantId) {
-    return reply.status(400).send({ error: "TenantId is required." });
-  }
+  // if (!isAuthenticated?.tenantId) {
+  //   return reply.status(400).send({ error: "TenantId is required." });
+  // }
 
   const workflow = await this.workflowService.findById({
     workflowId: id,tenantId: "d"
