@@ -189,7 +189,7 @@ async create(input: {
   }) {
 
     const workflow = await prisma.workflow.findFirst({
-      where: { id: workflowId, tenantId },
+      where: { id: workflowId },
       include: {
         verifications: true,
       },

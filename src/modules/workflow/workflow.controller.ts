@@ -36,8 +36,7 @@ async createWorkflowHandler(request: FastifyRequest, reply: FastifyReply, isAuth
   }
 
   const workflow = await this.workflowService.findById({
-    workflowId: id,
-    tenantId: isAuthenticated.tenantId,
+    workflowId: id,tenantId: "d"
   });
 
   return reply.send(workflow);

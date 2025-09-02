@@ -12,7 +12,7 @@ import logger from "./logger";// adjust your logger path
 export async function verifyAuth(request: FastifyRequest) {
   // Normalize headers
   const authHeader = request.headers["authorization"];
-  const apiKey = request.headers["x-api-key"] || request.headers["apikey"];
+  const apiKey = request.headers["x-api-key"] || request.headers["apikey"]  || request.headers["apiKey"];
   const tenantId = request.headers["tenant"] || request.headers["tenantid"] || request.headers["tenantId"];
 
   const usingJwt = !!authHeader;
