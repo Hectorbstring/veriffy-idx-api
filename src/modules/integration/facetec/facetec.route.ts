@@ -6,6 +6,7 @@ import { PhotoIDMatchRequestBody } from "./PhotoIDMatch/photoIDMatch.models";
 import { EnrollmentRequestBody } from "./enrollment/enrollment.models";
 import { LivenessRequestBody } from "./liveness/livenessCheck.models";
 import axios, { AxiosResponse } from "axios";
+
   
 export async function facetecRoutes(fastify: FastifyInstance) {
 
@@ -17,9 +18,7 @@ export async function facetecRoutes(fastify: FastifyInstance) {
     }
   );
 
-  // Get facetec session token
- import { FastifyRequest, FastifyReply } from "fastify";
-import axios, { AxiosResponse } from "axios";
+
 
 fastify.get("/session-token", async (request: FastifyRequest, reply: FastifyReply) => {
   try {
