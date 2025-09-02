@@ -57,7 +57,7 @@ class IdentityVerificationController {
       verificationId: string;
     };
         
-    const  tenantId = request.headers["tenant"] as string;
+    const  tenantId = request.headers["tenantId"] as string;
     var verification: any;
     verification = await this.verificationService.findById({
             verificationId: verificationId,
@@ -80,11 +80,7 @@ class IdentityVerificationController {
       for (const element of requiredProducts) {
         let details: string;
 
-        if (
-          element.product.includes(
-            workflowSchema.products.Enum.identity_verification
-          )
-        ) {
+        {
           // console.log("got in");
           const response: AxiosResponse =
             await this.livenessCheckController.checkLiveness(request);
@@ -185,11 +181,7 @@ class IdentityVerificationController {
       for (const element of requiredProducts) {
         let details: string;
 
-        if (
-          element.product.includes(
-            workflowSchema.products.Enum.identity_verification
-          )
-        ) {
+         {
           const response: AxiosResponse =
             await this.enrollmentController.enrollUser(request, reply);
 
