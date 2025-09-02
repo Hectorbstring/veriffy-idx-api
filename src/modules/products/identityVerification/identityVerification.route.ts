@@ -30,9 +30,9 @@ export async function IdentityVerificationRoutes(fastify: FastifyInstance) {
     async (request: FastifyRequest, reply: FastifyReply) => {
        const authResult = await verifyAuth(request);
     
-    if (!authResult.authorized) {
+    if (!authResult) {
       // Send the specific error message from verifyAuth
-      return reply.status(401).send(authResult.data || { error: "Authentication failed" });
+      return reply.status(401).send(authResult || { error: "Authentication failed" });
     }
       return new LivenessCheckController().checkStatus(request, reply);
     }
@@ -46,9 +46,9 @@ export async function IdentityVerificationRoutes(fastify: FastifyInstance) {
     ) => {
        const authResult = await verifyAuth(request);
     
-    if (!authResult.authorized) {
+    if (!authResult) {
       // Send the specific error message from verifyAuth
-      return reply.status(401).send(authResult.data || { error: "Authentication failed" });
+      return reply.status(401).send(authResult || { error: "Authentication failed" });
     }
       console.log("reading something");
       return identityVerificationController.checkLiveness(request, reply);
@@ -62,9 +62,9 @@ export async function IdentityVerificationRoutes(fastify: FastifyInstance) {
     ) => {
        const authResult = await verifyAuth(request);
     
-    if (!authResult.authorized) {
+    if (!authResult) {
       // Send the specific error message from verifyAuth
-      return reply.status(401).send(authResult.data || { error: "Authentication failed" });
+      return reply.status(401).send(authResult || { error: "Authentication failed" });
     }
       return identityVerificationController.enrollUser(request, reply);
     }
@@ -82,9 +82,9 @@ export async function IdentityVerificationRoutes(fastify: FastifyInstance) {
     ) => {
        const authResult = await verifyAuth(request);
     
-    if (!authResult.authorized) {
+    if (!authResult) {
       // Send the specific error message from verifyAuth
-      return reply.status(401).send(authResult.data || { error: "Authentication failed" });
+      return reply.status(401).send(authResult || { error: "Authentication failed" });
     }
       return identityVerificationController.getEnrolledUser(request, reply);
     }
@@ -98,9 +98,9 @@ export async function IdentityVerificationRoutes(fastify: FastifyInstance) {
     ) => {
        const authResult = await verifyAuth(request);
     
-    if (!authResult.authorized) {
+    if (!authResult) {
       // Send the specific error message from verifyAuth
-      return reply.status(401).send(authResult.data || { error: "Authentication failed" });
+      return reply.status(401).send(authResult || { error: "Authentication failed" });
     }
       return identityVerificationController.matchIDWithThePhoto(request, reply);
     }
@@ -114,9 +114,9 @@ export async function IdentityVerificationRoutes(fastify: FastifyInstance) {
     ) => {
        const authResult = await verifyAuth(request);
     
-    if (!authResult.authorized) {
+    if (!authResult) {
       // Send the specific error message from verifyAuth
-      return reply.status(401).send(authResult.data || { error: "Authentication failed" });
+      return reply.status(401).send(authResult || { error: "Authentication failed" });
     }
       return identityVerificationController.postMatchFaceScans(request, reply);
     }
@@ -130,9 +130,9 @@ export async function IdentityVerificationRoutes(fastify: FastifyInstance) {
     ) => {
        const authResult = await verifyAuth(request);
     
-    if (!authResult.authorized) {
+    if (!authResult) {
       // Send the specific error message from verifyAuth
-      return reply.status(401).send(authResult.data || { error: "Authentication failed" });
+      return reply.status(401).send(authResult || { error: "Authentication failed" });
     }
       return identityVerificationController.postIDScanOnly(request, reply);
     }
