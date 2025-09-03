@@ -101,7 +101,7 @@ class IdentityVerificationController {
     reply: FastifyReply
   ) {
     const { verificationId } = request.params as { verificationId: string };
-    const tenantId = request.headers["tenantId"] as string;
+    // const tenantId = request.headers["tenantId"] as string;
 
     try {
       // const allowed = await this.isAllowed(
@@ -119,15 +119,15 @@ class IdentityVerificationController {
       const response = await this.enrollmentController.enrollUser(request, reply);
       const data = response.data;
 
-      const enrollment: Enrollment = {
-        externalDatabaseRefID: data.externalDatabaseRefID,
-        date: data.callData.date,
-        faceScanSecurityChecks: data.faceScanSecurityChecks,
-        scanResultBlob: data.scanResultBlob,
-        success: data.success,
-        wasProcessed: data.wasProcessed,
-        auditTrailImage: request.body.auditTrailImage,
-      };
+      // const enrollment: Enrollment = {
+      //   externalDatabaseRefID: data.externalDatabaseRefID,
+      //   date: data.callData.date,
+      //   faceScanSecurityChecks: data.faceScanSecurityChecks,
+      //   scanResultBlob: data.scanResultBlob,
+      //   success: data.success,
+      //   wasProcessed: data.wasProcessed,
+      //   auditTrailImage: request.body.auditTrailImage,
+      // };
 
       // await this.identityVerificationService.updateEnrollmentVerification({
       //   verificationId,
