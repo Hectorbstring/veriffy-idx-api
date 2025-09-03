@@ -13,7 +13,7 @@ import { ZodError } from "zod";
 import { NotFoundException } from "../modules/error/common/exceptions";
 import fastifyWebSockets from "@fastify/websocket";
 import { VerificationResults } from "../modules/verification/websocket/verification-results";
-import { encKeyRoutes } from "../modules/integration/routes/encKeys";
+import { encKeyRoutes } from "../modules/integration/encKeys";
 import facetecRoute from "../modules/integration/routes/facetec.routes";
 import { verifyAPIkeyRoute } from "../additional/verification.routes";
 import { governmentDatabaseRoutes } from "../modules/products/gov_Database/govDatabase.route";
