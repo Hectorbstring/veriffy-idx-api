@@ -25,22 +25,22 @@ class VerificationController {
       const verification = await this.verificationService.generateVerification(body);
 
       // Publish workflow result with proper error handling
-      try {
-        workflowResults.publishWorkflow(workflowId, {
-          id: workflowId,
-          status: "Verification Created.",
-          details: `A new Verification has been created.\nverificationId: ${verification.verificationId}`,
-          timestamp: new Date(),
-        });
-        logger.info('Workflow result published successfully', { workflowId, verificationId: verification.verificationId });
-      } catch (publishError) {
-        logger.warn('Failed to publish workflow result, continuing without publishing', { 
-          workflowId, 
-          error: publishError.message,
-          verificationId: verification.verificationId 
-        });
-        // Don't fail the request if publishing fails
-      }
+      // try {
+      //   workflowResults.publishWorkflow(workflowId, {
+      //     id: workflowId,
+      //     status: "Verification Created.",
+      //     details: `A new Verification has been created.\nverificationId: ${verification.verificationId}`,
+      //     timestamp: new Date(),
+      //   });
+      //   logger.info('Workflow result published successfully', { workflowId, verificationId: verification.verificationId });
+      // } catch (publishError) {
+      //   logger.warn('Failed to publish workflow result, continuing without publishing', { 
+      //     workflowId, 
+      //     error: publishError.message,
+      //     verificationId: verification.verificationId 
+      //   });
+      //   // Don't fail the request if publishing fails
+      // }
 
       logger.info('Verification created successfully', { 
         verificationId: verification.verificationId, 
