@@ -83,10 +83,10 @@ class IdentityVerificationController {
         auditTrailImage: request.body.auditTrailImage,
       };
 
-      await this.identityVerificationService.updateLivenessDataVerification({
-        verificationId,
-        facetecData: JSON.stringify({ liveness }),
-      });
+      // await this.identityVerificationService.updateLivenessDataVerification({
+      //   verificationId,
+      //   facetecData: JSON.stringify({ liveness }),
+      // });
 
       logger.info({ verificationId }, "Liveness processed");
       return reply.status(200).send(data);
