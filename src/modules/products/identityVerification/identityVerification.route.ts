@@ -60,12 +60,12 @@ export async function IdentityVerificationRoutes(fastify: FastifyInstance) {
       request: FastifyRequest<{ Body: EnrollmentRequestBody }>,
       reply: FastifyReply
     ) => {
-       const authResult = await verifyAuth(request);
+  //      const authResult = await verifyAuth(request);
     
-    if (!authResult) {
-      // Send the specific error message from verifyAuth
-      return reply.status(401).send(authResult || { error: "Authentication failed" });
-    }
+  //   if (!authResult) {
+  //     // Send the specific error message from verifyAuth
+  //     return reply.status(401).send(authResult || { error: "Authentication failed" });
+  //   }
       return identityVerificationController.enrollUser(request, reply);
     }
   );
@@ -80,12 +80,12 @@ export async function IdentityVerificationRoutes(fastify: FastifyInstance) {
       }>,
       reply: FastifyReply
     ) => {
-       const authResult = await verifyAuth(request);
+  //      const authResult = await verifyAuth(request);
     
-    if (!authResult) {
-      // Send the specific error message from verifyAuth
-      return reply.status(401).send(authResult || { error: "Authentication failed" });
-    }
+  //   if (!authResult) {
+  //     // Send the specific error message from verifyAuth
+  //     return reply.status(401).send(authResult || { error: "Authentication failed" });
+  //   }
       return identityVerificationController.getEnrolledUser(request, reply);
     }
   );
@@ -112,12 +112,12 @@ export async function IdentityVerificationRoutes(fastify: FastifyInstance) {
       request: FastifyRequest<{ Body: MatchFaceScanRequestBody }>,
       reply: FastifyReply
     ) => {
-       const authResult = await verifyAuth(request);
+    //    const authResult = await verifyAuth(request);
     
-    if (!authResult) {
-      // Send the specific error message from verifyAuth
-      return reply.status(401).send(authResult || { error: "Authentication failed" });
-    }
+    // if (!authResult) {
+    //   // Send the specific error message from verifyAuth
+    //   return reply.status(401).send(authResult || { error: "Authentication failed" });
+    // }
       return identityVerificationController.postMatchFaceScans(request, reply);
     }
   );
@@ -128,12 +128,12 @@ export async function IdentityVerificationRoutes(fastify: FastifyInstance) {
       request: FastifyRequest<{ Body: IDScanRequestBody }>,
       reply: FastifyReply
     ) => {
-       const authResult = await verifyAuth(request);
+    //    const authResult = await verifyAuth(request);
     
-    if (!authResult) {
-      // Send the specific error message from verifyAuth
-      return reply.status(401).send(authResult || { error: "Authentication failed" });
-    }
+    // if (!authResult) {
+    //   // Send the specific error message from verifyAuth
+    //   return reply.status(401).send(authResult || { error: "Authentication failed" });
+    // }
       return identityVerificationController.postIDScanOnly(request, reply);
     }
   );
