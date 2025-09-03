@@ -59,17 +59,17 @@ class IdentityVerificationController {
     const tenantId = request.headers["tenantId"] as string || request.headers["tenantid"] as string ;
 
     try {
-      const allowed = await this.isAllowed(
-        verificationId,
-        tenantId,
-        workflowSchema.products.Enum.identity_verification,
-        "liveness"
-      );
+      // const allowed = await this.isAllowed(
+      //   verificationId,
+      //   tenantId,
+      //   workflowSchema.products.Enum.identity_verification,
+      //   "liveness"
+      // );
 
-      if (!allowed) {
-        logger.warn({ verificationId }, "Liveness not allowed for this workflow");
-        return reply.status(401).send({ message: "Not allowed to perform liveness" });
-      }
+      // if (!allowed) {
+      //   logger.warn({ verificationId }, "Liveness not allowed for this workflow");
+      //   return reply.status(401).send({ message: "Not allowed to perform liveness" });
+      // }
 
       const response = await this.livenessCheckController.checkLiveness(request);
       const data = response.data;
