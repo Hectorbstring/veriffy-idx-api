@@ -15,36 +15,68 @@ class VerificationController {
     // Always force context tenantId
     const body = { ...request.body };
     const workflowId = body.workflowId;
+    
     if (!workflowId) {
       return reply.status(400).send({ message: "Missing workflowId in request body." });
     }
     
     try {
       const validatedData = verificationSchema.create.parse(body);
-
       const verification = await this.verificationService.generateVerification(body);
 
-      workflowResults.publishWorkflow(workflowId, {
-        id: workflowId,
-        status: "Verification Created.",
-        details: `A new Verification has been created.\nverificationId: ${verification.verificationId}`,
-        timestamp: new Date(),
+      // Publish workflow result with proper error handling
+      try {
+        workflowResults.publishWorkflow(workflowId, {
+          id: workflowId,
+          status: "Verification Created.",
+          details: `A new Verification has been created.\nverificationId: ${verification.verificationId}`,
+          timestamp: new Date(),
+        });
+        logger.info('Workflow result published successfully', { workflowId, verificationId: verification.verificationId });
+      } catch (publishError) {
+        logger.warn('Failed to publish workflow result, continuing without publishing', { 
+          workflowId, 
+          error: publishError.message,
+          verificationId: verification.verificationId 
+        });
+        // Don't fail the request if publishing fails
+      }
+
+      logger.info('Verification created successfully', { 
+        verificationId: verification.verificationId, 
+        workflowId 
+      });
+      
+      return reply.status(201).send(verification);
+      
+    } catch (err: any) {
+      logger.error('Failed to create verification', { 
+        error: err.message, 
+        workflowId,
+        stack: err.stack 
       });
 
-      return reply.status(201).send(verification);
-    } catch (err: any) {
       // Show zod validation issues if present
       const issues = err.errors || [{ message: err.message }];
 
-      workflowResults.publishWorkflow(workflowId, {
-        id: workflowId,
-        status: "Verification Failed.",
-        details: `Failed to create a new Verification.`,
-        timestamp: new Date(),
-      });
+      // Attempt to publish failure with error handling
+      try {
+        workflowResults.publishWorkflow(workflowId, {
+          id: workflowId,
+          status: "Verification Failed.",
+          details: `Failed to create a new Verification: ${err.message}`,
+          timestamp: new Date(),
+        });
+      } catch (publishError) {
+        logger.warn('Failed to publish workflow failure result', { 
+          workflowId, 
+          error: publishError.message 
+        });
+      }
 
       return reply.status(400).send({ errors: issues });
     }
+  
   }
 
   async getVerificationHandler(request: FastifyRequest<{ Params: { verificationId: string } }>, reply: FastifyReply, isAuthenticated: any) {
