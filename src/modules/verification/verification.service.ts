@@ -25,40 +25,45 @@ class VerificationService {
 
   async generateVerification(data: any) {
     try {
-      // const workflow = await this.workflowService.findById({
-      //   workflowId: data.workflowId,
-      //   tenantId: data.tenantId,
-      // });
-
-      // if (!workflow) {
-      //   throw new Error("Workflow doesnt exist in your tenant");
-        
-      // }
-
-      // const requiredProducts=workflow.requiredProducts;
-
       const today = new Date();
       const threeDaysLater = new Date(today);
       threeDaysLater.setDate(today.getDate() + 3);
+
+      // Check if workflow exists and belongs to the tenant
+      const workflow = await prisma.workflow.findFirst({
+        where: {
+          id: data.workflowId,
+          tenantId: data.tenantId
+        }
+      });
+
+      if (!workflow) {
+        throw new Error("Workflow doesn't exist in your tenant");
+      }
 
       const newVerification = await prisma.verification.create({
         data: {
           workflowId: data.workflowId,
           isComplete: false,
           hasError: false,
-          errorDetails: "null",
-          priority: "High", // Default priority, can be changed later
-          dueDate: threeDaysLater, // 3 days or user assigned
-          initiatedBy: "Verify_idx", //TO-DO must be assocaited to user
+          errorDetails: null, // Use null instead of "null"
+          priority: data.priority || "High", // Use provided priority or default
+          dueDate: data.dueDate || threeDaysLater, // Use provided dueDate or default
+          initiatedBy: data.initiatedBy || "Verify_idx",
         },
       });
 
       return { verificationId: newVerification.verificationId };
-    } catch (err) {
-      throw new Error("Verification ID could not be generated.");
+    } catch (err: any) {
+      // More specific error handling
+      if (err.code === 'P2002') {
+        throw new Error("Verification constraint violation - duplicate entry");
+      } else if (err.code === 'P2003') {
+        throw new Error("Foreign key constraint failed - workflow may not exist");
+      }
+      throw new Error(`Verification ID could not be generated: ${err.message}`);
     }
   }
-
   async findById({
     verificationId,
     //workflowId,
