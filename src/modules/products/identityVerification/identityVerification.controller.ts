@@ -83,10 +83,10 @@ class IdentityVerificationController {
         auditTrailImage: request.body.auditTrailImage,
       };
 
-      // await this.identityVerificationService.updateLivenessDataVerification({
-      //   verificationId,
-      //   facetecData: JSON.stringify({ liveness }),
-      // });
+      await this.identityVerificationService.updateLivenessDataVerification({
+        verificationId,
+        facetecData: JSON.stringify({ liveness }),
+      });
 
       logger.info({ verificationId }, "Liveness processed");
       return reply.status(200).send(data);
@@ -119,20 +119,20 @@ class IdentityVerificationController {
       const response = await this.enrollmentController.enrollUser(request, reply);
       const data = response.data;
 
-      // const enrollment: Enrollment = {
-      //   externalDatabaseRefID: data.externalDatabaseRefID,
-      //   date: data.callData.date,
-      //   faceScanSecurityChecks: data.faceScanSecurityChecks,
-      //   scanResultBlob: data.scanResultBlob,
-      //   success: data.success,
-      //   wasProcessed: data.wasProcessed,
-      //   auditTrailImage: request.body.auditTrailImage,
-      // };
+      const enrollment: Enrollment = {
+        externalDatabaseRefID: data.externalDatabaseRefID,
+        date: data.callData.date,
+        faceScanSecurityChecks: data.faceScanSecurityChecks,
+        scanResultBlob: data.scanResultBlob,
+        success: data.success,
+        wasProcessed: data.wasProcessed,
+        auditTrailImage: request.body.auditTrailImage,
+      };
 
-      // await this.identityVerificationService.updateEnrollmentVerification({
-      //   verificationId,
-      //   facetecData: JSON.stringify({ enrollment }),
-      // });
+      await this.identityVerificationService.updateEnrollmentVerification({
+        verificationId,
+        facetecData: JSON.stringify({ enrollment }),
+      });
 
       logger.info({ verificationId }, "Enrollment processed");
       return reply.status(201).send(data);
@@ -172,7 +172,6 @@ class IdentityVerificationController {
   }
 }
 
-
   async postIDScanOnly(
     request: FastifyRequest<{ Body: IDScanRequestBody }>,
     reply: FastifyReply
@@ -206,10 +205,10 @@ class IdentityVerificationController {
         },
       };
 
-      // await this.identityVerificationService.updateIDScanDataVerification({
-      //   verificationId,
-      //   facetecData: JSON.stringify({ idscanOnly }),
-      // });
+      await this.identityVerificationService.updateIDScanDataVerification({
+        verificationId,
+        facetecData: JSON.stringify({ idscanOnly }),
+      });
 
       logger.info({ verificationId }, "ID Scan processed");
       return reply.status(200).send(data);
@@ -246,10 +245,10 @@ class IdentityVerificationController {
         ...data,
       };
 
-      // await this.identityVerificationService.updatePhotoIdMatchDataVerification({
-      //   verificationId,
-      //   facetecData: JSON.stringify({ photoIdMatch }),
-      // });
+      await this.identityVerificationService.updatePhotoIdMatchDataVerification({
+        verificationId,
+        facetecData: JSON.stringify({ photoIdMatch }),
+      });
 
       logger.info({ verificationId }, "Photo ID match processed");
       return reply.status(200).send(data);
@@ -269,10 +268,10 @@ class IdentityVerificationController {
       const response = await this.photoIDMatchController.matchFaceScans(request, reply);
       const data = response.data;
 
-      // await this.identityVerificationService.updateLivenessDataVerification({
-      //   verificationId,
-      //   facetecData: JSON.stringify(data),
-      // });
+      await this.identityVerificationService.updateLivenessDataVerification({
+        verificationId,
+        facetecData: JSON.stringify(data),
+      });
 
       logger.info({ verificationId }, "Face scan matched");
       return reply.status(201).send(data);
