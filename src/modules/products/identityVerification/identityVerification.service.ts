@@ -26,7 +26,7 @@ class IdentityVerificationService {
     ).findByIdOnly({verificationId});
 
     let currentResults =
-      (verification.products.identity_verification?.results?.[0] as Record<
+      (verification.identity_verification?.results?.[0] as Record<
         string,
         any
       >) || {};

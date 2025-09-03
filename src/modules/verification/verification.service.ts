@@ -53,6 +53,24 @@ class VerificationService {
         },
       });
 
+      // First, get the workflow to access its identityVerificationStep
+
+// Check if identity verification steps exist and create the record
+if (workflow.identityVerificationSteps && workflow.identityVerificationSteps.length > 0) {
+  await prisma.identity_Verification.create({
+    data: {
+      status: "Pending",
+      steps: workflow.identityVerificationSteps, // Use steps directly from workflow
+      results: [],
+      startedAt: new Date(),
+      retryCount: 0,
+      progress: 0,
+      priority: "High",
+      verificationId: newVerification.verificationId,
+    },
+  });
+}
+
       return { verificationId: newVerification.verificationId };
     } catch (err: any) {
       // More specific error handling
