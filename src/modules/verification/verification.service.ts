@@ -25,16 +25,17 @@ class VerificationService {
 
   async generateVerification(data: any) {
     try {
-      const workflow = await this.workflowService.findById({
-        workflowId: data.workflowId,
-        tenantId: data.tenantId,
-      });
+      // const workflow = await this.workflowService.findById({
+      //   workflowId: data.workflowId,
+      //   tenantId: data.tenantId,
+      // });
 
-      if (!workflow) {
-        throw new Error("Workflow doesnt exist in your tenant");
-      }
+      // if (!workflow) {
+      //   throw new Error("Workflow doesnt exist in your tenant");
+        
+      // }
 
-      const requiredProducts=workflow.requiredProducts;
+      // const requiredProducts=workflow.requiredProducts;
 
       const today = new Date();
       const threeDaysLater = new Date(today);
