@@ -104,17 +104,17 @@ class IdentityVerificationController {
     const tenantId = request.headers["tenantId"] as string;
 
     try {
-      const allowed = await this.isAllowed(
-        verificationId,
-        tenantId,
-        workflowSchema.products.Enum.identity_verification,
-        "enrollment"
-      );
+      // const allowed = await this.isAllowed(
+      //   verificationId,
+      //   tenantId,
+      //   workflowSchema.products.Enum.identity_verification,
+      //   "enrollment"
+      // );
 
-      if (!allowed) {
-        logger.warn({ verificationId }, "Enrollment not allowed for this workflow");
-        return reply.status(401).send({ message: "Not allowed to perform enrollment" });
-      }
+      // if (!allowed) {
+      //   logger.warn({ verificationId }, "Enrollment not allowed for this workflow");
+      //   return reply.status(401).send({ message: "Not allowed to perform enrollment" });
+      // }
 
       const response = await this.enrollmentController.enrollUser(request, reply);
       const data = response.data;
@@ -129,10 +129,10 @@ class IdentityVerificationController {
         auditTrailImage: request.body.auditTrailImage,
       };
 
-      await this.identityVerificationService.updateEnrollmentVerification({
-        verificationId,
-        facetecData: JSON.stringify({ enrollment }),
-      });
+      // await this.identityVerificationService.updateEnrollmentVerification({
+      //   verificationId,
+      //   facetecData: JSON.stringify({ enrollment }),
+      // });
 
       logger.info({ verificationId }, "Enrollment processed");
       return reply.status(201).send(data);
@@ -181,17 +181,17 @@ class IdentityVerificationController {
     const tenantId = request.headers["tenantId"] as string;
 
     try {
-      const allowed = await this.isAllowed(
-        verificationId,
-        tenantId,
-        workflowSchema.products.Enum.identity_verification,
-        "idscan"
-      );
+      // const allowed = await this.isAllowed(
+      //   verificationId,
+      //   tenantId,
+      //   workflowSchema.products.Enum.identity_verification,
+      //   "idscan"
+      // );
 
-      if (!allowed) {
-        logger.warn({ verificationId }, "ID Scan not allowed for this workflow");
-        return reply.status(401).send({ message: "Not allowed to perform ID Scan" });
-      }
+      // if (!allowed) {
+      //   logger.warn({ verificationId }, "ID Scan not allowed for this workflow");
+      //   return reply.status(401).send({ message: "Not allowed to perform ID Scan" });
+      // }
 
       const response = await this.photoIDMatchController.scanIDOnly(request, reply);
       const data = response.data;
@@ -206,10 +206,10 @@ class IdentityVerificationController {
         },
       };
 
-      await this.identityVerificationService.updateIDScanDataVerification({
-        verificationId,
-        facetecData: JSON.stringify({ idscanOnly }),
-      });
+      // await this.identityVerificationService.updateIDScanDataVerification({
+      //   verificationId,
+      //   facetecData: JSON.stringify({ idscanOnly }),
+      // });
 
       logger.info({ verificationId }, "ID Scan processed");
       return reply.status(200).send(data);
@@ -227,17 +227,17 @@ class IdentityVerificationController {
     const tenantId = request.headers["tenantId"] as string;
 
     try {
-      const allowed = await this.isAllowed(
-        verificationId,
-        tenantId,
-        workflowSchema.products.Enum.identity_verification,
-        "match_id"
-      );
+      // const allowed = await this.isAllowed(
+      //   verificationId,
+      //   tenantId,
+      //   workflowSchema.products.Enum.identity_verification,
+      //   "match_id"
+      // );
 
-      if (!allowed) {
-        logger.warn({ verificationId }, "Match ID not allowed for this workflow");
-        return reply.status(401).send({ message: "Not allowed to match ID with photo" });
-      }
+      // if (!allowed) {
+      //   logger.warn({ verificationId }, "Match ID not allowed for this workflow");
+      //   return reply.status(401).send({ message: "Not allowed to match ID with photo" });
+      // }
 
       const response = await this.photoIDMatchController.matchIDWithThePhoto(request, reply);
       const data = response.data;
@@ -246,10 +246,10 @@ class IdentityVerificationController {
         ...data,
       };
 
-      await this.identityVerificationService.updatePhotoIdMatchDataVerification({
-        verificationId,
-        facetecData: JSON.stringify({ photoIdMatch }),
-      });
+      // await this.identityVerificationService.updatePhotoIdMatchDataVerification({
+      //   verificationId,
+      //   facetecData: JSON.stringify({ photoIdMatch }),
+      // });
 
       logger.info({ verificationId }, "Photo ID match processed");
       return reply.status(200).send(data);
@@ -269,10 +269,10 @@ class IdentityVerificationController {
       const response = await this.photoIDMatchController.matchFaceScans(request, reply);
       const data = response.data;
 
-      await this.identityVerificationService.updateLivenessDataVerification({
-        verificationId,
-        facetecData: JSON.stringify(data),
-      });
+      // await this.identityVerificationService.updateLivenessDataVerification({
+      //   verificationId,
+      //   facetecData: JSON.stringify(data),
+      // });
 
       logger.info({ verificationId }, "Face scan matched");
       return reply.status(201).send(data);
