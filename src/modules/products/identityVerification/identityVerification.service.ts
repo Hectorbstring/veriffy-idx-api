@@ -26,7 +26,7 @@ class IdentityVerificationService {
     ).findByIdOnly({verificationId});
 
     let currentResults =
-      (verification.identity_verification?.results?.[0] as Record<
+      (verification.products.identity_verification?.results?.[0] as Record<
         string,
         any
       >) || {};
@@ -257,7 +257,7 @@ class IdentityVerificationService {
   let status: Status = Status.Pending;
 
   // Buscar o workflow associado para obter tenantId
-  const workflow = await this.workflowService.findById({workflowId: verification.workflowId});
+  const workflow = await this.workflowService.findById({workflowId: verification.workflowId, tenantId: ""});
   const tenantId = workflow.tenantId;
 
   if (progress === 100) {

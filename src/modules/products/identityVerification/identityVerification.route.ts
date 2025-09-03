@@ -96,12 +96,12 @@ export async function IdentityVerificationRoutes(fastify: FastifyInstance) {
       request: FastifyRequest<{ Body: PhotoIDMatchRequestBody }>,
       reply: FastifyReply
     ) => {
-       const authResult = await verifyAuth(request);
+    //    const authResult = await verifyAuth(request);
     
-    if (!authResult) {
-      // Send the specific error message from verifyAuth
-      return reply.status(401).send(authResult || { error: "Authentication failed" });
-    }
+    // if (!authResult) {
+    //   // Send the specific error message from verifyAuth
+    //   return reply.status(401).send(authResult || { error: "Authentication failed" });
+    // }
       return identityVerificationController.matchIDWithThePhoto(request, reply);
     }
   );

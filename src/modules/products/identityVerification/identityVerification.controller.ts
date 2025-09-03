@@ -224,7 +224,7 @@ class IdentityVerificationController {
     reply: FastifyReply
   ) {
     const { verificationId } = request.params as { verificationId: string };
-    const tenantId = request.headers["tenantId"] as string;
+    // const tenantId = request.headers["tenantId"] as string;
 
     try {
       // const allowed = await this.isAllowed(

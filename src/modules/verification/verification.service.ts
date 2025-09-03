@@ -99,16 +99,17 @@ if (workflow.identityVerificationSteps && workflow.identityVerificationSteps.len
         },
       },
       include: {
-        // auditTrail: true,
-        // notification: true,
-        // credit_score: true,
-        // ai_recommendation_assistant: true,
-        // deceased_api: true,
-        // address_lookup: true,
-        // digital_signature_certificate: true,
-        // government_database: true,
+        auditTrail: true,
+        notification: true,
+        credit_score: true,
+        ai_recommendation_assistant: true,
+        deceased_api: true,
+        address_lookup: true,
+        digital_signature_certificate: true,
+        government_database: true,
         watchlist: true,
-        // identity_verification: true,
+        identity_verification: true,
+        comment: true,
       },
     });
 
@@ -153,17 +154,19 @@ if (workflow.identityVerificationSteps && workflow.identityVerificationSteps.len
         verificationId
       },
       include: {
-        // comment: true,
-        // auditTrail: true,
-        // notification: true,
-        // credit_score: true,
-        // ai_recommendation_assistant: true,
-        // deceased_api: true,
-        // address_lookup: true,
-        // digital_signature_certificate: true,
-        // government_database: true,
-        // watchlist: true,
-        // identity_verification: true,
+        comment: true,
+        auditTrail: true,
+        notification: true,
+        credit_score: true,
+        ai_recommendation_assistant: true,
+        deceased_api: true,
+        address_lookup: true,
+        digital_signature_certificate: true,
+        government_database: true,
+        watchlist: true,
+        identity_verification: true,
+        NuibRequest: true,
+        NuitRequest: true
       },
     });
 
@@ -181,9 +184,20 @@ if (workflow.identityVerificationSteps && workflow.identityVerificationSteps.len
       priority: verification.priority,
       dueDate: verification.dueDate,
       comment: verification.comment,
-      // auditTrail: verification.auditTrail,
-      // notification: verification.notification,
       initiatedBy: verification.initiatedBy,
+      products: {
+        credit_score: verification.credit_score,
+        ai_recommendation_assistant: verification.ai_recommendation_assistant,
+        deceased_api: verification.deceased_api,
+        address_lookup: verification.address_lookup,
+        digital_signature_certificate:
+          verification.digital_signature_certificate,
+        government_database: verification.government_database,
+        watchlist: verification.watchlist,
+        identity_verification: verification.identity_verification,
+        Nuit: verification.NuitRequest,
+        Nuib: verification.NuibRequest,
+      },
   
     };
   }
