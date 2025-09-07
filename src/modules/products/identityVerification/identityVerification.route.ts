@@ -52,7 +52,7 @@ export async function IdentityVerificationRoutes(fastify: FastifyInstance) {
       // Send the specific error message from verifyAuth
       return reply.status(401).send(authResult || { error: "Authentication failed" });
     }
-        return new ProcessRequestController().processRequest(request, reply);
+        return identityVerificationController.processRequest(request, reply);
       }
   );
   fastify.post(

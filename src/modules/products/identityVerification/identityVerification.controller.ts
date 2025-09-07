@@ -109,11 +109,12 @@ class IdentityVerificationController {
         const response: AxiosResponse = await axios.post(
         `${process.env.FACETEC_BASE_URL}/process-request`,
         { requestBlob, externalDatabaseRefID },
-        { headers:{ "X-Device-Key": request.headers["x-device-key"],
+        { headers:{ "X-Device-Key": request.headers["X-Device-Key"],
             "Content-Type": request.headers["content-type"],
-            "X-User-Agent": request.headers["x-user-agent"],
-            "User-Agent": request.headers["user-agent"],
-            "X-FT-IPAddress": request.ip.split(":")[0],
+           // "X-User-Agent": request.headers["x-user-agent"],
+            //"User-Agent": request.headers["user-agent"],
+            //"X-FT-IPAddress": request.ip.split(":")[0],
+            "X-Testing-API-Header": request.headers["X-Testing-API-Header"]
           },
         }
       );
