@@ -59,7 +59,7 @@ const start = async () => {
   });
 
   // Basic health check
-  app.get("/", async () => ({ message: "Verify IDX API" }));
+  app.get("/", async () => ({ health: "OK", message: "Verify IDX API is running!" }));
 
   // Tarefa CRON de verificação de NUIBs
   cron.schedule("0 3 * * *", async () => {

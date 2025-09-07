@@ -120,7 +120,7 @@ if (workflow.identityVerificationSteps && workflow.identityVerificationSteps.len
     return {
       verificationId: verification.verificationId,
       workflowId: verification.workflowId,
-      // thirdPartyReference: verification.thirdPartyReference,
+      thirdPartyReference: verification.thirdPartyReference,
       isComplete: verification.isComplete,
       hasError: verification.hasError,
       errorDetails: verification.errorDetails,

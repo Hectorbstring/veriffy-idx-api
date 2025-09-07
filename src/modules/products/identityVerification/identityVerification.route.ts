@@ -46,12 +46,12 @@ export async function IdentityVerificationRoutes(fastify: FastifyInstance) {
     async(request: FastifyRequest<{ Body: { operation: string; requestBlob: string; externalDatabaseRefID?: string } }>,
       reply: FastifyReply) =>{
         
-          const authResult = await verifyAuth(request);
-    
-    if (!authResult) {
-      // Send the specific error message from verifyAuth
-      return reply.status(401).send(authResult || { error: "Authentication failed" });
-    }
+         const isAuthenticated = await verifyAuth(request);
+      
+          if (!isAuthenticated.success) {
+            return reply.status(401).send({ error: "Authentication failed" });
+          }
+   
         return identityVerificationController.processRequest(request, reply);
       }
   );
