@@ -91,7 +91,8 @@ class IdentityVerificationController {
 
     if (OpPolicy[operation as ProcessorType].requiresExternalDatabaseRefID) {
       logger.info(`Operation ${operation} requires externalDatabaseRefID, proceeding with it.`);
-      logger.info( `The information in request body is ${operation + " " + requestBlob +" "+ externalDatabaseRefID}`)
+      logger.info( `The information in request body is ${JSON.parse(request.body as any)}`)
+      logger.info('The information in request body is ' + JSON.stringify(request.body, null, 2));
       if (!externalDatabaseRefID || externalDatabaseRefID.trim() === "") {
       
         return reply.status(400).send({ error: "Missing externalDatabaseRefID field" });
