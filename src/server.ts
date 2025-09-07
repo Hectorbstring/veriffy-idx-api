@@ -52,7 +52,8 @@ const start = async () => {
       "apikey",
       "Accept",
       "tenantId",
-      "tenantid"
+      "tenantid",
+      "X-Testing-API-Header"
     ],
     credentials: true,
   });
