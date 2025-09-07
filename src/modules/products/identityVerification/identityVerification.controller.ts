@@ -5,13 +5,14 @@ import { LivenessRequestBody } from "../../integration/facetec/liveness/liveness
 import { EnrollmentController } from "../../integration/facetec/enrollment/enrollment.controller";
 import { EnrollmentRequestBody } from "../../integration/facetec/enrollment/enrollment.models";
 import { VerificationService } from "../../verification/verification.service";
+import { ProcessRequestController } from "../../integration/facetec/process-request/processRequestController";
 import {
   IDScanRequestBody,
   MatchFaceScanRequestBody,
   PhotoIDMatchRequestBody,
 } from "../../integration/facetec/PhotoIDMatch/photoIDMatch.models";
 import { PhotoIDMatchController } from "../../integration/facetec/PhotoIDMatch/photoIDMatch.controller";
-import { AxiosResponse } from "axios";
+import axios, { AxiosResponse } from "axios";
 import { WorkflowService } from "../../workflow/workflow.service";
 import {
   Enrollment,
@@ -26,6 +27,7 @@ import {
 import { verificationResults } from "../../verification/websocket/verification-pub-sub";
 import z from "zod";
 import logger  from "../../../utils/logger";
+import { ProcessIDScanRequestBody, ProcessLivenessRequestBody, ProcessWithExternalReferenceRequestBody } from "../../integration/facetec/process-request/processRequest.model";
 
 class IdentityVerificationController {
   constructor(
@@ -34,7 +36,8 @@ class IdentityVerificationController {
     private enrollmentController: EnrollmentController,
     private photoIDMatchController: PhotoIDMatchController,
     private workflowService: WorkflowService,
-    private verificationService: VerificationService
+    private verificationService: VerificationService,
+    private processRequestController: ProcessRequestController
   ) {}
 
   async isAllowed(
@@ -49,6 +52,147 @@ class IdentityVerificationController {
 
     const requiredProducts = workflow.requiredProducts;
     return true
+  }
+
+ async processRequest(
+    request: FastifyRequest<{ Body: ProcessIDScanRequestBody | ProcessLivenessRequestBody | ProcessWithExternalReferenceRequestBody }>,
+    reply: FastifyReply
+  ){
+
+
+    const { operation, requestBlob, externalDatabaseRefID } = request.body as any;
+
+
+
+     if (!requestBlob || requestBlob.trim() === "") {
+      return reply.status(400).send({ error: "Missing requestBlob field" });
+    }
+
+    // Our policy which validates if  externalDatabaseRefID is required based on operation type
+    // LIVENESS does not require externalDatabaseRefID
+    // ID_SCAN, ENROLL_3D, MATCH_3D_3D, MATCH_3D_2D, MATCH_2D_2DIDSCAN require externalDatabaseRefID
+    // If operation is not one of the above, return error
+    type ProcessorType = "INITIALIZATION" |"LIVENESS" | "ID_SCAN" | "ENROLL_3D" | "MATCH_3D_3D" | "MATCH_3D_2D" | "MATCH_3D_2DIDSCAN";
+    const OpPolicy: Record<ProcessorType, { requiresExternalDatabaseRefID: boolean }> = {
+      INITIALIZATION: { requiresExternalDatabaseRefID: false },
+      LIVENESS: { requiresExternalDatabaseRefID: false },
+      ID_SCAN: { requiresExternalDatabaseRefID: true },
+      ENROLL_3D: { requiresExternalDatabaseRefID: true },
+      MATCH_3D_3D: { requiresExternalDatabaseRefID: true },
+      MATCH_3D_2D: { requiresExternalDatabaseRefID: true },
+      MATCH_3D_2DIDSCAN: { requiresExternalDatabaseRefID: true },
+    };
+
+    if (!operation || !(operation in OpPolicy)) {
+      logger.warn({ operation }, "Invalid operation field");  
+      return reply.status(400).send({ error: "Field operation is missing or invalid" });
+      logger.warn({ operation }, "Invalid operation field");
+    }
+
+    if (OpPolicy[operation as ProcessorType].requiresExternalDatabaseRefID) {
+      logger.info(`Operation ${operation} requires externalDatabaseRefID, proceeding with it.`);
+      if (!externalDatabaseRefID || externalDatabaseRefID.trim() === "") {
+        return reply.status(400).send({ error: "Missing externalDatabaseRefID field" });
+        }
+    } else {
+        // If operation does not require externalDatabaseRefID, we can ignore it even if it's missing
+        logger.info(`Operation ${operation} does not require externalDatabaseRefID, proceeding without it.`);
+      } 
+   
+    const { verificationId } = request.params as { verificationId: string };
+    const tenantId = request.headers["tenantId"] as string || request.headers["tenantid"] as string ;
+
+  
+   try{
+    
+        logger.info("Sending request to Biometric API");
+        const response: AxiosResponse = await axios.post(
+        `${process.env.FACETEC_BASE_URL}/process-request`,
+        { requestBlob, externalDatabaseRefID },
+        { headers:{ "X-Device-Key": request.headers["x-device-key"],
+            "Content-Type": request.headers["content-type"],
+            "X-User-Agent": request.headers["x-user-agent"],
+            "User-Agent": request.headers["user-agent"],
+            "X-FT-IPAddress": request.ip.split(":")[0],
+          },
+        }
+      );
+      logger.info(`Request to Biometric API successful for ${operation}, now extracting data from response`);
+      const data = response.data;
+    
+    
+    switch (operation) {
+      case "LIVENESS":
+            const liveness: Liveness = {
+        date: data.callData.date,
+        //faceScanSecurityChecks: data.faceScanSecurityChecks,
+        additionalSessionData: data.additionalSessionData,
+        success: data?.success,
+        livenessProven: data?.wasProcessed || data?.livenessProven, // wasProcessed is being renamed to livenessProven in some responses
+        auditTrailImage: data?.auditTrailImage,
+        ageV2GroupEnumInt: data?.ageV2GroupEnumInt,
+      };
+
+       await this.identityVerificationService.updateLivenessDataVerification({
+        verificationId,
+        facetecData: JSON.stringify({ liveness }),
+      });
+      logger.info({ verificationId }, "Liveness processed");
+      
+        break; 
+      case "ENROLL_3D":
+        // Call ID Scan processor
+      
+        const enrollment: Enrollment = {
+        externalDatabaseRefID: data.externalDatabaseRefID,
+        date: data.callData.date,
+        livenessProven: data.livenessProven,
+        success: data.success,
+        ageV2GroupEnumInt: data?.ageV2GroupEnumInt,
+        auditTrailImage: data.auditTrailImage,
+        additionalSessionData: data?.additionalSessionData 
+      }
+      
+        await this.identityVerificationService.updateEnrollmentVerification({
+          verificationId,
+          facetecData: JSON.stringify({ enrollment }),
+        });
+        logger.info({ verificationId }, "Enrollment processed");
+        break;
+      case "ID_SCAN":
+          const idscanOnly: IDScanOnly = {
+        ...data
+          }
+        await this.identityVerificationService.updateIDScanDataVerification({
+        verificationId,
+        facetecData: JSON.stringify({ idscanOnly }),
+      });
+      logger.info({ verificationId }, "ID Scan processed");
+      
+      break;
+
+      case "MATCH_3D_3D":
+      
+      case "MATCH_3D_2DIDSCAN":
+        const photoIdMatch: PhotoIDMatch = {
+        ...data,
+      };  
+      await this.identityVerificationService.updatePhotoIdMatchDataVerification({
+        verificationId,
+        facetecData: JSON.stringify({ photoIdMatch }),
+      });
+      logger.info({ verificationId }, "Photo ID match processed");
+      break;
+
+   }
+    return reply.status(200).send(response.data);
+  } catch (error) {
+    logger.error(error, "Failed to process biometric request or store data in database");
+    return reply.status(500).send({ error: "An error occurred while processing the request" });
+  }
+  
+
+  
   }
 
   async checkLiveness(
@@ -76,10 +220,10 @@ class IdentityVerificationController {
 
       const liveness: Liveness = {
         date: data.callData.date,
-        faceScanSecurityChecks: data.faceScanSecurityChecks,
-        scanResultBlob: data.scanResultBlob,
+      
+      
         success: data.success,
-        wasProcessed: data.wasProcessed,
+        livenessProven: data.wasProcessed || data.livenessProven, // wasProcessed is being renamed to livenessProven in some responses
         auditTrailImage: request.body.auditTrailImage,
       };
 
@@ -122,7 +266,9 @@ class IdentityVerificationController {
       const enrollment: Enrollment = {
         externalDatabaseRefID: data.externalDatabaseRefID,
         date: data.callData.date,
-        faceScanSecurityChecks: data.faceScanSecurityChecks,
+        ...data,
+        ageV2GroupEnumInt: data?.ageV2GroupEnumInt,
+        additionalSessionData: data?.additionalSessionData,
         scanResultBlob: data.scanResultBlob,
         success: data.success,
         wasProcessed: data.wasProcessed,
@@ -280,6 +426,8 @@ class IdentityVerificationController {
       return reply.status(500).send({ error: "Failed to match face scans" });
     }
   }
+
+
 
 }
 

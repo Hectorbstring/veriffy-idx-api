@@ -59,60 +59,48 @@ const livenessSchema = z.object({
     date: z.string().refine((val) => !isNaN(Date.parse(val)), {
       message: "date must be a valid date string",
     }),
-    faceScanSecurityChecks: faceScanSecurityChecksSchema,
-    scanResultBlob: z.string(),
     success: z.boolean(),
-    wasProcessed: z.boolean(),
+    ageV2GroupEnumInt: z.number().optional(),
+    livenessProven: z.boolean(),
     auditTrailImage: z.string(),
+    additionalSessionData: z.unknown().optional().nullable(),
+    
+
 });
 
 const idScanDataSchema = z.object({
-    didCompleteIDScanWithUnexpectedMedia: z.boolean(),
-    didCompleteIDScanWithoutMatchingOCRTemplate: z.boolean(),
-    didMatchIDScanToOCRTemplate: z.boolean(),
-    digitalIDSpoofStatusEnumInt: z.number(),
+    additionalSessionData: z.unknown().optional().nullable(),
     externalDatabaseRefID: z.string(),
-    documentData: z.string(),
-    scannedIDPhotoFaceFoundWithMinimumQuality: z.boolean(),
-    extractedNFCImage: z.string(),
-    extractedTextBase64JSON: z.null(),
-    faceOnDocumentStatusEnumInt: z.number(),
-    fullIDStatusEnumInt: z.number(),
-    idScanAgeEstimateGroupEnumInt: z.number(),
-    idScanAgeEstimateGroupV2EnumInt: z.number(),
-    idScanAgeV2GroupEnumInt: z.number(),
-    idScanSecurityChecks: z.object({
-      frontAuditTrailVerificationCheckSucceeded: z.boolean(),
-      replayCheckSucceeded: z.boolean(),
-      sessionTokenCheckSucceeded: z.boolean(),
+    date: z.string().refine((val) => !isNaN(Date.parse(val)), {
+      message: "date must be a valid date string",
     }),
-    isCompletelyDone: z.boolean(),
-    isIDScanIncomplete: z.boolean(),
-    isReadyForUserConfirmation: z.boolean(),
-    mrzStatusEnumInt: z.number(),
-    nfcAuthenticationStatusEnumInt: z.number(),
-    nfcStatusEnumInt: z.number(),
-    ocrResults: z.string(),
-    photoIDFaceCrop: z.string(),
-    photoIDBackCrop: z.string(),
-    photoIDFrontCrop: z.string(),
-    photoIDNextStepEnumInt: z.number(),
-    photoIDPrimarySignatureCrop:z.string(),
-    photoIDSecondarySignatureCrop:z.string(),
-    photoIDTamperingEvidenceBackImage:z.string(),
-    photoIDTamperingEvidenceFrontImage:z.string(),
-    scanResultBlob:z.string(),
+    autoExtractedOCRData: z.unknown().optional().nullable(),
+    templateInfo: z.unknown().optional().nullable(),
+    userConfirmedExtractedData: z.unknown().optional().nullable(),
+    photoIDTamperingEvidenceBackImage:z.string().optional().nullable(),
+    photoIDTamperingEvidenceFrontImage:z.string().optional().nullable(),
     success: z.boolean(),
-    textOnDocumentStatusEnumInt: z.number(),
-    unexpectedMediaEncounteredAtLeastOnce: z.boolean(),
-    wasProcessed: z.boolean(),
-    watermarkAndHologramStatusEnumInt: z.number(),
+    photoIDPrimarySignatureCrop:z.string().optional().nullable(),
+    photoIDSecondarySignatureCrop:z.string().optional().nullable(),
+    photoIDFaceCrop: z.string().optional().nullable(),
+    photoIDBackCrop: z.string().optional().nullable(),
+    photoIDFrontCrop: z.string().optional().nullable(),
+    photoIDFrontImage:z.string().optional().nullable(),
+    photoIDBackImage:z.string().optional().nullable(),
+    documentData: z.unknown().optional(),
+    idScanSessionId: z.string().optional().nullable(),
+
 });
 
 const enrollmentSchema = z.object({
   ...livenessSchema.shape,
   externalDatabaseRefID: z.string(),
 })
+
+const verifySchema = z.object({
+  ...livenessSchema.shape,
+  externalDatabaseRefID: z.string(),
+});
 
 const photoIdMatch = z.object({
   didCompleteIDScanWithUnexpectedMedia: z.boolean(),

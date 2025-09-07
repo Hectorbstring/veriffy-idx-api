@@ -70,7 +70,7 @@ class IdentityVerificationController {
       const facetecControllerr = response.data;
       facetecControllerr.verificationId = identityVerification.verificationId;
 
-      console.log("klksodnfiisn llalal");
+
 
       return reply.status(200).send(response.data);
     } catch (error: any) {

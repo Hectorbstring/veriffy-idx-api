@@ -14,6 +14,7 @@ import {
 import { WorkflowService } from "../../workflow/workflow.service";
 import { VerificationService } from "../../verification/verification.service";
 import { verifyAuth } from "../../../utils/authMiddleware.util";
+import { ProcessRequestController } from "../../integration/facetec/process-request/processRequestController";
 
 export async function IdentityVerificationRoutes(fastify: FastifyInstance) {
   const identityVerificationController = new IdentityVerificationController(
@@ -22,7 +23,8 @@ export async function IdentityVerificationRoutes(fastify: FastifyInstance) {
     new EnrollmentController(),
     new PhotoIDMatchController(),
     new WorkflowService(),
-    new VerificationService(new WorkflowService())
+    new VerificationService(new WorkflowService()),
+    new ProcessRequestController() // Add this line as the seventh argument
   );
 
   fastify.get(
@@ -37,7 +39,22 @@ export async function IdentityVerificationRoutes(fastify: FastifyInstance) {
       return new LivenessCheckController().checkStatus(request, reply);
     }
   );
-  
+  // Single processor to handle operations
+
+  fastify.post("/identity-verification/process-request",
+    
+    async(request: FastifyRequest<{ Body: { operation: string; requestBlob: string; externalDatabaseRefID?: string } }>,
+      reply: FastifyReply) =>{
+        
+          const authResult = await verifyAuth(request);
+    
+    if (!authResult) {
+      // Send the specific error message from verifyAuth
+      return reply.status(401).send(authResult || { error: "Authentication failed" });
+    }
+        return new ProcessRequestController().processRequest(request, reply);
+      }
+  );
   fastify.post(
     "/verifications/:verificationId/products/identity-verification/liveness-check",
     async (
