@@ -12,7 +12,7 @@ import logger from "../../utils/logger";
 
 interface VerificationFilterProps {
   workflowId: string;
-  thirdPartyReference?: string;
+  thirdPartyReference: string;
   isComplete?: boolean;
   hasError?: boolean;
   initiatedBy?: string; 
@@ -46,10 +46,12 @@ class VerificationService {
           workflowId: data.workflowId,
           isComplete: false,
           hasError: false,
+          thirdPartyReference: data.thirdPartyReference,
           errorDetails: null, // Use null instead of "null"
-          priority: data.priority || "High", // Use provided priority or default
+          priority: data.priority || "Low", // Use provided priority or default
           dueDate: data.dueDate || threeDaysLater, // Use provided dueDate or default
           initiatedBy: data.initiatedBy || "Verify_idx",
+          
         },
       });
 
@@ -138,8 +140,8 @@ if (workflow.identityVerificationSteps && workflow.identityVerificationSteps.len
         // digital_signature_certificate:
           // verification.digital_signature_certificate,
         // government_database: verification.government_database, 
-        watchlist: verification.watchlist,
-        // identity_verification: verification.identity_verification,
+         // watchlist: verification.watchlist,
+        identity_verification: verification.identity_verification,
       },
     };
   }
@@ -177,7 +179,7 @@ if (workflow.identityVerificationSteps && workflow.identityVerificationSteps.len
     return {
       verificationId: verification.verificationId,
       workflowId: verification.workflowId,
-      // thirdPartyReference: verification.thirdPartyReference,
+      thirdPartyReference: verification.thirdPartyReference,
       isComplete: verification.isComplete,
       hasError: verification.hasError,
       errorDetails: verification.errorDetails,
