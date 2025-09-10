@@ -121,76 +121,73 @@ class IdentityVerificationController {
         }
       );
       logger.info(`Request to Biometric API successful for ${operation}, now extracting data from response`);
-      const responseData = response?.data;
-      const data = responseData?.date || new Date().toISOString(); // fallback
+     const responseData = response?.data ?? {};
+const timestamp = responseData.date ?? new Date().toISOString();
 
-      // const data = response.data;
-    
-    switch (operation) {
-      case "LIVENESS":
-            const liveness: Liveness = {
-        date: data.callData.date,
-        //faceScanSecurityChecks: data.faceScanSecurityChecks,
-        additionalSessionData: data.additionalSessionData,
-        success: data?.success,
-        livenessProven: data?.wasProcessed || data?.livenessProven, // wasProcessed is being renamed to livenessProven in some responses
-        auditTrailImage: data?.auditTrailImage,
-        ageV2GroupEnumInt: data?.ageV2GroupEnumInt,
-      };
+switch (operation) {
+  case "LIVENESS": {
+    const liveness: Liveness = {
+      date: responseData?.callData?.date ?? timestamp,
+      additionalSessionData: responseData?.additionalSessionData,
+      success: responseData?.success,
+      livenessProven: responseData?.wasProcessed || responseData?.livenessProven,
+      auditTrailImage: responseData?.auditTrailImage,
+      ageV2GroupEnumInt: responseData?.ageV2GroupEnumInt,
+    };
 
-       await this.identityVerificationService.updateLivenessDataVerification({
-        verificationId,
-        facetecData: JSON.stringify({ liveness }),
-      });
-      logger.info({ verificationId }, "Liveness processed");
-      
-        break; 
-      case "ENROLL_3D":
-        // Call ID Scan processor
-      
-        const enrollment: Enrollment = {
-        externalDatabaseRefID: data.externalDatabaseRefID,
-        date: data.callData.date,
-        livenessProven: data.livenessProven,
-        success: data.success,
-        ageV2GroupEnumInt: data?.ageV2GroupEnumInt,
-        auditTrailImage: data.auditTrailImage,
-        additionalSessionData: data?.additionalSessionData 
-      }
-      
-        await this.identityVerificationService.updateEnrollmentVerification({
-          verificationId,
-          facetecData: JSON.stringify({ enrollment }),
-        });
-        logger.info({ verificationId }, "Enrollment processed");
-        break;
-      case "ID_SCAN":
-          const idscanOnly: IDScanOnly = {
-        ...data
-          }
-        await this.identityVerificationService.updateIDScanDataVerification({
-        verificationId,
-        facetecData: JSON.stringify({ idscanOnly }),
-      });
-      logger.info({ verificationId }, "ID Scan processed");
-      
-      break;
+    await this.identityVerificationService.updateLivenessDataVerification({
+      verificationId,
+      facetecData: JSON.stringify({ liveness }),
+    });
+    logger.info({ verificationId }, "Liveness processed");
+    break;
+  }
 
-      case "MATCH_3D_3D":
-      
-      case "MATCH_3D_2DIDSCAN":
-        const photoIdMatch: PhotoIDMatch = {
-        ...data,
-      };  
-      await this.identityVerificationService.updatePhotoIdMatchDataVerification({
-        verificationId,
-        facetecData: JSON.stringify({ photoIdMatch }),
-      });
-      logger.info({ verificationId }, "Photo ID match processed");
-      break;
+  case "ENROLL_3D": {
+    const enrollment: Enrollment = {
+      externalDatabaseRefID: responseData?.externalDatabaseRefID,
+      date: responseData?.callData?.date ?? timestamp,
+      livenessProven: responseData?.livenessProven,
+      success: responseData?.success,
+      ageV2GroupEnumInt: responseData?.ageV2GroupEnumInt,
+      auditTrailImage: responseData?.auditTrailImage,
+      additionalSessionData: responseData?.additionalSessionData,
+    };
 
-   }
-    return reply.status(200).send(response.data);
+    await this.identityVerificationService.updateEnrollmentVerification({
+      verificationId,
+      facetecData: JSON.stringify({ enrollment }),
+    });
+    logger.info({ verificationId }, "Enrollment processed");
+    break;
+  }
+
+  case "ID_SCAN": {
+    const idscanOnly: IDScanOnly = { ...responseData };
+
+    await this.identityVerificationService.updateIDScanDataVerification({
+      verificationId,
+      facetecData: JSON.stringify({ idscanOnly }),
+    });
+    logger.info({ verificationId }, "ID Scan processed");
+    break;
+  }
+
+  case "MATCH_3D_3D":
+  case "MATCH_3D_2DIDSCAN": {
+    const photoIdMatch: PhotoIDMatch = { ...responseData };
+
+    await this.identityVerificationService.updatePhotoIdMatchDataVerification({
+      verificationId,
+      facetecData: JSON.stringify({ photoIdMatch }),
+    });
+    logger.info({ verificationId }, "Photo ID match processed");
+    break;
+  }
+}
+
+return reply.status(200).send(responseData);
+
   } catch (error) {
     logger.error(error, "Failed to process biometric request or store data in database");
     return reply.status(500).send({ error: "An error occurred while processing the request" });
