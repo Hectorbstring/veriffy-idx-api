@@ -121,8 +121,10 @@ class IdentityVerificationController {
         }
       );
       logger.info(`Request to Biometric API successful for ${operation}, now extracting data from response`);
-      const data = response.data;
-    
+      const responseData = response?.data;
+      const data = responseData?.date || new Date().toISOString(); // fallback
+
+      // const data = response.data;
     
     switch (operation) {
       case "LIVENESS":
