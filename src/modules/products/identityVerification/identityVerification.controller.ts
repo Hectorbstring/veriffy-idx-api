@@ -126,12 +126,20 @@ class IdentityVerificationController {
 const timestamp = responseData.date ?? new Date().toISOString();
 //  const { verificationId } = request.body as { verificationId: string };
 
- if(operation!="INITIALIZATION"){
-  const verificationId = (request.body as { verificationId?: string })?.verificationId;
-if (!verificationId) {
-  logger.error("Missing verificationId in request params");
-  return reply.status(400).send({ error: "verificationId is required" });
-}}
+let verificationId: string | undefined;
+
+if (operation !== "INITIALIZATION") {
+  verificationId =
+    (request.body as { verificationId?: string })?.verificationId ||
+    (request.params as { verificationId?: string })?.verificationId;
+
+  if (!verificationId) {
+    logger.error("Missing verificationId in request (body or params)");
+    return reply.status(400).send({ error: "verificationId is required" });
+  }
+} else {
+  logger.info("Skipping verificationId check for INITIALIZATION operation");
+}
 
 switch (operation) {
   case "LIVENESS": {
