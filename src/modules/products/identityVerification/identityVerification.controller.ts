@@ -102,6 +102,12 @@ class IdentityVerificationController {
       } 
    
     const { verificationId } = request.params as { verificationId: string };
+
+if (!verificationId) {
+  logger.error("Missing verificationId in request params");
+  return reply.status(400).send({ error: "verificationId is required" });
+}
+
     const tenantId = request.headers["tenantId"] as string || request.headers["tenantid"] as string ;
 
   
