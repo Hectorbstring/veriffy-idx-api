@@ -101,12 +101,7 @@ class IdentityVerificationController {
         logger.info(`Operation ${operation} does not require externalDatabaseRefID, proceeding without it.`);
       } 
    
-    const { verificationId } = request.params as { verificationId: string };
-
-if (!verificationId) {
-  logger.error("Missing verificationId in request params");
-  return reply.status(400).send({ error: "verificationId is required" });
-}
+   
 
     const tenantId = request.headers["tenantId"] as string || request.headers["tenantid"] as string ;
 
@@ -129,6 +124,14 @@ if (!verificationId) {
       logger.info(`Request to Biometric API successful for ${operation}, now extracting data from response`);
      const responseData = response?.data ?? {};
 const timestamp = responseData.date ?? new Date().toISOString();
+ const { verificationId } = request.params as { verificationId: string };
+
+ if(operation!="INITIALIZATION"){
+  const verificationId = (request.body as { verificationId?: string })?.verificationId;
+if (!verificationId) {
+  logger.error("Missing verificationId in request params");
+  return reply.status(400).send({ error: "verificationId is required" });
+}}
 
 switch (operation) {
   case "LIVENESS": {
