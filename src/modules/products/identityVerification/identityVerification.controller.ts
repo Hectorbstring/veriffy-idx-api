@@ -124,7 +124,7 @@ class IdentityVerificationController {
       logger.info(`Request to Biometric API successful for ${operation}, now extracting data from response`);
      const responseData = response?.data ?? {};
 const timestamp = responseData.date ?? new Date().toISOString();
- const { verificationId } = request.params as { verificationId: string };
+//  const { verificationId } = request.body as { verificationId: string };
 
  if(operation!="INITIALIZATION"){
   const verificationId = (request.body as { verificationId?: string })?.verificationId;
