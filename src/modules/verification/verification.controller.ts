@@ -164,14 +164,14 @@ class VerificationController {
       }
     };
 
-    // ⬇️ Filtering logic: only include verifications with at least fullname or image
+    // ⬇ Filtering logic: only include verifications with at least fullname or image
     const shouldIncludeVerification = (v: any): boolean => {
       const fullname = extractFullName(v.identity_verification?.results ?? []);
       const auditTrailImage = extractAuditTrailImage(v);
       return fullname !== null || auditTrailImage !== null;
     };
 
-    // ⬇️ Filtered and paginated result
+    // ⬇ Filtered and paginated result
     const filtered = allVerifications.filter(shouldIncludeVerification);
     const paginated = filtered.slice(skip, skip + limitNumber);
 

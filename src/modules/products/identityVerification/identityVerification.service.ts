@@ -17,6 +17,7 @@ import logger from "../../../utils/logger";
 class IdentityVerificationService {
   constructor(private readonly workflowService: WorkflowService) {}
 
+  
   async updateLivenessDataVerification({
     verificationId,
     facetecData,
@@ -40,6 +41,13 @@ class IdentityVerificationService {
 
     console.log("After Update:", currentResults);
 
+    
+
+    console.log(" access");
+    const progress= await this.calculateProgress(verificationId);
+
+    console.log("got out");
+
     const newIdentityVerification = await prismaClient.verification.update({
       where: { verificationId },
       data: {
@@ -49,15 +57,11 @@ class IdentityVerificationService {
             results: [currentResults],
             startedAt: new Date(),
             retryCount: { increment: 1 },
+            progress,
           },
         },
       },
     });
-
-    console.log(" access");
-    await this.calculateProgress(verificationId);
-
-    console.log("got out");
     return newIdentityVerification;
   }
 
@@ -145,6 +149,12 @@ class IdentityVerificationService {
       photoIdMatch: { ...photoIdMatchData },
     };
 
+    if (photoIdMatchData.isCompletelyDone) {
+
+      if (photoIdMatchData.success) {
+        const progress= await this.calculateProgress(verificationId);
+      }
+    }
     const newIdentityVerification = await prismaClient.verification.update({
       where: { verificationId },
       data: {
@@ -158,12 +168,7 @@ class IdentityVerificationService {
       },
     });
 
-    if (photoIdMatchData.isCompletelyDone) {
-
-      if (photoIdMatchData.success) {
-        await this.calculateProgress(verificationId);
-      }
-    }
+    
 
     return newIdentityVerification;
   }
@@ -212,6 +217,12 @@ class IdentityVerificationService {
       idscanOnly: { ...idScanData },
     };
 
+    if (idScanData.isCompletelyDone) {
+      if (idScanData.success) {
+        const progress=await this.calculateProgress(verificationId)
+      }
+    }
+
     const newIdentityVerification = await prismaClient.verification.update({
       where: { verificationId },
       data: {
@@ -221,16 +232,13 @@ class IdentityVerificationService {
             results: [newResult],
             startedAt: new Date(),
             retryCount: { increment: 1 },
+
           },
         },
       },
     });
 
-    if (idScanData.isCompletelyDone) {
-      if (idScanData.success) {
-        await this.calculateProgress(verificationId)
-      }
-    }
+    
 
     return newIdentityVerification;
   }
@@ -278,6 +286,7 @@ class IdentityVerificationService {
       isComplete: verification.isComplete,
       hasError: verification.hasError,
     });
+  
   }
 
   await prismaClient.verification.update({

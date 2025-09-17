@@ -28,6 +28,7 @@ import { verificationResults } from "../../verification/websocket/verification-p
 import z from "zod";
 import logger  from "../../../utils/logger";
 import { ProcessIDScanRequestBody, ProcessLivenessRequestBody, ProcessWithExternalReferenceRequestBody } from "../../integration/facetec/process-request/processRequest.model";
+import { saveVerificationResult } from "./saveVerificationResult";
 
 class IdentityVerificationController {
   constructor(
@@ -86,7 +87,7 @@ class IdentityVerificationController {
     if (!operation || !(operation in OpPolicy)) {
       logger.warn({ operation }, "Invalid operation field");  
       return reply.status(400).send({ error: "Field operation is missing or invalid" });
-      logger.warn({ operation }, "Invalid operation field");
+      // logger.warn({ operation }, "Invalid operation field");
     }
 
     if (OpPolicy[operation as ProcessorType].requiresExternalDatabaseRefID) {
@@ -123,10 +124,17 @@ class IdentityVerificationController {
       );
       logger.info(`Request to Biometric API successful for ${operation}, now extracting data from response`);
      const responseData = response?.data ?? {};
-const timestamp = responseData.date ?? new Date().toISOString();
+    const timestamp = responseData.date ?? new Date().toISOString();
+    
+    let verificationId: string | undefined;
+     verificationId =
+    (request.body as { verificationId?: string })?.verificationId ||
+    (request.params as { verificationId?: string })?.verificationId;
+
+  
 //  const { verificationId } = request.body as { verificationId: string };
 
-let verificationId: string | undefined;
+
 
 if (operation !== "INITIALIZATION") {
   verificationId =
@@ -137,6 +145,14 @@ if (operation !== "INITIALIZATION") {
     logger.error("Missing verificationId in request (body or params)");
     return reply.status(400).send({ error: "verificationId is required" });
   }
+
+  const verification = await this.verificationService.findById({ verificationId, tenantId });
+  if(!verification.thirdPartyReference){
+    logger.error("Missing thirdPartyReference in request (body or params)");
+    return reply.status(400).send({ error: "thirdPartyReference is required" });
+  }
+ 
+    saveVerificationResult(verification.thirdPartyReference, verificationId);
 } else {
   logger.info("Skipping verificationId check for INITIALIZATION operation");
 }

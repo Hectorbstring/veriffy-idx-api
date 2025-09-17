@@ -14,7 +14,7 @@ fastify.post(
   async (request: FastifyRequest, reply: FastifyReply) => {
      const authResult = await verifyAuth(request);
     
-    if (!authResult.authorized) {
+    if (!authResult) {
       // Send the specific error message from verifyAuth
       return reply.status(401).send(authResult.data || { error: "Authentication failed" });
     }
@@ -31,7 +31,7 @@ fastify.post(
     ) => {
       const authResult = await verifyAuth(request);
     
-    if (!authResult.authorized) {
+    if (!authResult) {
       // Send the specific error message from verifyAuth
       return reply.status(401).send(authResult.data || { error: "Authentication failed" });
     }

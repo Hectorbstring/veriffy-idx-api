@@ -31,6 +31,7 @@
     "fastify-zod": "^1.4.0",
     "jsonwebtoken": "^9.0.2",
     "jwks-rsa": "^3.2.0",
+    "mongoose": "^8.18.1",
     "node-cron": "^4.2.1",
     "pino": "^8.0.0",
     "pino-pretty": "^9.0.0",
