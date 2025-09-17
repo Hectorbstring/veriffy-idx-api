@@ -4,7 +4,7 @@ const prisma = new PrismaClient({
 });
 
 async function resetDatabase() {
-  console.log("🧹 Limpando todas as coleções...");
+  logger.info("kkk");
 
   // Apaga verificações e produtos relacionados
   await prisma.iDScan.deleteMany({});
@@ -25,7 +25,7 @@ async function resetDatabase() {
 //   await prisma.tenant.deleteMany({});
 //   await prisma.user.deleteMany({});
 
-  console.log("🧹 Todas as coleções limpas.");
+
 
   console.log("✨ Criando dados iniciais...");}
   resetDatabase()
