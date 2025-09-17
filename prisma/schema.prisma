@@ -47,7 +47,6 @@ model Verification {
   comment                       Comment[]
   auditTrail                    AuditTrail[]
   notification                  Notification[]
-  verificationResults           VerificationResult?
 
   // ADICIONE AQUI:
   webhookUrl                    String? // URL para notificação externa
