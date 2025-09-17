@@ -19,229 +19,262 @@ class IdentityVerificationService {
 
   
   async updateLivenessDataVerification({
-    verificationId,
-    facetecData,
-  }: IdentityVerificationProps) {
-    const verification = await new VerificationService(
-      new WorkflowService()
-    ).findByIdOnly({verificationId});
+  verificationId,
+  facetecData,
+}: IdentityVerificationProps) {
+  const verification = await new VerificationService(
+    new WorkflowService()
+  ).findByIdOnly({ verificationId });
 
-    let currentResults =
-      (verification.products.identity_verification?.results?.[0] as Record<
-        string,
-        any
-      >) || {};
+  // Ensure we operate on a copy of the results array
+  const resultsArray: Record<string, any>[] =
+    (verification.products.identity_verification?.results as Record<
+      string,
+      any
+    >[])?.slice() || [];
 
-    const newLivenessData: Liveness = JSON.parse(facetecData).liveness;
+  // Ensure there is at least one result object to merge into
+  if (resultsArray.length === 0) resultsArray.push({});
 
-    currentResults = {
-      ...currentResults,
-      liveness: { ...newLivenessData },
-    };
+  const newLivenessData: Liveness = JSON.parse(facetecData).liveness;
 
-    console.log("After Update:", currentResults);
+  const lastIndex = resultsArray.length - 1;
+  const merged = {
+    ...resultsArray[lastIndex],
+    liveness: { ...newLivenessData },
+  };
+  resultsArray[lastIndex] = merged;
 
-    
+  console.log("After Update:", merged);
 
-    console.log(" access");
-    const progress= await this.calculateProgress(verificationId);
-
-    console.log("got out");
-
-    const newIdentityVerification = await prismaClient.verification.update({
-      where: { verificationId },
-      data: {
-        attempts: { increment: 1 },
-        identity_verification: {
-          update: {
-            results: [currentResults],
-            startedAt: new Date(),
-            retryCount: { increment: 1 },
-            progress,
-          },
+  // Persist merged array (do not set progress here; calculateProgress will update it)
+  await prismaClient.verification.update({
+    where: { verificationId },
+    data: {
+      attempts: { increment: 1 },
+      identity_verification: {
+        update: {
+          results: resultsArray,
+          startedAt: new Date(),
+          retryCount: { increment: 1 },
         },
       },
-    });
-    return newIdentityVerification;
-  }
+    },
+  });
 
-  async updateEnrollmentVerification({
+  // Recalculate progress after persisting the new result
+  await this.calculateProgress(verificationId);
+
+  // Return the latest verification object
+  return await new VerificationService(new WorkflowService()).findByIdOnly({
     verificationId,
-    facetecData,
-  }: IdentityVerificationProps) {
-    const verification = await new VerificationService(
-      new WorkflowService()
-    ).findByIdOnly({verificationId});
+  });
+}
 
-    let currentResults =
-      (verification.products.identity_verification?.results?.[0] as Record<
-        string,
-        any
-      >) || {};
+async updateEnrollmentVerification({
+  verificationId,
+  facetecData,
+}: IdentityVerificationProps) {
+  const verification = await new VerificationService(
+    new WorkflowService()
+  ).findByIdOnly({ verificationId });
 
-    const newEnrollment: Enrollment = JSON.parse(facetecData).enrollment;
+  const resultsArray: Record<string, any>[] =
+    (verification.products.identity_verification?.results as Record<
+      string,
+      any
+    >[])?.slice() || [];
 
-    currentResults = {
-      ...currentResults,
-      enrollment: { ...newEnrollment },
-    };
+  if (resultsArray.length === 0) resultsArray.push({});
 
-    console.log("After Update:", currentResults);
+  const newEnrollment: Enrollment = JSON.parse(facetecData).enrollment;
 
-    const newIdentityVerification = await prismaClient.verification.update({
-      where: { verificationId },
-      data: {
-        attempts: { increment: 1 },
-        identity_verification: {
-          update: {
-            results: [currentResults],
-            startedAt: new Date(),
-            retryCount: { increment: 1 },
-          },
+  const lastIndex = resultsArray.length - 1;
+  const merged = {
+    ...resultsArray[lastIndex],
+    enrollment: { ...newEnrollment },
+  };
+  resultsArray[lastIndex] = merged;
+
+  console.log("After Update:", merged);
+
+  await prismaClient.verification.update({
+    where: { verificationId },
+    data: {
+      attempts: { increment: 1 },
+      identity_verification: {
+        update: {
+          results: resultsArray,
+          startedAt: new Date(),
+          retryCount: { increment: 1 },
         },
       },
-    });
+    },
+  });
 
-    return newIdentityVerification;
+  // Enrollment may finish steps — recalc progress
+  await this.calculateProgress(verificationId);
+
+  return await new VerificationService(new WorkflowService()).findByIdOnly({
+    verificationId,
+  });
+}
+
+async updatePhotoIdMatchDataVerification({
+  verificationId,
+  facetecData,
+}: IdentityVerificationProps) {
+  const photoIdMatchData: PhotoIDMatch = JSON.parse(facetecData).photoIdMatch;
+
+  const verification = await new VerificationService(
+    new WorkflowService()
+  ).findByIdOnly({ verificationId });
+
+  const resultsArray: Record<string, any>[] =
+    (verification.products.identity_verification?.results as Record<
+      string,
+      any
+    >[])?.slice() || [];
+
+  if (resultsArray.length === 0) resultsArray.push({});
+
+  // Preserve previous photoIdMatch crops if present
+  const lastIndex = resultsArray.length - 1;
+  const previousPhotoIdMatch =
+    (resultsArray[lastIndex]?.photoIdMatch as Partial<PhotoIDMatch>) || {};
+
+  if (
+    photoIdMatchData.photoIDNextStepEnumInt === 0 ||
+    photoIdMatchData.photoIDNextStepEnumInt === 2
+  ) {
+    return; // same behavior as before
+  } else if (photoIdMatchData.photoIDNextStepEnumInt === 3) {
+    photoIdMatchData.photoIDFrontCrop =
+      photoIdMatchData.photoIDFrontCrop ?? previousPhotoIdMatch.photoIDFrontCrop;
+    photoIdMatchData.photoIDFaceCrop =
+      photoIdMatchData.photoIDFaceCrop ?? previousPhotoIdMatch.photoIDFaceCrop;
+    photoIdMatchData.photoIDPrimarySignatureCrop =
+      photoIdMatchData.photoIDPrimarySignatureCrop ??
+      previousPhotoIdMatch.photoIDPrimarySignatureCrop;
+  } else if (photoIdMatchData.photoIDNextStepEnumInt === 4) {
+    photoIdMatchData.photoIDFrontCrop =
+      photoIdMatchData.photoIDFrontCrop ?? previousPhotoIdMatch.photoIDFrontCrop;
+    photoIdMatchData.photoIDBackCrop =
+      photoIdMatchData.photoIDBackCrop ?? previousPhotoIdMatch.photoIDBackCrop;
+    photoIdMatchData.photoIDFaceCrop =
+      photoIdMatchData.photoIDFaceCrop ?? previousPhotoIdMatch.photoIDFaceCrop;
+    photoIdMatchData.photoIDPrimarySignatureCrop =
+      photoIdMatchData.photoIDPrimarySignatureCrop ??
+      previousPhotoIdMatch.photoIDPrimarySignatureCrop;
   }
 
-  async updatePhotoIdMatchDataVerification({
-    verificationId,
-    facetecData,
-  }: IdentityVerificationProps) {
-    const photoIdMatchData: PhotoIDMatch = JSON.parse(facetecData).photoIdMatch;
+  const merged = {
+    ...resultsArray[lastIndex],
+    photoIdMatch: { ...photoIdMatchData },
+  };
+  resultsArray[lastIndex] = merged;
 
-    const verification = await new VerificationService(
-      new WorkflowService()
-    ).findByIdOnly({verificationId});
-
-    console.log(photoIdMatchData.photoIDNextStepEnumInt);
-
-    let resultsObject: PhotoIDMatch =
-      (verification.products.identity_verification?.results[0] as any)
-        ?.photoIdMatch ?? {};
-    if (
-      photoIdMatchData.photoIDNextStepEnumInt === 0 ||
-      photoIdMatchData.photoIDNextStepEnumInt === 2
-    ) {
-      return;
-    } else if (photoIdMatchData.photoIDNextStepEnumInt === 3) {
-      photoIdMatchData.photoIDFrontCrop = resultsObject.photoIDFrontCrop;
-      photoIdMatchData.photoIDFaceCrop = resultsObject.photoIDFaceCrop;
-      photoIdMatchData.photoIDPrimarySignatureCrop =
-        resultsObject.photoIDPrimarySignatureCrop;
-    } else if (photoIdMatchData.photoIDNextStepEnumInt === 4) {
-      photoIdMatchData.photoIDFrontCrop = resultsObject.photoIDFrontCrop;
-      photoIdMatchData.photoIDBackCrop = resultsObject.photoIDBackCrop;
-      photoIdMatchData.photoIDFaceCrop = resultsObject.photoIDFaceCrop;
-      photoIdMatchData.photoIDPrimarySignatureCrop =
-        resultsObject.photoIDPrimarySignatureCrop;
-    }
-
-    let newResult =
-      (verification.products.identity_verification?.results?.[0] as Record<
-        string,
-        any
-      >) || {};
-
-    newResult = {
-      ...newResult,
-      photoIdMatch: { ...photoIdMatchData },
-    };
-
-    if (photoIdMatchData.isCompletelyDone) {
-
-      if (photoIdMatchData.success) {
-        const progress= await this.calculateProgress(verificationId);
-      }
-    }
-    const newIdentityVerification = await prismaClient.verification.update({
-      where: { verificationId },
-      data: {
-        attempts: { increment: 1 },
-        identity_verification: {
-          update: {
-            results: [newResult],
-            startedAt: new Date(),
-          },
+  // Persist
+  await prismaClient.verification.update({
+    where: { verificationId },
+    data: {
+      attempts: { increment: 1 },
+      identity_verification: {
+        update: {
+          results: resultsArray,
+          startedAt: new Date(),
         },
       },
-    });
+    },
+  });
 
-    
-
-    return newIdentityVerification;
+  // If this step completes the photoIdMatch and is successful, recalc progress
+  if (photoIdMatchData.isCompletelyDone && photoIdMatchData.success) {
+    await this.calculateProgress(verificationId);
   }
 
-  async updateIDScanDataVerification({
+  return await new VerificationService(new WorkflowService()).findByIdOnly({
     verificationId,
-    facetecData,
-  }: IdentityVerificationProps) {
-    const idScanData: IDScanOnly = JSON.parse(facetecData).idscanOnly;
+  });
+}
 
-    const verification = await new VerificationService(
-      new WorkflowService()
-    ).findByIdOnly({verificationId});
+async updateIDScanDataVerification({
+  verificationId,
+  facetecData,
+}: IdentityVerificationProps) {
+  const idScanData: IDScanOnly = JSON.parse(facetecData).idscanOnly;
 
-    console.log(idScanData.photoIDNextStepEnumInt);
+  const verification = await new VerificationService(
+    new WorkflowService()
+  ).findByIdOnly({ verificationId });
 
-    let resultsObject: IDScanOnly =
-      (verification.products.identity_verification?.results[0] as any)
-        ?.idscanOnly ?? {};
-    if (
-      idScanData.photoIDNextStepEnumInt === 0 ||
-      idScanData.photoIDNextStepEnumInt === 2
-    ) {
-      return;
-    } else if (idScanData.photoIDNextStepEnumInt === 3) {
-      idScanData.photoIDFrontCrop = resultsObject.photoIDFrontCrop;
-      idScanData.photoIDFaceCrop = resultsObject.photoIDFaceCrop;
-      idScanData.photoIDPrimarySignatureCrop =
-        resultsObject.photoIDPrimarySignatureCrop;
-    } else if (idScanData.photoIDNextStepEnumInt === 4) {
-      idScanData.photoIDFrontCrop = resultsObject.photoIDFrontCrop;
-      idScanData.photoIDBackCrop = resultsObject.photoIDBackCrop;
-      idScanData.photoIDFaceCrop = resultsObject.photoIDFaceCrop;
-      idScanData.photoIDPrimarySignatureCrop =
-        resultsObject.photoIDPrimarySignatureCrop;
-    }
+  const resultsArray: Record<string, any>[] =
+    (verification.products.identity_verification?.results as Record<
+      string,
+      any
+    >[])?.slice() || [];
 
-    let newResult =
-      (verification.products.identity_verification?.results?.[0] as Record<
-        string,
-        any
-      >) || {};
+  if (resultsArray.length === 0) resultsArray.push({});
 
-    newResult = {
-      ...newResult,
-      idscanOnly: { ...idScanData },
-    };
+  const lastIndex = resultsArray.length - 1;
+  const previousIdScan =
+    (resultsArray[lastIndex]?.idscanOnly as Partial<IDScanOnly>) || {};
 
-    if (idScanData.isCompletelyDone) {
-      if (idScanData.success) {
-        const progress=await this.calculateProgress(verificationId)
-      }
-    }
+  if (
+    idScanData.photoIDNextStepEnumInt === 0 ||
+    idScanData.photoIDNextStepEnumInt === 2
+  ) {
+    return; // same behavior as before
+  } else if (idScanData.photoIDNextStepEnumInt === 3) {
+    idScanData.photoIDFrontCrop =
+      idScanData.photoIDFrontCrop ?? previousIdScan.photoIDFrontCrop;
+    idScanData.photoIDFaceCrop =
+      idScanData.photoIDFaceCrop ?? previousIdScan.photoIDFaceCrop;
+    idScanData.photoIDPrimarySignatureCrop =
+      idScanData.photoIDPrimarySignatureCrop ??
+      previousIdScan.photoIDPrimarySignatureCrop;
+  } else if (idScanData.photoIDNextStepEnumInt === 4) {
+    idScanData.photoIDFrontCrop =
+      idScanData.photoIDFrontCrop ?? previousIdScan.photoIDFrontCrop;
+    idScanData.photoIDBackCrop =
+      idScanData.photoIDBackCrop ?? previousIdScan.photoIDBackCrop;
+    idScanData.photoIDFaceCrop =
+      idScanData.photoIDFaceCrop ?? previousIdScan.photoIDFaceCrop;
+    idScanData.photoIDPrimarySignatureCrop =
+      idScanData.photoIDPrimarySignatureCrop ??
+      previousIdScan.photoIDPrimarySignatureCrop;
+  }
 
-    const newIdentityVerification = await prismaClient.verification.update({
-      where: { verificationId },
-      data: {
-        attempts: { increment: 1 },
-        identity_verification: {
-          update: {
-            results: [newResult],
-            startedAt: new Date(),
-            retryCount: { increment: 1 },
+  const merged = {
+    ...resultsArray[lastIndex],
+    idscanOnly: { ...idScanData },
+  };
 
-          },
+  resultsArray[lastIndex] = merged;
+
+  await prismaClient.verification.update({
+    where: { verificationId },
+    data: {
+      attempts: { increment: 1 },
+      identity_verification: {
+        update: {
+          results: resultsArray,
+          startedAt: new Date(),
+          retryCount: { increment: 1 },
         },
       },
-    });
+    },
+  });
 
-    
-
-    return newIdentityVerification;
+  if (idScanData.isCompletelyDone && idScanData.success) {
+    await this.calculateProgress(verificationId);
   }
+
+  return await new VerificationService(new WorkflowService()).findByIdOnly({
+    verificationId,
+  });
+}
+
 
   async calculateProgress(verificationId: string): Promise<number> {
   console.log("got in the calculator");
