@@ -9,9 +9,11 @@ export async function saveVerificationResult(thirdPartyReference: string, verifi
   //  const identityVerificationService: IdentityVerificationService,
    try {
       logger.info("Sending request to Biometric API");
-      const session: AxiosResponse = await axios.get(
-        `${process.env.FACETEC_SERVICE_URL}/dbservice/${thirdPartyReference}`,
-      )
+      const session = await axios.get(
+  `${process.env.FACETEC_SERVICE_URL}/dbservice/${thirdPartyReference}`,
+  { headers: { "X-Signature": "minhaassinaturasecreta" } }
+);
+
     
     await updateResults(verificationId, session.data);
 
