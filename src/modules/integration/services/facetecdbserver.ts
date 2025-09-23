@@ -17,11 +17,11 @@ const client = new MongoClient(MONGO_URI);
 
 // ---- Middleware de log ----
 app.addHook("onRequest", async (request) => {
-  app.log.info(`Request: ${request.method} ${request.url}`);
+  app.log.info(`Incoming request: ${request.method} ${request.url}`);
 });
 
 app.addHook("onResponse", async (request, reply) => {
-  app.log.info(`Response: status=${reply.statusCode}`);
+  app.log.info(`Response sent: status=${reply.statusCode}`);
 });
 
 // ---- Endpoint ----
@@ -36,34 +36,55 @@ export default async function facetecdbserver(app: FastifyInstance) {
       const x_signature = request.headers["x-signature"];
 
       app.log.info(
-        `Looking up session for thirdPartyReference=${thirdPartyReference}`
+        { thirdPartyReference, receivedSignature: x_signature },
+        "Looking up session"
       );
 
-      // Autenticação via X-Signature
+      // ---- Autenticação via X-Signature ----
       if (x_signature !== SECRET_SIGNATURE) {
         app.log.warn(
-          `Invalid signature for thirdPartyReference=${thirdPartyReference}`
+          { thirdPartyReference, expectedSignature: SECRET_SIGNATURE },
+          "Invalid signature"
         );
         return reply.status(403).send({ detail: "Invalid signature" });
       }
 
       try {
-        if (!client.topology?.isConnected()) {
-          await client.connect();
-        }
+        try {
+  app.log.info("Checking MongoDB connection with ping...");
+  await client.db(DB_NAME).command({ ping: 1 });
+  app.log.info("MongoDB already connected");
+} catch {
+  app.log.info("MongoDB not connected. Connecting...");
+  await client.connect();
+  app.log.info("MongoDB connection established");
+}
+
+
         const db = client.db(DB_NAME);
+        app.log.info({ DB_NAME, COLLECTION }, "Using database and collection");
 
         const session = await db
           .collection(COLLECTION)
           .findOne({ externalDatabaseRefID: thirdPartyReference });
 
-        if (!session || !Array.isArray(session.data)) {
-          app.log.warn(
-            `No session found or data is not an array for thirdPartyReference=${thirdPartyReference}`
+        app.log.info(
+          { thirdPartyReference, found: !!session },
+          "Session lookup result"
+        );
+
+        if (!session) {
+          return reply.status(404).send({ detail: "Session not found" });
+        }
+
+        if (!Array.isArray(session.data)) {
+          app.log.error(
+            { type: typeof session.data },
+            "Session data is not an array"
           );
           return reply
-            .status(404)
-            .send({ detail: "Session not found or invalid" });
+            .status(400)
+            .send({ detail: "Invalid session data format" });
         }
 
         const response: any = {
@@ -72,8 +93,9 @@ export default async function facetecdbserver(app: FastifyInstance) {
           match3d2dIdscan: null,
         };
 
-        for (const item of session.data) {
+        for (const [index, item] of session.data.entries()) {
           const path = item.httpCallInfo?.path || "";
+          app.log.info({ index, path }, "Processing session item");
 
           switch (path) {
             case "/liveness":
@@ -122,15 +144,23 @@ export default async function facetecdbserver(app: FastifyInstance) {
                 photoIDBackCrop: data.photoIDBackCrop || "",
               };
               break;
+
+            default:
+              app.log.warn({ path }, "Unknown path found in session item");
           }
         }
 
         app.log.info(
-          `Verification result prepared for thirdPartyReference=${thirdPartyReference}`
+          { thirdPartyReference, responseKeys: Object.keys(response) },
+          "Final verification result prepared"
         );
+
         return response;
       } catch (err: any) {
-        app.log.error(`Error while fetching session: ${err.message}`);
+        app.log.error(
+          { error: err.message, stack: err.stack },
+          "Error while fetching session"
+        );
         throw err;
       }
     }
