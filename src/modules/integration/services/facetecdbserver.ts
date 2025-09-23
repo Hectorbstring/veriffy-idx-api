@@ -50,41 +50,33 @@ export default async function facetecdbserver(app: FastifyInstance) {
       }
 
       try {
+        // ---- Verifica conexão com MongoDB ----
         try {
-  app.log.info("Checking MongoDB connection with ping...");
-  await client.db(DB_NAME).command({ ping: 1 });
-  app.log.info("MongoDB already connected");
-} catch {
-  app.log.info("MongoDB not connected. Connecting...");
-  await client.connect();
-  app.log.info("MongoDB connection established");
-}
-
+          app.log.info("Checking MongoDB connection with ping...");
+          await client.db(DB_NAME).command({ ping: 1 });
+          app.log.info("MongoDB already connected");
+        } catch {
+          app.log.info("MongoDB not connected. Connecting...");
+          await client.connect();
+          app.log.info("MongoDB connection established");
+        }
 
         const db = client.db(DB_NAME);
         app.log.info({ DB_NAME, COLLECTION }, "Using database and collection");
 
-        const session = await db
+        // ---- Buscar sessões ----
+        const sessions = await db
           .collection(COLLECTION)
-          .findOne({ externalDatabaseRefID: thirdPartyReference });
+          .find({ externalDatabaseRefID: thirdPartyReference })
+          .toArray();
 
         app.log.info(
-          { thirdPartyReference, found: !!session },
-          "Session lookup result"
+          { thirdPartyReference, count: sessions.length },
+          "Sessions lookup result"
         );
 
-        if (!session) {
+        if (!sessions || sessions.length === 0) {
           return reply.status(404).send({ detail: "Session not found" });
-        }
-
-        if (!Array.isArray(session.data)) {
-          app.log.error(
-            { type: typeof session.data },
-            "Session data is not an array"
-          );
-          return reply
-            .status(400)
-            .send({ detail: "Invalid session data format" });
         }
 
         const response: any = {
@@ -93,7 +85,8 @@ export default async function facetecdbserver(app: FastifyInstance) {
           match3d2dIdscan: null,
         };
 
-        for (const [index, item] of session.data.entries()) {
+        // ---- Iterar sobre cada item da sessão ----
+        for (const [index, item] of sessions.entries()) {
           const path = item.httpCallInfo?.path || "";
           app.log.info({ index, path }, "Processing session item");
 
@@ -103,7 +96,7 @@ export default async function facetecdbserver(app: FastifyInstance) {
                 date: item.callData?.date ?? null,
                 additionalSessionData: item.additionalSessionData ?? null,
                 result: item.result ?? null,
-                auditTrailImage: item.data?.auditTrailImage ?? "",
+                auditTrailImage: item.result?.auditTrailImage ?? "",
                 ageEstimation: item.ageEstimation ?? null,
                 success: item.success ?? false,
               };
@@ -115,13 +108,13 @@ export default async function facetecdbserver(app: FastifyInstance) {
                 additionalSessionData: item.additionalSessionData ?? null,
                 result: item.result ?? null,
                 externalDatabaseRefID: item.externalDatabaseRefID ?? null,
-                auditTrailImage: item.callData?.auditTrailImage ?? "",
+                auditTrailImage: item.result?.auditTrailImage ?? "",
                 success: item.success ?? false,
               };
               break;
 
             case "/match-3d-2d-idscan":
-              const data = item.data || {};
+              const data = item.result || {};
               response.match3d2dIdscan = {
                 idScanResultsSoFar: item.idScanResultsSoFar ?? null,
                 templateInfo: data.templateInfo || {},
@@ -135,8 +128,7 @@ export default async function facetecdbserver(app: FastifyInstance) {
                   data.photoIDSecondarySignatureCrop || "",
                 extractedNFCImage: data.extractedNFCImage || "",
                 autoExtractedOCRData: data.autoExtractedOCRData || {},
-                photoIDPrimarySignatureCrop:
-                  data.photoIDPrimarySignatureCrop || "",
+                photoIDPrimarySignatureCrop: data.photoIDPrimarySignatureCrop || "",
                 photoIDFaceCrop: data.photoIDFaceCrop || "",
                 photoIDFrontImage: data.photoIDFrontImage || "",
                 photoIDFrontCrop: data.photoIDFrontCrop || "",
