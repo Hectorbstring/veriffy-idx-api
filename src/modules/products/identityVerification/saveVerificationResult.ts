@@ -5,7 +5,7 @@ import axios, { AxiosResponse } from "axios";
 import { VerificationService } from "../../verification/verification.service";
 import { WorkflowService } from "../../workflow/workflow.service";
 
-export async function saveVerificationResult(thirdPartyReference: string, verificationId: string) {
+export async function saveVerificationResult(thirdPartyReference: string, verificationId: string, x_ip: string) {
   //  const identityVerificationService: IdentityVerificationService,
    try {
       logger.info("Sending request to Biometric API");
@@ -13,9 +13,8 @@ export async function saveVerificationResult(thirdPartyReference: string, verifi
   `${process.env.FACETEC_SERVICE_URL}/dbservice/${thirdPartyReference}`,
   { headers: { "X-Signature": "minhaassinaturasecreta" } }
 );
-
     
-    await updateResults(verificationId, session.data);
+    await updateResults(verificationId, session.data, x_ip);
 
     logger.info(" Verification result saved successfully!");
   } catch (error) {
@@ -25,7 +24,7 @@ export async function saveVerificationResult(thirdPartyReference: string, verifi
 
  async function updateResults(
     verificationId: string,
-    data: JSON,
+    data: JSON, x_ip:string
   ) {
     const verification = await new VerificationService(
       new WorkflowService()
@@ -37,7 +36,6 @@ export async function saveVerificationResult(thirdPartyReference: string, verifi
         any
       >) || {};
 
-
     currentResults = {
       ...currentResults,
       facetec_db_results: { ...data },
@@ -45,10 +43,10 @@ export async function saveVerificationResult(thirdPartyReference: string, verifi
 
     console.log("After Update:", currentResults);
 
-
     const newIdentityVerification = await prismaClient.verification.update({
       where: { verificationId },
       data: {
+        userIp: x_ip,
         identity_verification: {
           update: {
             results: [currentResults],
@@ -58,3 +56,4 @@ export async function saveVerificationResult(thirdPartyReference: string, verifi
     });
     return newIdentityVerification;
   }
+  

@@ -151,8 +151,8 @@ if (operation !== "INITIALIZATION") {
     logger.error("Missing thirdPartyReference in request (body or params)");
     return reply.status(400).send({ error: "thirdPartyReference is required" });
   }
- 
-    saveVerificationResult(verification.thirdPartyReference, verificationId);
+  const x_ip= request.headers["x-forwarded-for"];
+    saveVerificationResult(verification.thirdPartyReference, verificationId, x_ip);
 } else {
   logger.info("Skipping verificationId check for INITIALIZATION operation");
 }
