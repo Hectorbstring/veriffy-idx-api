@@ -54,7 +54,8 @@ const start = async () => {
       "tenantId",
       "tenantid",
       "X-Testing-API-Header",
-      "x-forwarded-for"
+      "x-forwarded-for",
+      "x-signature"
     ],
     credentials: true,
   });
