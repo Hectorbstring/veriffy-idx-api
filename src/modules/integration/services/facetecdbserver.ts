@@ -114,7 +114,7 @@ export default async function facetecdbserver(app: FastifyInstance) {
               break;
 
             case "/match-3d-2d-idscan":
-              const data = item.result || {};
+              const data = item.data || {};
               response.match3d2dIdscan = {
                 idScanResultsSoFar: item.idScanResultsSoFar ?? null,
                 templateInfo: data.templateInfo || {},
