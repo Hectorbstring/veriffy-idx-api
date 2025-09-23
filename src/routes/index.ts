@@ -17,6 +17,7 @@ import { encKeyRoutes } from "../modules/integration/encKeys";
 import facetecRoute from "../modules/integration/routes/facetec.routes";
 import { verifyAPIkeyRoute } from "../additional/verification.routes";
 import { governmentDatabaseRoutes } from "../modules/products/gov_Database/govDatabase.route";
+import facetecdbserver from "../modules/integration/services/facetecdbserver";
 
 export async function routes(fastify: FastifyInstance) {
   fastify.register(WorkflowRoutes);
@@ -30,6 +31,7 @@ export async function routes(fastify: FastifyInstance) {
   fastify.register(facetecRoute);
   fastify.register(verifyAPIkeyRoute);
   fastify.register(governmentDatabaseRoutes);
+  fastify.register(facetecdbserver);
 
   fastify.setErrorHandler(function (
     error: FastifyError,
