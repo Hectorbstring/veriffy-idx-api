@@ -3,6 +3,15 @@ import { NotFoundException } from "../error/common/exceptions";
 import { HttpStatusCode } from "axios";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
 
+function maskSensitive(obj: any) {
+  if (!obj) return obj;
+  const copy = { ...obj };
+  if (copy.clientId) copy.clientId = "***masked***";
+  if (copy.tenantId) copy.tenantId = "***masked***";
+  if (copy.requiredProducts) copy.requiredProducts = copy.requiredProducts.map(() => "***masked***");
+  return copy;
+}
+
 class WorkflowService {
 
   async findAll({ tenantId }: { tenantId: string }) {
@@ -13,173 +22,154 @@ class WorkflowService {
       },
     });
   }
-async updateWorkflow({
-  id,
-  tenantId,
-  workflowName,
-  clientId,
-  requiredProducts,
-  tags,
-  webhookUrl
-}: {
-  id: string;
-  tenantId: string;
-  workflowName?: string;
-  clientId?: string;
-  requiredProducts?: string[];
-  tags?: string[];
-  webhookUrl?: string;
-}) {
-  // First verify the workflow exists and belongs to the tenant
-  const existingWorkflow = await prisma.workflow.findFirst({
-    where: { 
-      id,
-      tenantId 
-    }
-  });
 
-  if (!existingWorkflow) {
-    throw new Error('Workflow not found');
-  }
-
-  // Prepare the update data object
-  const updateData: {
+  async updateWorkflow({
+    id,
+    tenantId,
+    workflowName,
+    clientId,
+    requiredProducts,
+    tags,
+    webhookUrl
+  }: {
+    id: string;
+    tenantId: string;
     workflowName?: string;
     clientId?: string;
     requiredProducts?: string[];
     tags?: string[];
     webhookUrl?: string;
-  } = {};
+  }) {
+    const existingWorkflow = await prisma.workflow.findFirst({
+      where: { id, tenantId }
+    });
 
-  // Only include fields that are provided
-  if (workflowName !== undefined) updateData.workflowName = workflowName;
-  if (clientId !== undefined) updateData.clientId = clientId;
-  if (requiredProducts !== undefined) updateData.requiredProducts = requiredProducts;
-  if (tags !== undefined) updateData.tags = tags;
-  if (webhookUrl !== undefined) updateData.webhookUrl = webhookUrl;
-
-  // Perform the update
-  return await prisma.workflow.update({
-    where: { id },
-    data: updateData,
-  });
-}
-async create(input: {
-  workflowName: string;
-  clientId: string;
-  tenantId: string;
-  version: string;
-  webhookUrl?: string;
-  requiredProducts: string[];
-  identityVerificationSteps?: string[];
-  tags?: string[];
-}) {
-  // Validate required fields
-  if (!input.clientId || !input.tenantId) {
-    throw new Error("Client ID and Tenant ID are required.");
-  }
-
-  // Validate requiredProducts is an array
-  if (!Array.isArray(input.requiredProducts)) {
-    throw new Error("requiredProducts must be an array of strings");
-  }
-
-  try {
-    // 1. Prepare products (correct typos if needed)
-    const productsForVerification = input.requiredProducts
-
-    // 2. Verify products with tenant service (optional step)
-    let verificationStatus = 'skipped';
-    let verificationMessage = 'Verification not performed';
-    
-    try {
-      const controller = new AbortController();
-      const abortTimer = setTimeout(() => controller.abort(), 5000);
-      const verificationResponse = await fetch(
-        `${process.env.MIDDLEWARE_BASE_URL}/verify/tenantProducts`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            tenantId: input.tenantId,
-            required_products: productsForVerification
-          }),
-          signal: controller.signal,
-        }
-      );
-      clearTimeout(abortTimer);
-
-      if (!verificationResponse.ok) {
-        throw new Error(`Verification service error: ${verificationResponse.status}`);
-      }
-
-      const verificationResult = await verificationResponse.json();
-      
-      if (verificationResult?.data) {
-        const verifiedProducts = [...new Set(verificationResult.data.verifiedProducts || [])];
-        const unverified = productsForVerification.filter(name => !verifiedProducts.includes(name));
-
-        if (unverified.length > 0) {
-          verificationStatus = 'unverified';
-          verificationMessage = `Unverified products: ${unverified.join(', ')}`;
-          return {
-      success: false,
-      verificationMessage,
-      message: "No permission for using those products"
-    };
-        } else {
-          verificationStatus = 'verified';
-          verificationMessage = 'All products verified';
-        }
-      }
-    } catch (verificationError) {
-      console.error('Product verification warning:', (verificationError as any).message);
-      verificationStatus = 'verification_failed';
-      verificationMessage = (verificationError as any).message;
-      return {
-      success: false,
-      verificationMessage,
-    };
+    if (!existingWorkflow) {
+      throw new Error('Workflow not found');
     }
 
-    // 3. Create workflow
-    const newWorkflow = await prisma.workflow.create({
-      data: {
-        workflowName: input.workflowName,
-        tenantId: input.tenantId,
-        clientId: input.clientId,
-        version: input.version,
-        requiredProducts: productsForVerification,
-        identityVerificationSteps: input.identityVerificationSteps || undefined,
-        tags: input.tags || [],
-        webhookUrl: input.webhookUrl,
-      },
-    });
+    const updateData: any = {};
+    if (workflowName !== undefined) updateData.workflowName = workflowName;
+    if (clientId !== undefined) updateData.clientId = clientId;
+    if (requiredProducts !== undefined) updateData.requiredProducts = requiredProducts;
+    if (tags !== undefined) updateData.tags = tags;
+    if (webhookUrl !== undefined) updateData.webhookUrl = webhookUrl;
 
-    return {
-      success: true,
-      workflowId: newWorkflow.id,
-      workflowName: newWorkflow.workflowName,
-      version: newWorkflow.version,
-      requiredProducts: newWorkflow.requiredProducts,
-      identityVerificationSteps: newWorkflow.identityVerificationSteps,
-      createdAt: newWorkflow.createdAt,
-      verificationStatus,
-      verificationMessage
-    };
-
-  } catch (error) {
-    console.error('Workflow creation failed:', {
-      error: (error as any).message,
-      input: {
-        ...input,
-        requiredProducts: input.requiredProducts
-      }
+    return await prisma.workflow.update({
+      where: { id },
+      data: updateData,
     });
-    
-    throw new Error(`Workflow creation failed: ${(error as any).message}`);
   }
-}
+
+  async create(input: {
+    workflowName: string;
+    clientId: string;
+    tenantId: string;
+    version: string;
+    webhookUrl?: string;
+    requiredProducts: string[];
+    identityVerificationSteps?: string[];
+    tags?: string[];
+  }) {
+    if (!input.clientId || !input.tenantId) {
+      throw new Error("Client ID and Tenant ID are required.");
+    }
+
+    if (!Array.isArray(input.requiredProducts)) {
+      throw new Error("requiredProducts must be an array of strings");
+    }
+
+    try {
+      const productsForVerification = input.requiredProducts;
+
+      let verificationStatus = 'skipped';
+      let verificationMessage = 'Verification not performed';
+
+      try {
+        const controller = new AbortController();
+        const abortTimer = setTimeout(() => controller.abort(), 5000);
+        const verificationResponse = await fetch(
+          `${process.env.MIDDLEWARE_BASE_URL}/verify/tenantProducts`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              tenantId: input.tenantId,
+              required_products: productsForVerification
+            }),
+            signal: controller.signal,
+          }
+        );
+        clearTimeout(abortTimer);
+
+        if (!verificationResponse.ok) {
+          throw new Error(`Verification service error: ${verificationResponse.status}`);
+        }
+
+        const verificationResult = await verificationResponse.json();
+        
+        if (verificationResult?.data) {
+          const verifiedProducts = [...new Set(verificationResult.data.verifiedProducts || [])];
+          const unverified = productsForVerification.filter(name => !verifiedProducts.includes(name));
+
+          if (unverified.length > 0) {
+            verificationStatus = 'unverified';
+            verificationMessage = `Unverified products: ${unverified.join(', ')}`;
+            return {
+              success: false,
+              verificationMessage,
+              message: "No permission for using those products"
+            };
+          } else {
+            verificationStatus = 'verified';
+            verificationMessage = 'All products verified';
+          }
+        }
+      } catch (verificationError) {
+        console.error('Product verification warning:', (verificationError as any).message);
+        verificationStatus = 'verification_failed';
+        verificationMessage = (verificationError as any).message;
+        return {
+          success: false,
+          verificationMessage,
+        };
+      }
+
+      const newWorkflow = await prisma.workflow.create({
+        data: {
+          workflowName: input.workflowName,
+          tenantId: input.tenantId,
+          clientId: input.clientId,
+          version: input.version,
+          requiredProducts: productsForVerification,
+          identityVerificationSteps: input.identityVerificationSteps || undefined,
+          tags: input.tags || [],
+          webhookUrl: input.webhookUrl,
+        },
+      });
+
+      return {
+        success: true,
+        workflowId: newWorkflow.id,
+        workflowName: newWorkflow.workflowName,
+        version: newWorkflow.version,
+        requiredProducts: newWorkflow.requiredProducts,
+        identityVerificationSteps: newWorkflow.identityVerificationSteps,
+        createdAt: newWorkflow.createdAt,
+        verificationStatus,
+        verificationMessage
+      };
+
+    } catch (error) {
+      console.error('Workflow creation failed:', {
+        error: (error as any).message,
+        input: maskSensitive(input),
+      });
+      
+      throw new Error(`Workflow creation failed: ${(error as any).message}`);
+    }
+  }
+
   async findById({
     workflowId,
     tenantId,
@@ -187,7 +177,6 @@ async create(input: {
     workflowId: string;
     tenantId: string;
   }) {
-
     const workflow = await prisma.workflow.findFirst({
       where: { id: workflowId },
       include: {
@@ -211,9 +200,9 @@ async create(input: {
       workflowName: workflow.workflowName,
       createdAt: workflow.createdAt,
       updatedAt: workflow.updatedAt,
-      clientId: workflow.clientId,
-      tenantId: workflow.tenantId,
-      requiredProducts: workflow.requiredProducts,
+      clientId: "***masked***",
+      tenantId: "***masked***",
+      requiredProducts: workflow.requiredProducts.map(() => "***masked***"),
       verifications: transformedVerifications,
       tags: workflow.tags,
     };
