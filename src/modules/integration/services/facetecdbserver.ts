@@ -20,7 +20,7 @@ export default async function facetecdbserver(app: FastifyInstance) {
       );
 
       try {
-        logger.info("Sending request to Biometric API");
+        logger.info("Sending request to FacetecService");
         const session = await axios.get(
           `${process.env.FACETEC_SERVICE_URL}/dbservice/${thirdPartyReference}`,
           { headers: { "x-signature": x_signature } }
@@ -32,7 +32,7 @@ export default async function facetecdbserver(app: FastifyInstance) {
         logger.error("Erro saving result:", error.message || error);
         return reply
           .status(500)
-          .send({ error: "Erro ao acessar Biometric API" });
+          .send({ error: "Erro ao acessar Facetecserver" });
       }
     }
   );
