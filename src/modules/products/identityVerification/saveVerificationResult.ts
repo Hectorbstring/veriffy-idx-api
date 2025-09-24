@@ -11,7 +11,7 @@ export async function saveVerificationResult(thirdPartyReference: string, verifi
       logger.info("Sending request to Biometric API");
       const session = await axios.get(
   `${process.env.FACETEC_SERVICE_URL}/dbservice/${thirdPartyReference}`,
-  { headers: { "X-Signature": "minhaassinaturasecreta" } }
+  { headers: { "x-signature": "minhaassinaturasecreta" } }
 );
     
     await updateResults(verificationId, session.data, x_ip);
