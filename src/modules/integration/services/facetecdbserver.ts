@@ -1,9 +1,7 @@
 import Fastify, { FastifyRequest, FastifyReply, FastifyInstance } from "fastify";
-import { MongoClient } from "mongodb";
 import dotenv from "dotenv";
 import logger from "../../../utils/logger";
 import axios from "axios";
-
 dotenv.config();
 
 // ---- Endpoint ----
@@ -33,7 +31,6 @@ export default async function facetecdbserver(app: FastifyInstance) {
     logger.info("Erro saving result:", error);
     return reply.status(500).send(error)
   } 
-
     }
   );
 }
