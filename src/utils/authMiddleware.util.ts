@@ -27,6 +27,7 @@ export function maskSensitiveInObject<
   obj: T,
   keys: string[] = [
     "apiKey",
+    "apikey",
     "token",
     "tenantId",
     "tenantid",
