@@ -18,7 +18,7 @@ export async function saveVerificationResult(thirdPartyReference: string, verifi
 
     logger.info(" Verification result saved successfully!");
   } catch (error) {
-    logger.info("Erro saving result:", error);
+    logger.info("Erro saving result:");
   } 
 }
 
