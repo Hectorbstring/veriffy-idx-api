@@ -85,13 +85,13 @@ export async function verifyAuth(request: FastifyRequest) {
     logger.info({
       msg: "Sending authentication request to middleware",
       url: `${process.env.MIDDLEWARE_BASE_URL}/verify/auth`,
-      headers: headersToSend
+      headers: maskSensitiveInObject(headersToSend)
     });
 
     const response = await axios.post(
       `${process.env.MIDDLEWARE_BASE_URL}/verify/auth`,
       {},
-      { headers: maskSensitiveInObject(headersToSend) }
+      { headers: headersToSend }
     );
 
     if (response.status === 202 || response.status === 200) {
