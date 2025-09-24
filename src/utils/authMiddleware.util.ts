@@ -8,7 +8,49 @@ import { ErrorMessages } from "zod-to-json-schema";
 // import axios from "axios";
 import { FastifyRequest } from "fastify";
 import logger from "./logger";// adjust your logger path
+export function maskSecret(value: string, start = 4, end = 4): string {
+  if (typeof value !== "string") return value;
+  if (value.length <= start + end) {
+    return value.slice(0, 1) + "..." + value.slice(-1);
+  }
+  return value.slice(0, start) + "..." + value.slice(-end);
+}
 
+type MaskableObject = Record<string, unknown>;
+
+/**
+ * Mask sensitive string fields inside a shallow object
+ */
+export function maskSensitiveInObject<
+  T extends MaskableObject
+>(
+  obj: T,
+  keys: string[] = [
+    "apiKey",
+    "token",
+    "tenantId",
+    "tenantid",
+    "tenantIdentifier",
+    "email",
+    "clientSecret",
+    "clientSecretHash",
+    "hashedKey",
+    "salt",
+  ]
+): T {
+  if (!obj || typeof obj !== "object") return obj;
+
+  // cast para permitir escrita nos campos
+  const result: Record<string, unknown> = { ...obj };
+
+  for (const k of keys) {
+    if (k in result && typeof result[k] === "string") {
+      result[k] = maskSecret(result[k] as string);
+    }
+  }
+
+  return result as T;
+}
 export async function verifyAuth(request: FastifyRequest) {
   // Normalize headers
   const authHeader = request.headers["authorization"];
@@ -49,7 +91,7 @@ export async function verifyAuth(request: FastifyRequest) {
     const response = await axios.post(
       `${process.env.MIDDLEWARE_BASE_URL}/verify/auth`,
       {},
-      { headers: headersToSend }
+      { headers: maskSensitiveInObject(headersToSend) }
     );
 
     if (response.status === 202 || response.status === 200) {
