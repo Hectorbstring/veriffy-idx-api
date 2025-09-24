@@ -4,7 +4,6 @@ import logger from "../../../utils/logger";
 import axios from "axios";
 dotenv.config();
 
-// ---- Endpoint ----
 export default async function facetecdbserver(app: FastifyInstance) {
   app.get(
     "/dbservice/:thirdPartyReference",
@@ -21,16 +20,20 @@ export default async function facetecdbserver(app: FastifyInstance) {
       );
 
       try {
-      logger.info("Sending request to Biometric API");
-      const session = await axios.get(
-  `${process.env.FACETEC_SERVICE_URL}/dbservice/${thirdPartyReference}`,
-  { headers: { "x-signature": x_signature } }
-);
-     return reply.status(200).send(session);
-  } catch (error) {
-    logger.info("Erro saving result:", error);
-    return reply.status(500).send(error)
-  } 
+        logger.info("Sending request to Biometric API");
+        const session = await axios.get(
+          `${process.env.FACETEC_SERVICE_URL}/dbservice/${thirdPartyReference}`,
+          { headers: { "x-signature": x_signature } }
+        );
+
+        // Retorna apenas os dados JSON
+        return reply.status(200).send(session.data);
+      } catch (error: any) {
+        logger.error("Erro saving result:", error.message || error);
+        return reply
+          .status(500)
+          .send({ error: "Erro ao acessar Biometric API" });
+      }
     }
   );
 }
