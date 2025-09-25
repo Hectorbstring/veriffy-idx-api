@@ -157,7 +157,7 @@ async updatePhotoIdMatchDataVerification({
   photoIdMatchData = {
   ...photoIdMatchData,
   enrollment3d: facetecDbResults.enrollment3d,
-  matchid3d2d: facetecDbResults.matchid3d2d,
+  match3d2dIdscan: facetecDbResults.match3d2dIdscan,
 };
 
   // preservar crops, como já fazia
@@ -189,12 +189,16 @@ async updatePhotoIdMatchDataVerification({
       previousPhotoIdMatch.photoIDPrimarySignatureCrop;
   }
 
-  // funde no results
-  const merged = {
-    ...resultsArray[lastIndex],
-    photoIdMatch: photoIdMatchData,
-  };
-  resultsArray[lastIndex] = merged;
+ // remove facetec_db_results antes de fundir
+const { facetec_db_results, ...rest } = resultsArray[lastIndex] || {};
+
+const merged = {
+  ...rest,
+  photoIdMatch: photoIdMatchData,
+};
+
+resultsArray[lastIndex] = merged;
+
 
   // salva
   await prismaClient.verification.update({
