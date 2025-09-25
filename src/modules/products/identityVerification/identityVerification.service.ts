@@ -104,9 +104,11 @@ async updateEnrollmentVerification({
       attempts: { increment: 1 },
       identity_verification: {
         update: {
+          status: "complete",
           results: resultsArray,
           startedAt: new Date(),
           retryCount: { increment: 1 },
+          progress: 100,
         },
       },
     },
@@ -124,7 +126,14 @@ async updatePhotoIdMatchDataVerification({
   verificationId,
   facetecData,
 }: IdentityVerificationProps) {
-  const photoIdMatchData: PhotoIDMatch = JSON.parse(facetecData).photoIdMatch;
+  const facetecParsed = JSON.parse(facetecData);
+
+  // Reduz photoIdMatch
+  let photoIdMatchData: Record<string, any> = {
+    responseBlob: facetecParsed.photoIdMatch.responseBlob,
+    date: facetecParsed.photoIdMatch.httpCallInfo.date,
+    didError: facetecParsed.photoIdMatch.didError,
+  };
 
   const verification = await new VerificationService(
     new WorkflowService()
@@ -138,8 +147,20 @@ async updatePhotoIdMatchDataVerification({
 
   if (resultsArray.length === 0) resultsArray.push({});
 
-  // Preserve previous photoIdMatch crops if present
+  // pega a última posição
   const lastIndex = resultsArray.length - 1;
+
+  // Se houver facetec_db_results no último results, merge no photoIdMatch
+  const facetecDbResults =
+    resultsArray[lastIndex]?.facetec_db_results ?? {};
+
+  photoIdMatchData = {
+  ...photoIdMatchData,
+  enrollment3d: facetecDbResults.enrollment3d,
+  matchid3d2d: facetecDbResults.matchid3d2d,
+};
+
+  // preservar crops, como já fazia
   const previousPhotoIdMatch =
     (resultsArray[lastIndex]?.photoIdMatch as Partial<PhotoIDMatch>) || {};
 
@@ -147,7 +168,7 @@ async updatePhotoIdMatchDataVerification({
     photoIdMatchData.photoIDNextStepEnumInt === 0 ||
     photoIdMatchData.photoIDNextStepEnumInt === 2
   ) {
-    return; // same behavior as before
+    return;
   } else if (photoIdMatchData.photoIDNextStepEnumInt === 3) {
     photoIdMatchData.photoIDFrontCrop =
       photoIdMatchData.photoIDFrontCrop ?? previousPhotoIdMatch.photoIDFrontCrop;
@@ -168,27 +189,29 @@ async updatePhotoIdMatchDataVerification({
       previousPhotoIdMatch.photoIDPrimarySignatureCrop;
   }
 
+  // funde no results
   const merged = {
     ...resultsArray[lastIndex],
-    photoIdMatch: { ...photoIdMatchData },
+    photoIdMatch: photoIdMatchData,
   };
   resultsArray[lastIndex] = merged;
 
-  // Persist
+  // salva
   await prismaClient.verification.update({
     where: { verificationId },
     data: {
       attempts: { increment: 1 },
       identity_verification: {
         update: {
+          status: "complete",
           results: resultsArray,
           startedAt: new Date(),
+          progress: 100,
         },
       },
     },
   });
 
-  // If this step completes the photoIdMatch and is successful, recalc progress
   if (photoIdMatchData.isCompletelyDone && photoIdMatchData.success) {
     await this.calculateProgress(verificationId);
   }
@@ -258,9 +281,11 @@ async updateIDScanDataVerification({
       attempts: { increment: 1 },
       identity_verification: {
         update: {
+          status: "complete",
           results: resultsArray,
           startedAt: new Date(),
           retryCount: { increment: 1 },
+          progress: 100,
         },
       },
     },
