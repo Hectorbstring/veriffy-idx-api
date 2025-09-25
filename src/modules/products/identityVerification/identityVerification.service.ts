@@ -199,7 +199,6 @@ const merged = {
 
 resultsArray[lastIndex] = merged;
 
-
   // salva
   await prismaClient.verification.update({
     where: { verificationId },

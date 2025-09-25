@@ -178,7 +178,7 @@ class VerificationController {
     // Complete response
     if (responseType === 'complete') {
       return reply.send({
-        data: paginated,
+        data: allVerifications.slice(skip, skip + limitNumber),
         meta: {
           page: pageNumber,
           limit: limitNumber,
