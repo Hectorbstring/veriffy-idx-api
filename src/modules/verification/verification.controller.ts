@@ -183,7 +183,7 @@ class VerificationController {
           page: pageNumber,
           limit: limitNumber,
           total: filtered.length,
-          totalPages: Math.ceil(filtered.length / limitNumber),
+          totalPages: Math.ceil(allVerifications.length / limitNumber),
           sort: `${validatedField}:${validatedDirection}`,
           responseType,
         },
