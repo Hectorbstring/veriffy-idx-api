@@ -131,8 +131,8 @@ async updatePhotoIdMatchDataVerification({
   // Reduz photoIdMatch
   let photoIdMatchData: Record<string, any> = {
     responseBlob: facetecParsed.photoIdMatch.responseBlob,
-    date: facetecParsed.photoIdMatch.httpCallInfo.date,
-    didError: facetecParsed.photoIdMatch.didError,
+    date: facetecParsed.photoIdMatch?.httpCallInfo?.date ?? null,
+  didError: facetecParsed.photoIdMatch?.didError ?? false,
   };
 
   const verification = await new VerificationService(
