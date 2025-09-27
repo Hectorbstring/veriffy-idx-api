@@ -134,9 +134,9 @@ class VerificationController {
       try {
         const results = verification.identity_verification?.results ?? [];
         for (const result of results) {
-          if (result?.enrollment?.auditTrailImage) return result.enrollment.auditTrailImage;
-          if (result?.liveness?.auditTrailImage) return result.liveness.auditTrailImage;
-          if (result?.idscanOnly?.auditTrailImage) return result.idscanOnly.auditTrailImage;
+          if (result?.photoIdMatch?.enrollment3d?.result?.auditTrailImage) return result.enrollment.auditTrailImage;
+          // if (result?.liveness?.auditTrailImage) return result.liveness.auditTrailImage;
+          // if (result?.idscanOnly?.auditTrailImage) return result.idscanOnly.auditTrailImage;
         }
         return null;
       } catch (err) {
@@ -150,11 +150,12 @@ class VerificationController {
       if (!Array.isArray(results)) return null;
       try {
         for (const res of results) {
-          if (res?.idscanOnly?.documentData) {
+          if (res?.photoIdMatch?.match3d2dIdscan?.documentData) {
             const docData = JSON.parse(res.idscanOnly.documentData);
-            return docData.userConfirmedValues?.groups
-              ?.find((g: any) => g.groupKey === "userInfo")?.fields
-              ?.find((f: any) => f.fieldKey === "fullName")?.value || null;
+          return docData.scannedValues?.groups
+  ?.find((g: any) => g.groupKey === "userInfo")?.fields
+  ?.find((f: any) => f.fieldKey === "fullName")?.value || null;
+
           }
         }
         return null;
