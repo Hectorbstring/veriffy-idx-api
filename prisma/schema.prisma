@@ -26,7 +26,7 @@ model Verification {
   verificationId                String                         @id @default(auto()) @map("_id") @db.ObjectId
   workflow                      Workflow                       @relation(fields: [workflowId], references: [id], onDelete: Cascade)
   workflowId                    String                         @db.ObjectId
-  thirdPartyReference           String?
+  thirdPartyReference           String                         @unique
   isComplete                    Boolean
   hasError                      Boolean
   errorDetails                  String?
